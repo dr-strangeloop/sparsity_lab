@@ -1,0 +1,50 @@
+device=mps epochs=20 seeds=3 sparsity=[1.0, 0.5, 0.3, 0.2, 0.1, 0.05]
+mnist    sparsity=1.0   seed=0 acc=0.9865 active=[0.359, 0.35, 0.436] effMACs=0.787 (16s)
+         latency/sample  dense=9.0us  sparse-aware=22.9us
+mnist    sparsity=1.0   seed=1 acc=0.9871 active=[0.358, 0.353, 0.436] effMACs=0.787 (16s)
+mnist    sparsity=1.0   seed=2 acc=0.9859 active=[0.357, 0.353, 0.435] effMACs=0.787 (16s)
+mnist    sparsity=0.5   seed=0 acc=0.9863 active=[0.359, 0.349, 0.391] effMACs=0.787 (17s)
+         latency/sample  dense=17.8us  sparse-aware=31.3us
+mnist    sparsity=0.5   seed=1 acc=0.9876 active=[0.357, 0.352, 0.389] effMACs=0.786 (17s)
+mnist    sparsity=0.5   seed=2 acc=0.9857 active=[0.356, 0.354, 0.385] effMACs=0.786 (17s)
+mnist    sparsity=0.3   seed=0 acc=0.9875 active=[0.289, 0.297, 0.284] effMACs=0.765 (16s)
+         latency/sample  dense=19.4us  sparse-aware=31.0us
+mnist    sparsity=0.3   seed=1 acc=0.9864 active=[0.289, 0.297, 0.281] effMACs=0.765 (17s)
+mnist    sparsity=0.3   seed=2 acc=0.9858 active=[0.287, 0.296, 0.283] effMACs=0.765 (17s)
+mnist    sparsity=0.2   seed=0 acc=0.9853 active=[0.198, 0.199, 0.195] effMACs=0.734 (17s)
+         latency/sample  dense=19.6us  sparse-aware=29.7us
+mnist    sparsity=0.2   seed=1 acc=0.9855 active=[0.198, 0.199, 0.195] effMACs=0.734 (17s)
+mnist    sparsity=0.2   seed=2 acc=0.9869 active=[0.198, 0.199, 0.195] effMACs=0.734 (17s)
+mnist    sparsity=0.1   seed=0 acc=0.9832 active=[0.098, 0.098, 0.094] effMACs=0.701 (17s)
+         latency/sample  dense=20.8us  sparse-aware=26.3us
+mnist    sparsity=0.1   seed=1 acc=0.9816 active=[0.098, 0.098, 0.094] effMACs=0.701 (17s)
+mnist    sparsity=0.1   seed=2 acc=0.9825 active=[0.098, 0.098, 0.094] effMACs=0.701 (17s)
+mnist    sparsity=0.05  seed=0 acc=0.9774 active=[0.047, 0.047, 0.047] effMACs=0.684 (17s)
+         latency/sample  dense=19.4us  sparse-aware=24.9us
+mnist    sparsity=0.05  seed=1 acc=0.9768 active=[0.047, 0.047, 0.047] effMACs=0.684 (17s)
+mnist    sparsity=0.05  seed=2 acc=0.9768 active=[0.047, 0.047, 0.047] effMACs=0.684 (17s)
+fashion  sparsity=1.0   seed=0 acc=0.9027 active=[0.387, 0.402, 0.465] effMACs=0.799 (15s)
+         latency/sample  dense=8.8us  sparse-aware=23.0us
+fashion  sparsity=1.0   seed=1 acc=0.9032 active=[0.386, 0.395, 0.472] effMACs=0.798 (16s)
+fashion  sparsity=1.0   seed=2 acc=0.9031 active=[0.389, 0.396, 0.481] effMACs=0.799 (16s)
+fashion  sparsity=0.5   seed=0 acc=0.9029 active=[0.384, 0.399, 0.423] effMACs=0.797 (17s)
+         latency/sample  dense=18.7us  sparse-aware=32.7us
+fashion  sparsity=0.5   seed=1 acc=0.9031 active=[0.378, 0.4, 0.424] effMACs=0.796 (17s)
+fashion  sparsity=0.5   seed=2 acc=0.9048 active=[0.38, 0.399, 0.428] effMACs=0.797 (17s)
+fashion  sparsity=0.3   seed=0 acc=0.9040 active=[0.291, 0.297, 0.292] effMACs=0.765 (19s)
+         latency/sample  dense=19.6us  sparse-aware=31.3us
+fashion  sparsity=0.3   seed=1 acc=0.9022 active=[0.292, 0.297, 0.292] effMACs=0.766 (17s)
+fashion  sparsity=0.3   seed=2 acc=0.9041 active=[0.292, 0.297, 0.292] effMACs=0.766 (17s)
+fashion  sparsity=0.2   seed=0 acc=0.8988 active=[0.199, 0.199, 0.195] effMACs=0.734 (16s)
+         latency/sample  dense=19.6us  sparse-aware=29.3us
+fashion  sparsity=0.2   seed=1 acc=0.9024 active=[0.199, 0.199, 0.195] effMACs=0.734 (17s)
+fashion  sparsity=0.2   seed=2 acc=0.9005 active=[0.199, 0.199, 0.195] effMACs=0.734 (16s)
+fashion  sparsity=0.1   seed=0 acc=0.8931 active=[0.098, 0.098, 0.094] effMACs=0.701 (16s)
+         latency/sample  dense=19.5us  sparse-aware=26.2us
+fashion  sparsity=0.1   seed=1 acc=0.8893 active=[0.098, 0.098, 0.094] effMACs=0.701 (17s)
+fashion  sparsity=0.1   seed=2 acc=0.8922 active=[0.098, 0.098, 0.094] effMACs=0.701 (16s)
+fashion  sparsity=0.05  seed=0 acc=0.8808 active=[0.047, 0.047, 0.047] effMACs=0.684 (16s)
+         latency/sample  dense=19.6us  sparse-aware=24.9us
+fashion  sparsity=0.05  seed=1 acc=0.8830 active=[0.047, 0.047, 0.047] effMACs=0.684 (17s)
+fashion  sparsity=0.05  seed=2 acc=0.8807 active=[0.047, 0.047, 0.047] effMACs=0.684 (16s)
+saved results/study.json
