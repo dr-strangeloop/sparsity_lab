@@ -149,6 +149,13 @@ def run_blocks(names, sample, args, batch, gpu, after_warmup=None):
         if name.endswith("_graph") and name[:-6] in results:
             results[name]["vs_own_eager"] = comparison(results[name[:-6]]["wall"], results[name]["wall"])
         if name.startswith("triton"):
+            if name.startswith("triton_compact"):
+                suffix = "_graph" if name.endswith("_graph") else ""
+                for base, field in (("triton_model", "vs_fused_dense"), ("triton_compact", "vs_compact")):
+                    if base + suffix in results and base + suffix != name:
+                        results[name][field] = comparison(
+                            results[base + suffix]["wall"], results[name]["wall"]
+                        )
             unfused = name.replace("triton", "exact_threshold")
             if unfused in results:
                 results[name]["vs_unfused"] = comparison(results[unfused]["wall"], results[name]["wall"])
@@ -231,7 +238,8 @@ def cpu_benchmark(model, images, dataset, args):
 def cuda_benchmark(model, images, batch, args):
     """The wall clock includes pinned H2D, dispatch, D2H and synchronization."""
     count = len(images) // batch
-    batches = images[: count * batch].reshape(count, batch, -1).pin_memory()
+    source_images = images.reshape(len(images), -1).contiguous().pin_memory()
+    batches = source_images[: count * batch].reshape(count, batch, -1)
     x = batches[0].to("cuda")
     y = torch.empty((batch, model.config.output_dim), pin_memory=True)
     layers = folded_tensors(model)
@@ -244,6 +252,7 @@ def cuda_benchmark(model, images, batch, args):
             "legacy_model": legacy_model(model),
             "triton_model": triton_model(model),
             "triton_compact": compact_forward(model),
+            "triton_compact_bn": compact_forward(model, fuse_norm=True),
         }
     elif f != 1:
         if args.triton:
@@ -276,6 +285,11 @@ def cuda_benchmark(model, images, batch, args):
         for data in batches:
             x.copy_(data)
             output.append(fn(x).cpu())
+        # Keep graph shapes fixed while checking every requested image exactly once.
+        tail = len(images) % batch
+        if tail:
+            x.copy_(source_images[-batch:])
+            output.append(fn(x)[-tail:].cpu())
         return torch.cat(output).numpy()
 
     refs = predictions(methods["model"])
@@ -434,6 +448,7 @@ def run(args):
             "gpu": torch.cuda.get_device_name() if "cuda" in args.backend else None,
             "precision": "float32",
             "transfer": "pinned host input to host logits for CUDA wall time",
+            "cuda_coverage": "All requested images checked. Only full nonoverlapping batches are timed.",
         },
         "cases": [],
     }

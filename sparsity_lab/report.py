@@ -98,6 +98,10 @@ def aggregate_cell(cases, seeds, blocks):
             timing["device"] = reduction(rows, "device")
             timing["max_extra_forward_bytes"] = max(case["extra_forward_bytes"][name] for case in cases)
             if name.endswith("_graph"):
+                if all("graph_persistent_bytes" in case for case in cases):
+                    timing["max_persistent_bytes"] = max(
+                        case["graph_persistent_bytes"][name] for case in cases
+                    )
                 timing["max_reserved_delta_bytes"] = max(
                     case["graph_reserved_delta_bytes"][name] for case in cases
                 )
@@ -113,6 +117,8 @@ def aggregate_cell(cases, seeds, blocks):
             "vs_numpy_dense",
             "vs_unoptimized",
             "vs_optimized_dense",
+            "vs_fused_dense",
+            "vs_compact",
         ):
             if not all(field in r for r in rows):
                 continue

@@ -57,3 +57,80 @@ def test_unfolded_graph_parity(batch):
         assert torch.equal(ref, replay(x))
         torch.testing.assert_close(compact(x), direct(x), rtol=0, atol=0)
         torch.testing.assert_close(compact(x), ref, atol=1e-5, rtol=1e-4)
+
+
+@pytest.mark.parametrize("width,k", [(1, 1), (7, 3), (127, 11), (256, 76), (513, 154)])
+@torch.inference_mode()
+def test_affine_selection(width, k):
+    pytest.importorskip("triton")
+    from sparsity_lab.spark_kernels import compact_topk
+
+    torch.manual_seed(54)
+    raw = torch.randint(-4, 5, (21, width), device="cuda").float()
+    scale = torch.randint(-4, 5, (width,), device="cuda").float() / 4
+    shift = torch.randint(-4, 5, (width,), device="cuda").float() / 4
+    expected = compact_topk(raw * scale + shift, k)
+    actual = compact_topk(raw, k, (scale, shift))
+    for left, right in zip(expected, actual, strict=True):
+        assert torch.equal(left, right)
+    with pytest.raises(ValueError, match="affine"):
+        compact_topk(raw, k, (scale, shift[:-1]))
+    with pytest.raises(ValueError, match="affine"):
+        compact_topk(raw, k, (scale.cpu(), shift))
+
+
+@torch.inference_mode()
+def test_fused_normalization_and_capture():
+    pytest.importorskip("triton")
+    torch.manual_seed(333)
+    model = ResearchNet(ExperimentConfig(input_dim=32, hidden_dims=[64, 31, 17], sparsity=0.3)).cuda().eval()
+    for layer in model.network:
+        if isinstance(layer, torch.nn.BatchNorm1d):
+            layer.running_mean.normal_()
+            layer.running_var.uniform_(0.5, 2.0)
+            layer.weight.uniform_(-2, 2)
+            layer.bias.normal_()
+    x = torch.randn(29, 32, device="cuda")
+    run = compact_forward(model, fuse_norm=True)
+    replay = capture(run, x)
+    for _ in range(3):
+        x.normal_()
+        torch.testing.assert_close(run(x), model(x), atol=1e-5, rtol=1e-4)
+        assert torch.equal(run(x), replay(x))
+    with pytest.raises(ValueError, match="FP32"):
+        compact_forward(model.half(), fuse_norm=True)
+    model.network[1] = torch.nn.BatchNorm1d(64, affine=False).cuda().eval()
+    with pytest.raises(ValueError, match="affine"):
+        compact_forward(model.float(), fuse_norm=True)
+
+
+@torch.inference_mode()
+def test_compact_paired_report_includes_tail():
+    pytest.importorskip("triton")
+    from argparse import Namespace
+
+    from sparsity_lab.benchmark import cuda_benchmark
+
+    torch.manual_seed(6)
+    model = ResearchNet(ExperimentConfig(input_dim=16, hidden_dims=[32, 16], sparsity=0.3)).cuda().eval()
+    args = Namespace(direct=True, graphs=True, triton=True, warmup=2, blocks=2, samples=3)
+    r = cuda_benchmark(model, torch.randn(13, 4, 4).transpose(1, 2), 4, args)
+    assert all(check["examples"] == 13 for check in r["checks"].values())
+    for suffix in ("", "_graph"):
+        method = r["timings"]["triton_compact_bn" + suffix]
+        assert "vs_fused_dense" in method and "vs_compact" in method
+
+
+@torch.inference_mode()
+def test_fused_exact_tie_order_through_network():
+    pytest.importorskip("triton")
+    cfg = ExperimentConfig(input_dim=8, hidden_dims=[8], output_dim=8, sparsity=0.25)
+    model = ResearchNet(cfg).cuda().eval()
+    for layer in model.network:
+        if isinstance(layer, torch.nn.Linear):
+            layer.weight.copy_(torch.eye(8, device="cuda"))
+            layer.bias.zero_()
+    x = torch.ones((7, 8), device="cuda")
+    output = compact_forward(model, fuse_norm=True)(x)
+    assert torch.equal(output > 0, (torch.arange(8, device="cuda") < 2).expand_as(x))
+    torch.testing.assert_close(output, model(x), atol=1e-5, rtol=1e-4)

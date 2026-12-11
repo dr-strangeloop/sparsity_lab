@@ -56,8 +56,8 @@ def triton_model(model):
     return result.eval()
 
 
-def compact_forward(model):
-    """Use the original first layer and BatchNorm, then compact CUDA matrix-vector products."""
+def compact_forward(model, *, fuse_norm=False):
+    """Compact CUDA products with optional FP32 eval BatchNorm in the selection kernel."""
     from sparsity_lab.spark_kernels import compact_topk, indexed_linear
 
     if model.training:
@@ -69,21 +69,40 @@ def compact_forward(model):
     model = deepcopy(model).eval()
     linears = [m for m in model.network if isinstance(m, torch.nn.Linear)]
     norms = [m for m in model.network if isinstance(m, torch.nn.BatchNorm1d)]
-    stages = [
-        (
-            norm,
-            keep_count(layer.in_features, model.config.sparsity),
-            layer.weight.detach().t().contiguous(),
-            layer.bias.detach(),
+    first = linears[0]
+    stages = []
+    for norm, layer in zip(norms, linears[1:], strict=True):
+        affine = None
+        if fuse_norm:
+            if not norm.affine or not norm.track_running_stats or norm.training:
+                raise ValueError(
+                    "Fused normalization requires eval BatchNorm with affine and running statistics"
+                )
+            if norm.weight.dtype != torch.float32:
+                raise ValueError("Fused normalization requires FP32")
+            scale = norm.weight.detach() * torch.rsqrt(norm.running_var + norm.eps)
+            shift = torch.addcmul(norm.bias.detach(), norm.running_mean, scale, value=-1)
+            affine = (scale, shift)
+        stages.append(
+            (
+                None if fuse_norm else norm,
+                affine,
+                keep_count(layer.in_features, model.config.sparsity),
+                layer.weight.detach().t().contiguous(),
+                layer.bias.detach(),
+            )
         )
-        for norm, layer in zip(norms, linears[1:], strict=True)
-    ]
 
     def forward(x):
-        x = linears[0](x)
-        for norm, k, wt, bias in stages:
-            values, indices = compact_topk(norm(x), k)
+        x = first(x)
+        for norm, affine, k, wt, bias in stages:
+            if norm is not None:
+                x = norm(x)
+            values, indices = compact_topk(x, k, affine)
+            # Drop the previous storage before allocating the next projection or normalizing it.
+            del x
             x = indexed_linear(values, indices, wt, bias)
+            del values, indices
         return x
 
     return forward

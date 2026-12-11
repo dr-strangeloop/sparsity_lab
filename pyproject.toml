@@ -41,6 +41,10 @@ packages = ["sparsity_lab"]
 "results/spark/control.json" = "sparsity_lab/examples/results/spark/control.json"
 "results/spark/reference.json" = "sparsity_lab/examples/results/spark/reference.json"
 "results/spark/validation.json" = "sparsity_lab/examples/results/spark/validation.json"
+"results/spark/replication.json" = "sparsity_lab/examples/results/spark/replication.json"
+"results/spark/confirmation.json" = "sparsity_lab/examples/results/spark/confirmation.json"
+"results/spark/bench-optimized-reference-mnist.json" = "sparsity_lab/examples/results/spark/bench-optimized-reference-mnist.json"
+"results/spark/bench-optimized-reference-fashion.json" = "sparsity_lab/examples/results/spark/bench-optimized-reference-fashion.json"
 "results/spark/bench-gpu-mnist.json" = "sparsity_lab/examples/results/spark/bench-gpu-mnist.json"
 "results/spark/bench-gpu-fashion.json" = "sparsity_lab/examples/results/spark/bench-gpu-fashion.json"
 "results/spark/bench-cpu-mnist.json" = "sparsity_lab/examples/results/spark/bench-cpu-mnist.json"
@@ -48,11 +52,8 @@ packages = ["sparsity_lab"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/sparsity_lab", "/tests", "/results/study.json", "/results/spark/control.json",
-    "/results/spark/reference.json", "/experiment_results.json", "/environments", "/native",
-    "/results/spark/validation.json", "/results/spark/README.md", "/results/spark/control-full.json", "/docs",
-    "/results/spark/bench-gpu-mnist.json", "/results/spark/bench-gpu-fashion.json",
-    "/results/spark/bench-cpu-mnist.json", "/results/spark/bench-cpu-fashion.json",
+    "/sparsity_lab", "/tests", "/results/study.json", "/results/spark",
+    "/experiment_results.json", "/environments", "/native", "/docs",
     "/README.md", "/requirements.txt", "/study.py", "/experiment.py", "/benchmark.py", "/sparsity_app.py",
 ]
 

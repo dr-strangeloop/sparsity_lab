@@ -16,11 +16,19 @@ def _positive_topk(
     TOP: tl.constexpr,
     COMPACT: tl.constexpr,
     MASK_ONLY: tl.constexpr,
+    SCALE,
+    SHIFT,
+    AFFINE: tl.constexpr,
 ):
     row = tl.program_id(0).to(tl.int64)
     col = tl.arange(0, BLOCK)
     offset = row * WIDTH + col
-    values = tl.maximum(0.0, tl.load(X + offset, mask=col < WIDTH, other=0.0).to(tl.float32))
+    raw = tl.load(X + offset, mask=col < WIDTH, other=0.0).to(tl.float32)
+    if AFFINE:
+        scale = tl.load(SCALE + col, mask=col < WIDTH, other=0.0)
+        shift = tl.load(SHIFT + col, mask=col < WIDTH, other=0.0)
+        raw = tl.fma(raw, scale, shift)
+    values = tl.maximum(0.0, raw)
     # tl.topk needs a power of two. Use its sorted prefix to find the exact kth value.
     prefix = tl.topk(values, TOP)
     cutoff = tl.max(tl.where(tl.arange(0, TOP) == K - 1, prefix, 0.0), axis=0)
@@ -60,7 +68,19 @@ def positive_topk(x, k):
     top = max(2, triton.next_power_of_2(k))
     with torch.cuda.device(x.device):
         _positive_topk[(len(x),)](
-            x, out, None, width, k, block, top, False, False, num_warps=1 if block <= 256 else 4
+            x,
+            out,
+            None,
+            width,
+            k,
+            block,
+            top,
+            False,
+            False,
+            None,
+            None,
+            False,
+            num_warps=1 if block <= 256 else 4,
         )
     return out
 
@@ -75,14 +95,42 @@ def positive_mask(x, k):
     top = max(2, triton.next_power_of_2(k))
     with torch.cuda.device(x.device):
         _positive_topk[(len(x),)](
-            x, mask, None, width, k, block, top, False, True, num_warps=1 if block <= 256 else 4
+            x,
+            mask,
+            None,
+            width,
+            k,
+            block,
+            top,
+            False,
+            True,
+            None,
+            None,
+            False,
+            num_warps=1 if block <= 256 else 4,
         )
     return mask
 
 
-def compact_topk(x, k):
+def compact_topk(x, k, affine=None):
     """Pack k slots per finite row in ascending feature order, including zero padding."""
     width = _check(x, k)
+    scale = shift = None
+    if affine is not None:
+        if (
+            len(affine) != 2
+            or x.dtype != torch.float32
+            or any(
+                v.device != x.device
+                or v.shape != (width,)
+                or v.dtype != x.dtype
+                or not v.is_contiguous()
+                or v.requires_grad
+                for v in affine
+            )
+        ):
+            raise ValueError("Expected two contiguous FP32 affine vectors matching the CUDA input")
+        scale, shift = affine
     values = x.new_empty((len(x), k))
     indices = torch.empty_like(values, dtype=torch.int32)
     block = max(2, triton.next_power_of_2(width))
@@ -90,7 +138,19 @@ def compact_topk(x, k):
     if len(x):
         with torch.cuda.device(x.device):
             _positive_topk[(len(x),)](
-                x, values, indices, width, k, block, top, True, False, num_warps=1 if block <= 256 else 4
+                x,
+                values,
+                indices,
+                width,
+                k,
+                block,
+                top,
+                True,
+                False,
+                scale,
+                shift,
+                affine is not None,
+                num_warps=1 if block <= 256 else 4,
             )
     return values, indices
 
