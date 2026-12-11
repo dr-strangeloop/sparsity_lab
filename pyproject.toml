@@ -24,6 +24,7 @@ sparsity-study = "sparsity_lab.study:main"
 sparsity-bench = "sparsity_lab.benchmark:main"
 sparsity-profile = "sparsity_lab.profile:main"
 sparsity-report = "sparsity_lab.report:main"
+sparsity-compare = "sparsity_lab.compare:main"
 sparsity-explorer = "sparsity_lab.launch:main"
 
 [project.urls]
