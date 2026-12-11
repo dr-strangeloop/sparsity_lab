@@ -164,3 +164,19 @@ The [fused Adam](adam-fused.json) and [CUDA graph](adam-replay.json) comparisons
 | Fashion-MNIST top 30% | 20.64 | 17.73 | 7.05 | 2.93× | +0.060 |
 
 Times are medians of the three seeds. The two fused configurations produced identical accuracy curves in all 12 matched cases. Graph replay raised peak CUDA allocation by about 64 MiB relative to default Adam. Fused mode also changes capturability and learning-rate storage. Use `--train-graph` when training these small networks on CUDA with sufficient memory.
+
+## CPU architecture sweep
+
+The [90 matched validation benchmarks](cpu-architectures.json) include three seeds per setting and all 5,000 holdout images. Timings include selection from the full 784-pixel vector. The native implementation is the original guarded version at `da599da`. Eight blocks of 625 images followed 100 warmups on core 19. Values are the median of three per-seed medians in µs per image. Each pair compares native dense with the same network skipping background and hidden zeros.
+
+| Pixels | Width | Keep | MNIST dense → skip | Fashion-MNIST dense → skip |
+|---:|---:|---|---:|---:|
+| 784 | 256 | ReLU | 40.85 → 20.34 | 41.81 → 30.08 |
+| 640 | 256 | ReLU | 38.48 → 21.68 | 38.75 → 31.55 |
+| 512 | 256 | ReLU | 34.19 → 21.52 | 34.75 → 28.91 |
+| 784 | 512 | ReLU | 112.32 → 54.35 | 116.26 → 78.98 |
+| 784 | 512 | 10% | 136.38 → 48.00 | 132.91 → 67.95 |
+| 784 | 1024 | ReLU | 361.86 → 177.22 | 365.47 → 237.68 |
+| 784 | 1024 | 10% | 411.50 → 121.13 | 399.88 → 166.54 |
+
+All 30 dataset/shape/activation combinations cleared the latency screen relative to their native dense controls. The lower modeled work of 640 retained pixels did not translate into lower skip-path latency on either dataset. Extracting columns has a cost and full-input skipping already avoids many low-variance pixels. The wide 10% networks were faster than same-width ReLU on the skip path but lost accuracy on Fashion-MNIST. Cross-architecture figures are descriptive because the paired order was within each model.
