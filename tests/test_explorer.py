@@ -74,11 +74,16 @@ def make_app():
 def test_navigation():
     app = make_app()
     assert not app.exception and not app.error
-    app.selectbox[0].select("Apple Silicon · study").run()
+    assert app.sidebar.selectbox[0].value == "DGX Spark · study"
+    app.sidebar.selectbox[0].select("DGX Spark · bench gpu mnist").run()
+    assert app.header[0].value == "Inference latency" and not app.exception
+    app.sidebar.selectbox[0].select("DGX Spark · bench cpu fashion").run()
+    assert app.info and not app.exception
+    app.sidebar.selectbox[0].select("Apple Silicon · study").run()
     assert app.metric[0].value == "98.66%"
-    app.selectbox[1].select("fashion").run()
+    app.sidebar.selectbox[1].select("fashion").run()
     assert app.metric[0].value == "90.34%"
-    app.selectbox[0].select("MNIST · v1 archive").run()
+    app.sidebar.selectbox[0].select("MNIST · v1 archive").run()
     assert "Archived" in app.header[0].value
     app.radio[0].set_value("MAC calculator").run()
     assert app.metric[0].value == "300,288"

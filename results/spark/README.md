@@ -41,3 +41,37 @@ The Spark's CPU core 19 was selected from the high-frequency cores. The interpre
 | 5% | 97.710 ± 0.115% | 88.030 ± 0.203% | 68.39% | 68.39% |
 
 Means and sample standard deviations use seeds 0, 1 and 2. At 30% the paired mean change from ReLU was 0.00 percentage points on MNIST and −0.15 on Fashion-MNIST. Three seeds give limited precision. The MAC percentages assume hidden-activation skipping relative to a fully dense network with the same widths. ReLU already produces many zeros.
+
+## GPU latency
+
+The [MNIST](bench-gpu-mnist.json) and [Fashion-MNIST](bench-gpu-fashion.json) reports cover 144 matched cases at `e2d2ba9`. Each case includes 30 warmups per path, then 13 blocks of 100 timed batches using a rotating Latin square. The input pool is the first 1,024 test images. These are repeated-input latency measurements. CUDA wall time includes pinned host input, transfers, execution and synchronization back to host logits. Events omit the copies but can include dispatch gaps. Graph setup has its own field.
+
+| MNIST batch | ReLU PyTorch | ReLU folded | Top 30% PyTorch | Top 30% folded | Top 30% folded + Triton |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 268.6 | 134.5 | 495.2 | 339.5 | 208.5 |
+| 32 | 324.2 | 445.6 | 556.5 | 744.4 | 266.4 |
+| 128 | 313.3 | 439.4 | 547.3 | 749.5 | 253.3 |
+| 512 | 685.9 | 791.5 | 1,021.7 | 1,106.9 | 613.4 |
+
+Values are median wall µs per batch, taking the median of the three seed medians. Compare across columns within the same row. The Triton path fuses selection and still uses dense linear layers. The measured difference includes implementation effects. Separate `indexed` results include actual weight gathering. The graph variant at batch 1 cut the MNIST top-30% median to 116.1 µs but raised p95 to 594.5 µs, versus 218.7 µs for eager Triton.
+
+The parity gate checks every tested logit (absolute tolerance 1e-5, relative tolerance 1e-4) and requires all predicted classes to agree. A change in FP32 reduction order near a top-k boundary excluded folded variants for MNIST top 20% at batches 1 and 32 on seed 0. Their timings are absent from the three-seed aggregate. Legacy threshold selection has a separate reference because its tie semantics differ.
+
+The latency screen requires at least 80% of paired blocks on **each** seed to beat the matched baseline by at least 5% and by at least the larger relative median absolute deviation. Each seed's p95 may increase at most 5%. Of 40 sparse combinations, 38 passed numerical checks on every seed for folded Triton, and those 38 passed the latency screen against the unfused PyTorch model. This is a robustness heuristic. Memory and model accuracy require separate review.
+
+## Native CPU latency
+
+The [MNIST](bench-cpu-mnist.json) and [Fashion-MNIST](bench-cpu-fashion.json) reports use the same weights as the GPU study. Each method was checked against unfused PyTorch at batch 1 on all 10,000 test images per seed. The CPU was pinned to core 19. Torch and BLAS ran single-threaded. Each path ran 100 warmups and 16 blocks of 625 images. Input order and timing boundaries were identical. Values below are medians of three seed medians, in µs/image.
+
+| Dataset | Activation | Native dense | Skip hidden zeros | Skip black pixels | Skip both |
+|---|---|---:|---:|---:|---:|
+| MNIST | ReLU | 40.30 | 37.92 | 24.05 | 20.05 |
+| MNIST | Top 30% | 48.27 | 43.86 | 31.04 | 26.22 |
+| MNIST | Top 10% | 49.12 | 40.14 | 32.61 | 23.22 |
+| Fashion-MNIST | ReLU | 41.94 | 38.18 | 32.75 | 30.10 |
+| Fashion-MNIST | Top 30% | 49.81 | 44.77 | 40.16 | 35.79 |
+| Fashion-MNIST | Top 10% | 49.94 | 40.37 | 40.85 | 31.90 |
+
+All four paths use the same C++ extension and include selection, indexing, Python call overhead and the output copy. The dense control reads every weight row. Only 19.28% of MNIST input pixels and 50.01% of Fashion-MNIST pixels differ from the normalized background. For background value `c`, the first layer computes `W(x − c) + (b + c W 1)`. The second term is precomputed. This lets the native loop skip black pixels without changing preprocessing. Skipping both kinds of zeros beat the native dense control under the latency screen in all 12 combinations. The ReLU comparison isolates the saving without changing the activation function.
+
+The native implementation is **guarded**. If two positive values near a top-k cutoff are close enough for a rounding change to affect the selected set, the wrapper reruns that image in PyTorch. This guard is a heuristic. All variants must also pass the independent logit and prediction checks. The combined path used 2,458 such fallbacks across 360,000 timed images (0.68%), all charged to wall time. ReLU needed none. See `timed_fallbacks` and `reference_fallbacks` in each aggregate. Excluded methods have no cross-seed timing.
