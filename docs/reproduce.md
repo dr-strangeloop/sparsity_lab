@@ -1,0 +1,81 @@
+# Reproduce the DGX Spark study
+
+Use a clean checkout on the Spark. All paths below are relative to the working directory on that machine. Keep run directories separate from the packaged reports. New outputs must have fresh names.
+
+## Environment
+
+The measured machine was an NVIDIA GB10 on aarch64 Linux with CUDA 13.0 and driver 580.82.09. From the repository root, create a virtual environment, then install a CUDA build before the project. The optional native extension needs a C++17 compiler with GCC-compatible flags.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+python -m pip install ".[dashboard,dev]"
+python -m pip install ./native
+python -c 'import torch, torchvision; assert torch.cuda.is_available(); print(torch.__version__, torchvision.__version__, torch.cuda.get_device_name())'
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+```
+
+The [original package inventory](../environments/spark-freeze.txt) predates the optional extension, built with pybind11 3.1.0. Package versions may move in a new environment. Pip reported a cuSPARSELt platform-tag warning on our machine. [Details and checks](../results/spark/README.md) are recorded alongside the results. No step requires system configuration changes.
+
+Run the [small example](../README.md#run-a-small-experiment) first. Omit `--offline` on the first use of each dataset. The default path is `data/`. Pass the same `--data` directory to the study, benchmark and profiler. The commands below pin core 19, one of the high-frequency cores on the measured Spark. Check CPU affinity before reusing that choice elsewhere. Run one timed process at a time.
+
+## Reproduce the 36-cell grid
+
+```sh
+taskset -c 19 sparsity-study --device cuda --checkpoints --out runs/reference.json
+```
+
+Both datasets use 20 epochs, a batch size of 128, seeds 0–2, FP32, Adam, cosine learning-rate decay, label smoothing 0.05, dropout 0.2 and widths 256, 256, 128. The six keep fractions are 1, 0.5, 0.3, 0.2, 0.1 and 0.05. Initialization and shuffled order are paired at each seed. The original protocol evaluates all test images after each epoch. Choose the last epoch unconditionally. The study includes a quick CPU timing for each completed case by default. Use independent timing runs below for speed claims.
+
+To recover an interrupted study, append `--resume` to the same command at the same source revision. The manifest records completed and missing cases. It verifies the summary and checksums of any saved weights. Training resumes at the first missing case. To reproduce the historical files as closely as possible, use the revisions in the [measurement notes](../results/spark/README.md). The current code can run the same protocol with a new output path. Timestamps, timing, software fingerprints and floating-point outcomes can vary.
+
+## Time the same weights
+
+```sh
+for ds in mnist fashion; do
+  for seed in 0 1 2; do
+    taskset -c 19 sparsity-bench --study runs/reference.json --dataset "$ds" --seed "$seed" \
+      --backend cpu --native --images 10000 --warmup 100 --blocks 16 --samples 625 \
+      --out "runs/cpu-$ds-$seed.json"
+    taskset -c 19 sparsity-bench --study runs/reference.json --dataset "$ds" --seed "$seed" \
+      --backend cuda --triton --images 1024 --batches 1 32 128 512 --warmup 30 --blocks 13 --samples 100 \
+      --out "runs/gpu-$ds-$seed.json"
+  done
+  for backend in cpu gpu; do
+    sparsity-report --study runs/reference.json --out "runs/report-$backend-$ds.json" \
+      runs/"$backend-$ds"-*.json
+  done
+done
+```
+
+The generated `report-*.json` files correspond to the bundled `bench-*.json` files. The CPU extension uses folded BatchNorm, transposed weights and a guard around close top-k cutoffs. Compare `native_both` to `native_dense` to isolate zero skipping. The guard includes fallback time. Remove `--native` for the PyTorch and NumPy paths alone.
+
+The default CUDA set includes folded and indexed methods. `--triton` adds a fused selector. In a separate run, replace `--triton` with `--direct`, use eight blocks and choose new output names for the unfolded selector and compact indexed matrix-vector kernel. The latter reads the selected weight rows without allocating a batch × k × width gather. Compare graph replay with graph replay and eager with eager. Check graph construction, persistent allocation and p95 separately before deploying.
+
+A timing path must predict the same classes as its reference and meet the stated logit tolerance on the input pool. A missing timing can indicate a failed check. Read `excluded` and `failed_checks` before comparing rows. The seed report requires every seed listed in the source study. For CPU performance on new inputs, repeat the checks on a representative deployment sample.
+
+## Profile and select architectures
+
+```sh
+taskset -c 19 sparsity-profile --study runs/reference.json --dataset mnist --seed 0 \
+  --triton --blocks 8 --repeats 100 --out runs/profile.json
+for spec in "784 256" "512 256" "784 512" "784 1024" "640 256" "392 256" "256 256"; do
+  set -- $spec
+  taskset -c 19 sparsity-study --offline --device cuda --checkpoints --train-graph \
+    --validation-size 5000 --input-features "$1" --hidden-dims "$2" "$2" "$(($2 / 2))" \
+    --sparsity 1 0.3 0.1 --seeds 3 --epochs 20 --no-cpu-latency --out "runs/val-$1-$2.json"
+done
+sparsity-compare --baseline runs/val-784-256.json --out runs/validation.json \
+  runs/val-512-256.json runs/val-784-512.json runs/val-784-1024.json \
+  runs/val-640-256.json runs/val-392-256.json runs/val-256-256.json
+```
+
+The holdout permutation uses seed 2026. Column selection sees only training images. Stage profiles isolate operations using repeated inputs. Their timings do not sum to end-to-end latency. Open the comparison JSON through the explorer and inspect the paired changes for both datasets.
+
+- `--fused-adam` enables fused, capturable Adam with a tensor learning rate. `--train-graph` includes this option and captures full training batches after three eager updates. Partial batches execute eagerly.
+- `--train-triton` enables a CUDA mask kernel during training for widths up to 4096. The mask selects positive slots in stable index order. PyTorch propagates gradients through the selected values. Evaluation and checkpoints use the portable reference path. The first run can include JIT compilation.
+- `sparsity-precision --study runs/val-784-256.json --out runs/bf16-256.json` compares native BF16 and FP32 across the full evaluation split. It reports agreement, lost and gained predictions, accuracy and latency. See [precision boundaries](../results/spark/README.md#precision-experiment).
+
+Study files can be shared without weights for inspection. For a new benchmark, retain the original JSON and sibling weights directory together. Only load trusted checkpoints.

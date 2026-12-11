@@ -19,6 +19,10 @@
 | `e2d2ba9`, `5ce0746` | Per-method parity rejection, paired seed reports and 180 measured CPU/GPU cases. Seven bundled views verified. |
 | `da599da` | Unfolded exact Triton selection and compact indexed CUDA path. 140 tests. |
 | `1174d94` | Paired study comparisons with data and protocol checks. 144 tests. |
+| `1e3c0c5` | 126-case holdout screen at seven input/width combinations. |
+| `a8114cf` | BF16 accuracy and latency harness, including partial evaluation batches. |
+| `f179a8c` | Fused training mask. Every learned tensor and curve matched the reference across four two-epoch cases. |
+| `2b31deb` | Interactive architecture comparison with shared or same-shape controls. Eight installed views and 174 tests passed. |
 
 ## Measurements
 

@@ -49,7 +49,7 @@ packages = ["sparsity_lab"]
 include = [
     "/sparsity_lab", "/tests", "/results/study.json", "/results/spark/control.json",
     "/results/spark/reference.json", "/experiment_results.json", "/environments", "/native",
-    "/results/spark/validation.json",
+    "/results/spark/validation.json", "/results/spark/README.md", "/results/spark/control-full.json", "/docs",
     "/results/spark/bench-gpu-mnist.json", "/results/spark/bench-gpu-fashion.json",
     "/results/spark/bench-cpu-mnist.json", "/results/spark/bench-cpu-fashion.json",
     "/README.md", "/requirements.txt", "/study.py", "/experiment.py", "/benchmark.py", "/sparsity_app.py",
