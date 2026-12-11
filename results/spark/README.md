@@ -288,6 +288,22 @@ The [six matched CPU reports](final-cpu/README.md) time the same 50 checkpoints 
 
 All ten skip paths passed the latency screen against the matched dense loop. Among the skip paths, the 784-pixel width-256 ReLU was fastest on every seed for both datasets. The 640-pixel top-40% model used fewer modeled MACs but cost 63% more time on MNIST and 46% more on Fashion-MNIST. The full-input skip path already avoids black pixels. Selecting 640 columns and ranking hidden activations add work. Three top-k groups excluded unguarded NumPy variants after failed parity checks. The optimized native paths passed throughout.
 
+### When does input skipping help?
+
+The [input-density experiment](input-density.json) holds hidden-layer skipping on and changes only the first-layer implementation. Both paths use the same five full-input, width-256 ReLU checkpoints per dataset. For each of 1,000 synthetic images, a fixed random permutation determines which pixels turn on as density increases. Nonzero brightnesses are fixed between 1 and 255. The same images are normalized separately for each dataset. All 110,000 image/checkpoint comparisons passed the logit and class checks for both methods.
+
+| Nonzero pixels | MNIST hidden-only → both (µs) | Fashion-MNIST hidden-only → both (µs) |
+|---:|---:|---:|
+| 0 / 784 | 31.94 → 8.91 | 32.08 → 9.07 |
+| 157 / 784 | 30.83 → 13.80 | 30.82 → 14.34 |
+| 392 / 784 | 29.38 → 20.05 | 29.75 → 21.31 |
+| 549 / 784 | 29.01 → 24.35 | 29.36 → 25.71 |
+| 627 / 784 | 28.94 → 26.29 | 29.30 → 27.73 |
+| 706 / 784 | 28.91 → 27.95 | 29.09 → 29.04 |
+| 784 / 784 | 28.86 → 29.12 | 29.04 → 29.78 |
+
+The last tested density to pass the latency screen was **627/784 (about 80%)** for MNIST weights and **549/784 (about 70%)** for Fashion-MNIST weights. The fully populated input was slightly slower with skipping. The synthetic pixels are scattered uniformly. Real images have spatial structure and different hidden activity, so these observations are specific to this probe. Each median uses five seed medians after 50 warmups and ten paired blocks of 100 normalized images. The timer includes the Python binding. See the [standalone script](../../docs/input_density.py).
+
 ### Raw-image API
 
 The [installed predictor comparison](confirmation.json) starts with one in-memory 28×28 byte image. Timing includes shape and type validation, normalization, saved pixel selection, the native network, guarded fallbacks and finite-output checks. Each cell below shows the original wrapper → revised wrapper, in µs per call. Both use the same optimized C++ loop. The revision uses a one-dimensional lookup and returns the independent output directly, saving a second copy.

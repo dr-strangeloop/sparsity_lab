@@ -148,6 +148,16 @@ for shape in 784-256 640-256 784-1024; do
 done
 ```
 
+### Isolate input density
+
+From the repository root with the package and native extension installed, run the following after training the full-input ReLU finalists. This synthetic stress test changes the number of nonzero pixels and keeps hidden-layer skipping enabled in both arms. It measures normalized-input wall time, including the call into C++.
+
+```sh
+taskset -c 19 python docs/input_density.py --study runs/confirm-784-256.json --out runs/input-density.json
+```
+
+The [published density results](../results/spark/README.md#when-does-input-skipping-help) use seed 2026 for the synthetic inputs. The study provides the five sets of weights. A group has a latency summary only when all its checkpoints pass parity on all 1,000 images.
+
 ## Pair training runs
 
 Change one training setting while keeping the split, widths, epochs, seeds and execution environment fixed. Save each run under its own name. For example, compare two 20-epoch graph runs with and without the training mask kernel.

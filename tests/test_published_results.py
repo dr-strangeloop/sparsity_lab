@@ -311,3 +311,30 @@ def test_installed_wheel_reproduction():
             assert pair["original_final_accuracy"] == pair["repeat_final_accuracy"] == row["study_accuracy"]
             assert set(pair["identical"]) == set(evidence["matched"]) and all(pair["identical"].values())
     assert not expected and set(evidence["matched"].values()) == {50}
+
+
+def test_input_density_probe():
+    from statistics import median
+
+    from sparsity_lab.report import paired_evidence
+
+    doc = read("input-density.json")
+    confirmation = read("confirmation.json")
+    assert doc["study_sha256"] == confirmation["input_sha256"]["confirm-784-256.json"]
+    assert doc["protocol"] == {"blocks": 10, "samples": 100, "warmup": 50}
+    assert len(doc["groups"]) == 22
+    for ds, last in [("mnist", 627), ("fashion", 549)]:
+        rows = [r for r in doc["groups"] if r["dataset"] == ds]
+        assert [r["nonzero_pixels"] for r in rows] == [round(784 * i / 10) for i in range(11)]
+        for group in rows:
+            assert [row["seed"] for row in group["validation"]] == doc["seeds"]
+            assert [row["seed"] for row in group["timings"]] == doc["seeds"]
+            for item in group["validation"]:
+                for method in ("both", "hidden"):
+                    check = item["checks"][method]
+                    assert check["examples"] == 1000 and check["passed"] and check["agreement"] == 1
+            for method in ("both", "hidden"):
+                assert group["median_us"][method] == median(r[method]["median_us"] for r in group["timings"])
+            gate = paired_evidence(group["timings"], "vs_hidden", 10)
+            assert group["gate"] == gate and gate["passes_latency_gate"] == (group["nonzero_pixels"] <= last)
+        assert rows[-1]["median_us"]["both"] > rows[-1]["median_us"]["hidden"]
