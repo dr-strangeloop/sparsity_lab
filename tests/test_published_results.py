@@ -95,6 +95,20 @@ def test_reported_cuda_exclusions_and_tail():
     assert graph["p95_us"] == pytest.approx(594.5, abs=0.050001)
 
 
+def test_reference_reports_retain_rejected_checks_and_graph_memory():
+    graphs = []
+    for ds in ("mnist", "fashion"):
+        for backend in ("cpu", "gpu"):
+            for case in read(f"bench-{backend}-{ds}.json")["cases"]:
+                failed = case["failed_checks"]
+                for seed, names in case["excluded_by_seed"].items():
+                    assert set(names) == set(failed.get(seed, {}))
+                    assert all(not check["passed"] for check in failed.get(seed, {}).values())
+                graphs.extend(t for name, t in case["timings"].items() if name.endswith("_graph"))
+    assert len(graphs) == 248
+    assert all(t["max_persistent_bytes"] >= 0 for t in graphs)
+
+
 def test_confirmed_shortlist_and_shapes():
     screen = read("replication.json")
     followup = read("confirmation.json")

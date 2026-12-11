@@ -59,6 +59,8 @@ The parity gate checks every tested logit (absolute tolerance 1e-5, relative tol
 
 The latency screen requires at least 80% of paired blocks on **each** seed to beat the matched baseline by at least 5% and by at least the larger relative median absolute deviation. Each seed's p95 may increase at most 5%. Of 40 sparse combinations, 38 passed numerical checks on every seed for folded Triton, and those 38 passed the latency screen against the unfused PyTorch model. This is a robustness heuristic. Memory and model accuracy require separate review.
 
+The initial four reference reports were reduced again from their checksum-verified raw files with the final reporting code. The update adds per-seed `failed_checks` and the maximum observed persistent allocation for each of 248 eligible CUDA graph entries. All previously published fields matched exactly. Persistent allocation is separate from temporary forward allocation and the CUDA allocator's reserved memory.
+
 ## Native CPU latency
 
 The [MNIST](bench-cpu-mnist.json) and [Fashion-MNIST](bench-cpu-fashion.json) reports use the same weights as the GPU study. Each method was checked against unfused PyTorch at batch 1 on all 10,000 test images per seed. The CPU was pinned to core 19. Torch and BLAS ran single-threaded. Each path ran 100 warmups and 16 blocks of 625 images. Input order and timing boundaries were identical. Values below are medians of three seed medians, in µs/image.

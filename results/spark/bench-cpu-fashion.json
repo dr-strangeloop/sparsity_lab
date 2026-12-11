@@ -82,6 +82,7 @@
         "1": [],
         "2": []
       },
+      "failed_checks": {},
       "weights_sha256": [
         "3e52167797e9cdae1425faaa03866296edc0dfafbf151ec810c76094b6355bcc",
         "f4ba55bf7ea190b89eb1ac27f4769be0771ce55eaa24572b773f37ee09017fd5",
@@ -593,6 +594,7 @@
         "1": [],
         "2": []
       },
+      "failed_checks": {},
       "weights_sha256": [
         "55c0b2dd049dba8f945a32e6abdf30895323d94cfeae8bf20145626e3871370d",
         "27adaefc08b73c1033c907571eb75593a9b9be87966d7ed340e0beb8da76bc6f",
@@ -1104,6 +1106,7 @@
         "1": [],
         "2": []
       },
+      "failed_checks": {},
       "weights_sha256": [
         "b8ebd465a2778c77a2ec8912576b02e088585b857d83aa0781a57ab2713cee1d",
         "a17fbf7fc819f1c5cb56902578173722fe0a656a7a1d23898894d356dd083121",
@@ -1630,6 +1633,62 @@
           "indexed"
         ]
       },
+      "failed_checks": {
+        "0": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.20720767974853516,
+            "agreement": 1.0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.20720744132995605,
+            "agreement": 1.0,
+            "passed": false
+          },
+          "input_skip": {
+            "examples": 10000,
+            "max_abs_error": 0.2072077989578247,
+            "agreement": 1.0,
+            "passed": false
+          }
+        },
+        "1": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.2731616497039795,
+            "agreement": 1.0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.27316176891326904,
+            "agreement": 1.0,
+            "passed": false
+          },
+          "input_skip": {
+            "examples": 10000,
+            "max_abs_error": 0.2731616497039795,
+            "agreement": 1.0,
+            "passed": false
+          }
+        },
+        "2": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.04024803638458252,
+            "agreement": 1.0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.04024815559387207,
+            "agreement": 1.0,
+            "passed": false
+          }
+        }
+      },
       "weights_sha256": [
         "addbf8587162ee5c76dc047801d30a56546469c8be9c7efdc000a75c06c09de7",
         "436ddc2ab3127e0d74282badea32c28a5da87ddda102c5c50c212f55688a6ed6",
@@ -1948,6 +2007,36 @@
           "dense",
           "indexed"
         ]
+      },
+      "failed_checks": {
+        "0": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.29886937141418457,
+            "agreement": 1.0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.29886937141418457,
+            "agreement": 1.0,
+            "passed": false
+          }
+        },
+        "2": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.4438900947570801,
+            "agreement": 1.0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.4438900947570801,
+            "agreement": 1.0,
+            "passed": false
+          }
+        }
       },
       "weights_sha256": [
         "ecc3c1bd75f3da7567fcf3b96b9167c42d68fc723dbf1bc3686fdc6cb80cbaf4",
@@ -2305,6 +2394,16 @@
           "input_skip"
         ],
         "2": []
+      },
+      "failed_checks": {
+        "1": {
+          "input_skip": {
+            "examples": 10000,
+            "max_abs_error": 0.9696619510650635,
+            "agreement": 0.9999,
+            "passed": false
+          }
+        }
       },
       "weights_sha256": [
         "3d7d45e48e78edc1173bb0624e8bdb9e89c144644d8194a48c1f6f9572ab416d",
