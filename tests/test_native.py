@@ -13,6 +13,17 @@ def test_build_identity():
     assert info["noop_ns"] > 0
 
 
+def test_installed_native_stale_build(monkeypatch, tmp_path):
+    from sparsity_lab import native as adapter
+
+    monkeypatch.setattr(adapter, "__file__", str(tmp_path / "native.py"))
+    source = tmp_path / "_native_source" / "inference.cpp"
+    source.parent.mkdir()
+    source.write_text("different build")
+    with pytest.raises(ValueError, match="build mismatch"):
+        adapter.provenance()
+
+
 @pytest.mark.parametrize("fraction", [0.01, 0.3, 1.0])
 def test_direct_accumulation(fraction):
     rng = np.random.default_rng(33)

@@ -2,7 +2,7 @@ import pytest
 import torch
 
 from sparsity_lab.experiment import ExperimentConfig, ResearchNet
-from sparsity_lab.profile import profile_case, time_operation
+from sparsity_lab.stage_profile import profile_case, time_operation
 
 
 def test_invalid_profile():

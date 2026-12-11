@@ -42,14 +42,15 @@ def test_published_accuracy_and_work():
         ("MNIST · native CPU ReLU", "cpu", "mnist", 1.0),
         ("Fashion-MNIST · native CPU ReLU", "cpu", "fashion", 1.0),
         ("MNIST · native CPU top 30%", "cpu", "mnist", 0.3),
-        ("MNIST · CUDA top 30%", "gpu", "mnist", 0.3),
+        ("MNIST · CUDA top 30%, fused selector", "gpu", "mnist", 0.3),
     ],
 )
 def test_published_latency(label, backend, dataset, keep):
-    report = read(f"bench-{backend}-{dataset}.json")
+    prefix = "optimized-reference" if backend == "cpu" else "gpu"
+    report = read(f"bench-{prefix}-{dataset}.json")
     assert report["complete"] and report["meta"]["study_sha256"] == digest(SPARK / "reference.json")
     (row,) = [r for r in report["cases"] if r["sparsity"] == keep and r["batch"] == 1]
-    methods = ("native_dense", "native_both") if backend == "cpu" else ("model", "triton")
+    methods = ("native_dense_opt", "native_both_opt") if backend == "cpu" else ("model", "triton")
     a, b = (row["timings"][k]["wall"]["median_us"] for k in methods)
     baseline, candidate, speedup = table_numbers(label)
     tolerance = 0.005001 if backend == "cpu" else 0.050001
@@ -92,3 +93,58 @@ def test_reported_cuda_exclusions_and_tail():
     graph = one[0.3]["triton_graph"]["wall"]
     assert graph["median_us"] == pytest.approx(116.1, abs=0.050001)
     assert graph["p95_us"] == pytest.approx(594.5, abs=0.050001)
+
+
+def test_confirmed_shortlist_and_shapes():
+    screen = read("replication.json")
+    followup = read("confirmation.json")
+    assert len(screen["settings"]) == 26
+    assert len(followup["settings"]) == 5
+    assert screen["protocol"]["evaluation"] == "validation"
+    assert followup["protocol"]["evaluation"] == "test"
+    assert not set(screen["protocol"]["seed_ids"]) & set(followup["protocol"]["seed_ids"])
+
+    def identity(row):
+        return row["features"], tuple(row["hidden_dims"]), row["keep"]
+
+    passing = [r for r in screen["settings"] if r["within_mean_margin"]]
+    assert len(passing) == 19
+    low = min(passing, key=lambda r: sum(v["modeled_macs"] for v in r["datasets"].values()))
+    high = max(screen["settings"], key=lambda r: sum(v["accuracy_pct"] for v in r["datasets"].values()))
+    base_shape = (784, (256, 256, 128))
+    sparse = min((r for r in passing if identity(r)[:2] == base_shape), key=lambda r: r["keep"])
+    selected = {identity(r) for r in (low, high, sparse)}
+    selected.update({(f, dims, 1.0) for f, dims, _ in selected})
+    observed = {identity(r): r for r in followup["settings"]}
+    assert selected == observed.keys()
+    assert observed[identity(low)]["within_mean_margin"]
+    for setting in (low, high):
+        for data in observed[identity(setting)]["datasets"].values():
+            assert f"{data['accuracy_pct']:.3f}%" in (ROOT / "README.md").read_text()
+
+
+def test_training_mask_claim():
+    pairs = [
+        pair
+        for width in (256, 512, 1024)
+        for group in read(f"training-mask-{width}.json")["groups"]
+        for pair in group["pairs"]
+    ]
+    assert len(pairs) == 48
+    assert all(p["same_checkpoint_bytes"] and p["same_curve"] and p["same_activity"] for p in pairs)
+    assert all(p["speedup"] > 1 and p["candidate_peak_bytes"] <= p["baseline_peak_bytes"] for p in pairs)
+
+
+def test_precision_and_optimized_cpu_gates():
+    cells = [r for study in read("precision.json")["studies"] for r in study["cells"]]
+    assert len(cells) == 72 and all(row["within_mean_margin"] for row in cells)
+    assert sum(row["latency_screen"] for row in cells) == 51
+    assert not any(row["latency_screen"] for row in cells if row["batch"] == 1)
+    assert sum(row["changed_predictions"] > 0 for row in cells) == 68
+    cpu = [
+        c["timings"]["native_both_opt"]
+        for ds in ("mnist", "fashion")
+        for c in read(f"bench-optimized-reference-{ds}.json")["cases"]
+    ]
+    assert len(cpu) == 12 and all(t["vs_optimized_dense"]["passes_latency_gate"] for t in cpu)
+    assert sum(t["vs_unoptimized"]["passes_latency_gate"] for t in cpu) == 11

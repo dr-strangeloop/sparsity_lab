@@ -31,9 +31,16 @@ def provenance():
         import sparsity_lab_native as ext
     except ImportError as exc:
         raise ValueError("Run python -m pip install ./native or omit --native") from exc
-    src = Path(__file__).resolve().parents[1] / "native" / "inference.cpp"
-    if src.is_file() and hashlib.sha256(src.read_bytes()).hexdigest() != ext.source_sha256:
-        raise ValueError("Native source differs from the installed extension. Rebuild ./native")
+    package = Path(__file__).resolve().parent
+    src = package / "_native_source" / "inference.cpp"
+    if not src.is_file():
+        src = package.parent / "native" / "inference.cpp"
+    if not src.is_file():
+        raise ValueError("Missing native source for build verification. Reinstall Sparsity Lab")
+    if hashlib.sha256(src.read_bytes()).hexdigest() != ext.source_sha256:
+        raise ValueError(
+            "Native build mismatch. Install the Python package and ./native from the same revision"
+        )
     noop = ext.noop
     start = time.perf_counter_ns()
     for _ in range(10000):

@@ -8,12 +8,12 @@ Median batch-one latency in microseconds per image on the GB10. Each row compare
 
 | Dataset and path | Baseline | Optimized | Speedup |
 |---|---:|---:|---:|
-| MNIST · native CPU ReLU | 40.30 | 20.05 | 2.01× |
-| Fashion-MNIST · native CPU ReLU | 41.94 | 30.10 | 1.39× |
-| MNIST · native CPU top 30% | 48.27 | 26.22 | 1.84× |
-| MNIST · CUDA top 30% | 495.2 | 208.5 | 2.38× |
+| MNIST · native CPU ReLU | 35.95 | 12.27 | 2.93× |
+| Fashion-MNIST · native CPU ReLU | 36.34 | 20.58 | 1.77× |
+| MNIST · native CPU top 30% | 47.70 | 23.22 | 2.05× |
+| MNIST · CUDA top 30%, fused selector | 495.2 | 208.5 | 2.38× |
 
-The CPU baseline is the C++ extension’s own dense loop. For context, single-threaded NumPy ReLU took 47.26 µs on MNIST and 46.93 µs on Fashion-MNIST. Skipping background pixels and hidden zeros sped up both ReLU and top 30% on MNIST. ReLU remained faster at 20.05 µs versus 26.22 µs.
+The CPU comparison uses the optimized C++ dense loop and the same implementation skipping background and hidden zeros. The [MNIST](results/spark/bench-optimized-reference-mnist.json) and [Fashion-MNIST](results/spark/bench-optimized-reference-fashion.json) reports cover every test image on three seeds. ReLU remained faster than top 30% on MNIST at 12.27 versus 23.22 µs.
 
 CUDA switches from stable PyTorch selection to folded BatchNorm and a fused Triton selector. The latter still uses dense linear layers. At batch one, folded ReLU on CUDA took **134.5 µs**, faster than the optimized top-30% path. Batch size changes the ranking.
 
@@ -30,7 +30,11 @@ The [reference study](results/spark/reference.json) uses 784 → 256 → 256 →
 
 The first layer alone accounts for 200,704 of 300,288 dense MACs. The hidden-only MAC model counts every first-layer multiply even at 10% kept. The native CPU path accounts for image normalization by precomputing the contribution of a black background, then visiting only pixels that differ from it. No energy use was measured.
 
-[See the full tables, uncertainty, parity exclusions and timing protocol](results/spark/README.md). A [separate validation screen](results/spark/validation.json) compares 21 settings at different widths and input sizes on held-out training images. The explorer lets you choose a shared ReLU control or a ReLU control with matching widths.
+[See the full tables, uncertainty, parity exclusions and timing protocol](results/spark/README.md). A [separate validation screen](results/spark/validation.json) compares 21 settings at different widths and input sizes on held-out training images. In [416 follow-up training runs](results/spark/replication.json) the lowest-work model within the accuracy margin kept 640 input pixels and 40% of hidden units. On [five fresh test seeds](results/spark/confirmation.json) it reached 98.702% and 90.258% with about 16% fewer modeled MACs than the reference ReLU. The wider 1024-unit ReLU had the highest accuracy at 98.910% and 91.020%. The explorer lets you switch between shared and same-shape controls.
+
+### Faster training on Spark
+
+On the 55,000-image training split, [fused Adam and CUDA graphs](results/spark/adam-replay.json) cut the 20-epoch MNIST top-30% training and validation loop from 20.66 to 7.10 seconds. Graph replay used about 64 MiB more peak allocation. A separate [Triton mask experiment](results/spark/README.md#exact-training-mask-ablation) produced byte-identical checkpoints in all 48 matched pairs, with median speedups from 1.13× to 1.35× over graph training with stable sort. Both options are explicit flags.
 
 ## Open the explorer
 
@@ -43,7 +47,7 @@ python -m pip install ".[dashboard]"
 sparsity-explorer
 ```
 
-The installed explorer opens the measured Spark study without downloading data. Select a report in the sidebar, open your own JSON, or export a filtered table. The MAC calculator is a simulation. The Train view starts a real study on the machine running Streamlit. Keep it private on a shared machine.
+The installed explorer opens the measured Spark study without downloading data. Select a report in the sidebar, open your own JSON, or export a filtered table. The MAC calculator is a simulation. The Train view starts a real study on the machine running Streamlit. The launcher uses loopback unless an explicit `--server.address` or `STREAMLIT_SERVER_ADDRESS` overrides it. This takes precedence over the Streamlit configuration file. For remote use, run `ssh -L 8501:127.0.0.1:8501 user@spark-host` from your computer, start `sparsity-explorer --server.headless=true` on Spark, and open `http://127.0.0.1:8501` locally. Keep the training interface private.
 
 For core commands alone, install with `python -m pip install .`.
 
