@@ -69,15 +69,17 @@ def summarize(runs):
         for fraction, indexed in settings.items():
             rows = list(indexed.values())
             acc = np.array([r["final_acc"] for r in rows])
-            paired = [100 * (r["final_acc"] - baseline[s]["final_acc"])
-                      for s, r in indexed.items() if s in baseline]
+            paired = [
+                100 * (r["final_acc"] - baseline[s]["final_acc"]) for s, r in indexed.items() if s in baseline
+            ]
             lat = [r["latency_us"] for r in rows if r.get("latency_us")]
             summary[dataset][fraction] = {
                 "acc_mean": float(acc.mean()),
                 "acc_std": float(acc.std(ddof=1)) if len(rows) > 1 else None,
                 "curve_mean": np.mean([r["curve"] for r in rows], axis=0).tolist(),
-                "effective_mac_fraction": float(np.mean(
-                    [r["effective_macs"] / r["dense_macs"] for r in rows])),
+                "effective_mac_fraction": float(
+                    np.mean([r["effective_macs"] / r["dense_macs"] for r in rows])
+                ),
                 "layer_active_mean": np.mean([r["layer_active"] for r in rows], axis=0).tolist(),
                 "latency_us": {k: float(np.median([t[k] for t in lat])) for k in lat[0]} if lat else None,
                 "latency_seeds": len(lat),
@@ -94,8 +96,11 @@ def manifest(meta, runs):
     for r in runs:
         columns = r.get("columns")
         if columns is not None:
-            if (len(columns) != meta["input_features"] or sorted(set(columns)) != columns
-                    or not all(type(c) is int and 0 <= c < 784 for c in columns)):
+            if (
+                len(columns) != meta.get("input_features", 784)
+                or sorted(set(columns)) != columns
+                or not all(type(c) is int and 0 <= c < 784 for c in columns)
+            ):
                 raise ValueError("Invalid input columns")
             signature = hashlib.sha256(json.dumps(columns).encode()).hexdigest()
             if selected.setdefault(r["dataset"], signature) != signature:
@@ -103,10 +108,22 @@ def manifest(meta, runs):
         elif meta.get("input_features", 784) != 784:
             raise ValueError("Missing input columns")
     done = {case_id(r["dataset"], r["sparsity"], r["seed"]) for r in runs}
-    missing = [case_id(ds, f, s) for ds in meta["datasets"] for f in meta["sparsity"]
-               for s in meta["seed_ids"] if case_id(ds, f, s) not in done]
-    return {"schema_version": 3, "meta": meta, "summary": summarize(runs), "column_sha256": selected,
-            "runs": runs, "missing": missing, "complete": not missing}
+    missing = [
+        case_id(ds, f, s)
+        for ds in meta["datasets"]
+        for f in meta["sparsity"]
+        for s in meta["seed_ids"]
+        if case_id(ds, f, s) not in done
+    ]
+    return {
+        "schema_version": 3,
+        "meta": meta,
+        "summary": summarize(runs),
+        "column_sha256": selected,
+        "runs": runs,
+        "missing": missing,
+        "complete": not missing,
+    }
 
 
 def resume_runs(out, meta, resume):
@@ -130,15 +147,19 @@ def _checked_runs(out, meta, doc):
     if not isinstance(runs, list):
         raise ValueError("Invalid run list")
     for r in runs:
-        if (r["dataset"] not in meta["datasets"] or r["sparsity"] not in meta["sparsity"]
-                or r["seed"] not in meta["seed_ids"] or len(r["curve"]) != meta["epochs"]
-                or r["final_acc"] != r["curve"][-1]
-                or not all(0 <= v <= 1 for v in r["curve"])
-                or len(r["layer_active"]) != len(meta["hidden_dims"])
-                or not 0 < r["effective_macs"] <= r["dense_macs"]
-                or ("weights_sha256" in r) != meta["checkpoints"]
-                or ("latency_us" in r) != meta["cpu_latency"]
-                or not all(0 <= v <= 1 for v in r["layer_active"])):
+        if (
+            r["dataset"] not in meta["datasets"]
+            or r["sparsity"] not in meta["sparsity"]
+            or r["seed"] not in meta["seed_ids"]
+            or len(r["curve"]) != meta["epochs"]
+            or r["final_acc"] != r["curve"][-1]
+            or not all(0 <= v <= 1 for v in r["curve"])
+            or len(r["layer_active"]) != len(meta["hidden_dims"])
+            or not 0 < r["effective_macs"] <= r["dense_macs"]
+            or ("weights_sha256" in r) != meta["checkpoints"]
+            or ("latency_us" in r) != meta["cpu_latency"]
+            or not all(0 <= v <= 1 for v in r["layer_active"])
+        ):
             raise ValueError("Invalid completed case")
         if meta["cpu_latency"]:
             lat = r["latency_us"]

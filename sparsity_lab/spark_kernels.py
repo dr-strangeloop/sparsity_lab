@@ -6,8 +6,7 @@ import triton.language as tl
 
 
 @triton.jit
-def _positive_topk(X, Y, WIDTH: tl.constexpr, K: tl.constexpr,
-                   BLOCK: tl.constexpr, TOP: tl.constexpr):
+def _positive_topk(X, Y, WIDTH: tl.constexpr, K: tl.constexpr, BLOCK: tl.constexpr, TOP: tl.constexpr):
     row = tl.program_id(0).to(tl.int64)
     col = tl.arange(0, BLOCK)
     offset = row * WIDTH + col

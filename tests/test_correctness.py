@@ -2,9 +2,14 @@ import numpy as np
 import pytest
 import torch
 
-from experiment import ExperimentConfig, ResearchNet, TopKSparse, check_training_batch, keep_count
-from study import activation_layers, effective_macs, fold, make_act, measure, numpy_inference
-
+from sparsity_lab.experiment import (
+    ExperimentConfig,
+    ResearchNet,
+    TopKSparse,
+    check_training_batch,
+    keep_count,
+)
+from sparsity_lab.study import activation_layers, effective_macs, fold, make_act, measure, numpy_inference
 
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
 
@@ -49,10 +54,17 @@ def test_legacy_and_narrow():
     check_training_batch(14, 4)
 
 
-@pytest.mark.parametrize("kwargs", [
-    {"hidden_dims": []}, {"hidden_dims": [2.5]}, {"lr": float("nan")},
-    {"dropout": 1.0}, {"batch_size": 1}, {"sparsity": True},
-])
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"hidden_dims": []},
+        {"hidden_dims": [2.5]},
+        {"lr": float("nan")},
+        {"dropout": 1.0},
+        {"batch_size": 1},
+        {"sparsity": True},
+    ],
+)
 def test_invalid_config(kwargs):
     with pytest.raises(ValueError):
         ExperimentConfig(**kwargs)
@@ -95,7 +107,7 @@ def test_fold_and_measure(device, fraction):
     acc, activity = measure(model, x, labels, batch=5)
     assert acc == 1
     assert model.training
-    assert all(0 <= a <= keep_count(w, fraction) / w for a, w in zip(activity, cfg.hidden_dims))
+    assert all(0 <= a <= keep_count(w, fraction) / w for a, w in zip(activity, cfg.hidden_dims, strict=True))
     assert model.count_active_neurons(x) == pytest.approx(np.average(activity, weights=cfg.hidden_dims))
     assert not model.network[1].training
     for gather in (False, True):

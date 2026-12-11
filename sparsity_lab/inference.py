@@ -6,14 +6,13 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from experiment import TopKSparse, keep_count
-from study import fold, make_act
+from sparsity_lab.experiment import TopKSparse, keep_count
+from sparsity_lab.study import fold, make_act
 
 
 def folded_tensors(model):
     device = next(model.parameters()).device
-    return [(torch.as_tensor(w, device=device), torch.as_tensor(b, device=device))
-            for w, b in fold(model)]
+    return [(torch.as_tensor(w, device=device), torch.as_tensor(b, device=device)) for w, b in fold(model)]
 
 
 class LegacyThreshold(torch.nn.Module):
@@ -63,8 +62,9 @@ def dense_forward(layers, fraction, method="sort"):
     if method == "legacy":
         counts = [max(1, int(w.size(0) * fraction)) for w, _ in layers[:-1]]
     if method == "triton":
-        from spark_kernels import positive_topk as activate
+        from sparsity_lab.spark_kernels import positive_topk as activate
     else:
+
         def activate(h, count):
             return select(h, count, method)
 
@@ -78,8 +78,7 @@ def dense_forward(layers, fraction, method="sort"):
 
 def indexed_forward(layers, fraction):
     """Gather k weight rows per example. Slots beyond the positive count contain zeros."""
-    transposed = [(w.t().contiguous(), b, keep_count(w.size(1), fraction))
-                  for w, b in layers[1:]]
+    transposed = [(w.t().contiguous(), b, keep_count(w.size(1), fraction)) for w, b in layers[1:]]
 
     def forward(x):
         h = F.linear(x, *layers[0])

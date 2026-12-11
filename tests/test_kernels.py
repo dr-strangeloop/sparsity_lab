@@ -1,18 +1,27 @@
 import pytest
 import torch
 
-from experiment import TopKSparse, keep_count
+from sparsity_lab.experiment import TopKSparse, keep_count
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
 
 
-@pytest.mark.parametrize("width,fraction", [
-    (3, 0.1), (17, 0.3), (128, 0.1), (256, 0.3), (512, 0.5), (1024, 0.1),
-    (2048, 0.3), (4096, 0.1),
-])
+@pytest.mark.parametrize(
+    "width,fraction",
+    [
+        (3, 0.1),
+        (17, 0.3),
+        (128, 0.1),
+        (256, 0.3),
+        (512, 0.5),
+        (1024, 0.1),
+        (2048, 0.3),
+        (4096, 0.1),
+    ],
+)
 def test_fused_positive_ties(width, fraction):
     pytest.importorskip("triton")
-    from spark_kernels import positive_topk
+    from sparsity_lab.spark_kernels import positive_topk
 
     rng = torch.Generator(device="cuda").manual_seed(1234)
     x = torch.randn(67, width, device="cuda", generator=rng)

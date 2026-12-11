@@ -4,11 +4,24 @@ import numpy as np
 import pytest
 import torch
 
-from benchmark import block_order, comparison, cpu_benchmark, cuda_benchmark, distribution, parity
-from experiment import ExperimentConfig, ResearchNet, TopKSparse
-from inference import LegacyThreshold, dense_forward, folded_tensors, indexed_forward, input_skip, select
-from study import fold, numpy_inference
-
+from sparsity_lab.benchmark import (
+    block_order,
+    comparison,
+    cpu_benchmark,
+    cuda_benchmark,
+    distribution,
+    parity,
+)
+from sparsity_lab.experiment import ExperimentConfig, ResearchNet, TopKSparse
+from sparsity_lab.inference import (
+    LegacyThreshold,
+    dense_forward,
+    folded_tensors,
+    indexed_forward,
+    input_skip,
+    select,
+)
+from sparsity_lab.study import fold, numpy_inference
 
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
 SMOKE = Namespace(warmup=2, blocks=2, samples=3, graphs=True, triton=False)

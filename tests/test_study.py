@@ -3,22 +3,46 @@ import json
 import pytest
 import torch
 
-import study
-from records import atomic_write, manifest, resume_runs, run_lock, save_json, summarize
+from sparsity_lab import study
+from sparsity_lab.records import atomic_write, manifest, resume_runs, run_lock, save_json, summarize
 
 
 def options(tmp_path, *flags):
-    return study.parser().parse_args([
-        "--out", str(tmp_path / "nested/results.json"), "--device", "cpu", "--offline",
-        "--epochs", "1", "--seeds", "1", "--datasets", "mnist", "--sparsity", "1", "0.3",
-        "--hidden-dims", "8", "4", "--batch-size", "4", "--no-cpu-latency", *flags,
-    ])
+    return study.parser().parse_args(
+        [
+            "--out",
+            str(tmp_path / "nested/results.json"),
+            "--device",
+            "cpu",
+            "--offline",
+            "--epochs",
+            "1",
+            "--seeds",
+            "1",
+            "--datasets",
+            "mnist",
+            "--sparsity",
+            "1",
+            "0.3",
+            "--hidden-dims",
+            "8",
+            "4",
+            "--batch-size",
+            "4",
+            "--no-cpu-latency",
+            *flags,
+        ]
+    )
 
 
 def tiny_data(*args):
     rng = torch.Generator().manual_seed(77)
-    return (torch.randn(12, 784, generator=rng), torch.arange(12) % 10,
-            torch.randn(5, 784, generator=rng), torch.arange(5))
+    return (
+        torch.randn(12, 784, generator=rng),
+        torch.arange(12) % 10,
+        torch.randn(5, 784, generator=rng),
+        torch.arange(5),
+    )
 
 
 def test_interrupt_resume_and_checkpoint(tmp_path, monkeypatch):
@@ -73,11 +97,19 @@ def test_atomic_output_and_lock(tmp_path):
     assert json.loads(path.read_text()) == {"original": True}
 
 
-@pytest.mark.parametrize("flags", [
-    ["--sparsity", "0"], ["--sparsity", "0.2", "0.2"], ["--seeds", "0"],
-    ["--datasets", "mnist", "mnist"], ["--validation-size", "59999"],
-    ["--epochs", "0"], ["--batch-size", "59999"], ["--out", "invalid.txt"],
-])
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ["--sparsity", "0"],
+        ["--sparsity", "0.2", "0.2"],
+        ["--seeds", "0"],
+        ["--datasets", "mnist", "mnist"],
+        ["--validation-size", "59999"],
+        ["--epochs", "0"],
+        ["--batch-size", "59999"],
+        ["--out", "invalid.txt"],
+    ],
+)
 def test_bad_options(tmp_path, flags):
     with pytest.raises(ValueError):
         study.configuration(options(tmp_path, *flags))
@@ -85,9 +117,17 @@ def test_bad_options(tmp_path, flags):
 
 def test_paired_summary(tmp_path):
     def row(seed, fraction, accuracy, latency):
-        return dict(dataset="mnist", seed=seed, sparsity=fraction, final_acc=accuracy,
-                    curve=[accuracy], layer_active=[0.1, 0.1], effective_macs=3, dense_macs=4,
-                    latency_us={"dense": latency, "sparse_aware": latency + 10})
+        return dict(
+            dataset="mnist",
+            seed=seed,
+            sparsity=fraction,
+            final_acc=accuracy,
+            curve=[accuracy],
+            layer_active=[0.1, 0.1],
+            effective_macs=3,
+            dense_macs=4,
+            latency_us={"dense": latency, "sparse_aware": latency + 10},
+        )
 
     runs = [row(0, 1.0, 0.9, 20), row(1, 1.0, 0.8, 30), row(1, 0.3, 0.79, 35)]
     summary = summarize(runs)["mnist"]
@@ -123,6 +163,6 @@ def test_holdout_never_reads_test(monkeypatch):
     monkeypatch.setitem(study.DATASETS, "toy", (Data, 0, 1))
     a = study.load("toy", "cpu", validation_size=3, download=False)
     b = study.load("toy", "cpu", validation_size=3, download=False)
-    assert all(torch.equal(x, y) for x, y in zip(a, b))
+    assert all(torch.equal(x, y) for x, y in zip(a, b, strict=True))
     assert set(a[1].tolist()).isdisjoint(a[3].tolist())
     assert len(a[1]) == 7 and len(a[3]) == 3
