@@ -106,3 +106,19 @@ At width 256, dropping to 512 pixels cost 0.71 percentage points on Fashion-MNIS
 Use `sparsity-precision --study runs/val-784-256.json --out runs/precision-256.json` on a current FP32 study with saved weights. The command checks the dataset and checkpoint hashes, reproduces each study accuracy at its original evaluation batch size, and evaluates FP32 and BF16 on every image for each requested shape, including the final partial batch. Count both newly correct and newly incorrect predictions. A small net difference can mask many changed predictions. BF16 is a separate trade-off with a 0.20-point mean accuracy margin, never a parity-preserving implementation.
 
 The timer starts with pinned FP32 host input and ends with synchronized FP32 host logits. It includes column selection and precision conversions. Parameters and BatchNorm buffers are cast once. Peak incremental forward allocation excludes the resident weights and I/O buffers. Timed batches are full. Each group is saved atomically. If interrupted, retain the incomplete output and choose a fresh path for a rerun.
+
+### Eight-seed replication and frozen test shortlist
+
+The [second screen](replication.json) completed 416 training runs over 26 settings and eight new seeds on the same holdout. Nineteen settings met the shared mean accuracy margin. At the original width, 30% passed and 25% missed it, with Fashion-MNIST changes of −0.180 and −0.310 points. The 30% change had a paired SD of 0.333 points. Variation across seeds is large relative to the margin.
+
+The table below freezes the test shortlist from the selection rules above. Each row will use the full training set and seeds 11–15. All candidates will run at the existing 20-epoch budget with graph training and the stable PyTorch selector. No hyperparameters will be tuned from this follow-up.
+
+| Pixels | Width | Keep | Selection reason | Holdout MNIST | Holdout Fashion | Modeled MACs, MNIST / Fashion relative to baseline |
+|---:|---:|---|---|---:|---:|---:|
+| 784 | 256 | ReLU | Shared baseline | 98.793% | 90.635% | 1.000 / 1.000 |
+| 784 | 256 | 30% | Smallest passing keep fraction at the original shape | 98.763% | 90.455% | 0.970 / 0.956 |
+| 640 | 256 | ReLU | Matched pixel control | 98.748% | 90.498% | 0.844 / 0.847 |
+| 640 | 256 | 40% | Lowest mean modeled MACs among passing settings | 98.800% | 90.450% | 0.841 / 0.834 |
+| 784 | 1024 | ReLU | Highest mean accuracy across datasets | 99.100% | 91.215% | 5.775 / 5.940 |
+
+The 640-pixel top-40% candidate saved about 16% of modeled MACs against the shared baseline. Most of the reduction came from removing input columns. With the same 640 input pixels, the two activation choices were much closer. The sensitivity to seeds matters here too. On Fashion-MNIST the shared-baseline change was −0.185 points with a paired SD of 0.385.
