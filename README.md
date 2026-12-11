@@ -17,6 +17,8 @@ The CPU comparison uses the optimized C++ dense loop and the same implementation
 
 CUDA switches from stable PyTorch selection to folded BatchNorm and a fused Triton selector. The latter still uses dense linear layers. At batch one, folded ReLU on CUDA took **134.5 µs**, faster than the optimized top-30% path. Batch size changes the ranking.
 
+On the wider 1024-unit MNIST model at batch 128 and 10% kept, [compact CUDA inference with fused normalization](results/spark/README.md#compact-cuda-inference-with-fused-normalization) reduced median batch time from **904 to 344 µs** and temporary allocation from **1,032 to 614 KiB** against fused dense selection. It passed the latency screen in 37 of 48 validation groups. Nine groups failed the logit check, so this path is opt-in.
+
 ### How much accuracy does sparsity cost?
 
 The [reference study](results/spark/reference.json) uses 784 → 256 → 256 → 128 → 10 layers, 20 epochs and three paired seeds per setting. Values are mean final test accuracy. The MAC column estimates multiply-accumulates relative to a fully dense network of the same shape, assuming hidden zeros can be skipped.

@@ -80,6 +80,25 @@ The holdout permutation uses seed 2026. Column selection sees only training imag
 
 Study files can be shared without weights for inspection. For a new benchmark, retain the original JSON and sibling weights directory together. Only load trusted checkpoints.
 
+## Reproduce the compact CUDA screen
+
+Use the validation studies above with 784 input pixels. This loop covers the 216 cases in the [compact-memory reports](../results/spark/compact-memory/README.md). Each dataset and width produces a portable benchmark JSON. Compare `triton_compact_bn` against `triton_model` with `vs_fused_dense`, and against `triton_compact` with `vs_compact`. The equivalent graph comparisons use the `_graph` suffix.
+
+```sh
+for width in 256 512 1024; do
+  study="runs/val-784-$width.json"
+  for ds in mnist fashion; do
+    stem="lean-val-784-$width-$ds"
+    for seed in 0 1 2; do
+      taskset -c 19 sparsity-bench --study "$study" --dataset "$ds" --seed "$seed" \
+        --backend cuda --direct --images 5000 --warmup 30 --blocks 10 --samples 100 \
+        --batches 1 32 128 512 --out "runs/$stem-$seed.json"
+    done
+    sparsity-report --study "$study" --out "runs/bench-$stem.json" runs/"$stem"-*.json
+  done
+done
+```
+
 ## Confirm selected models and time raw images
 
 Freeze the shortlist with validation data before using this test protocol. The three commands below reproduce the five settings in the [confirmation](../results/spark/confirmation.json). Each uses the full training split, evaluates all 10,000 test images and saves final weights for five new seeds. Use a fresh output directory for a new experiment.

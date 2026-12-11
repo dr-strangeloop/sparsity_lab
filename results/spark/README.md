@@ -152,6 +152,27 @@ The sweep covered 360 seed-level cases, including ReLU controls. In the 88 spars
 
 In eager execution the compact path passed the latency screen against fused dense in **0 of 16** validation combinations at width 256, **10 of 16** at 512 and **6 of 16** at 1024. At width 1024, batch 128 and 10% kept, every one of the 24 paired blocks cleared the noise threshold on each dataset. Peak intermediate memory increased by about 19% for that MNIST case. A faster kernel alone does not satisfy the default-selection criteria. The comparison also says nothing about whether a 10% model is accurate enough. See the separate accuracy screen above.
 
+## Compact CUDA inference with fused normalization
+
+The [six portable reports](compact-memory/README.md) repeat the width screen at `26e81db`. Each report opens in **Open JSON**. The 216 seed-level cases include ReLU controls and two keep fractions on both datasets at four batch sizes and three widths. Each method checks all 5,000 validation images per seed including the partial final batch. Timing uses complete batches, 30 warmups and ten rotated blocks of 100 samples. The reference below is `triton_model`, with dense linear layers, PyTorch BatchNorm and an exact fused selector.
+
+| Eager path, both datasets | Pass numerical checks / 48 | Pass latency vs reference / 48 | Lower temporary allocation / 48 |
+|---|---:|---:|---:|
+| Compact indices, separate BatchNorm | 43 | 14 | 0 |
+| Compact indices, BatchNorm fused into selection | 39 | 37 | 39 |
+
+The new compact loop releases the previous projection before computing the next one. The separate BatchNorm version matched the reference's peak additional allocation in all 43 eligible groups. Fusing normalization reduced the median ratio to 59.5% of the reference across 39 eligible groups. Memory counts additional allocated bytes during an eager forward pass, excluding resident parameters. Graph pools and setup costs are reported separately. Graph replay changed the latency result to 8/48 and 19/48 respectively against the replayed reference.
+
+| MNIST, 10% kept | Batch | Fused dense (µs) | Compact (µs) | Compact + fused BN (µs) | Peak extra KiB, dense → fused BN |
+|---|---:|---:|---:|---:|---:|
+| Width 256 | 1 | 365.51 | 412.05 | 317.17 | 4 → 2 |
+| Width 256 | 512 | 384.58 | 420.45 | 322.56 | 1,026 → 612 |
+| Width 512 | 128 | 494.38 | 444.15 | 334.66 | 516 → 307 |
+| Width 1024 | 128 | 903.96 | 416.93 | 343.53 | 1,032 → 614 |
+| Width 1024 | 512 | 1,637.49 | 1,612.38 | 1,476.19 | 4,104 → 2,456 |
+
+The [width-1024 MNIST run](compact-memory/bench-lean-val-784-1024-mnist.json) at batch 128 passed all 30 paired blocks against both controls. Wall p95 dropped from 1,325.49 to 360.77 µs. At batch 512 the median improved but the latency gate failed. The two paths use different FP32 reduction orders. All nine fused-BN exclusions were at 30% kept. Across their 12 failed seed checks the predicted class always agreed, but logit error reached 0.0793. Keep this path opt-in and check logits on representative data. The unfolded selector matched exactly everywhere.
+
 ## Training wall time
 
 The [fused Adam](adam-fused.json) and [CUDA graph](adam-replay.json) comparisons used the same default Adam control. Each configuration ran 20 epochs, scoring the full 5,000-image holdout each epoch. Timings cover that whole loop, including capture. They exclude interpreter startup, data loading, model construction, weight export and CPU latency checks. The three modes rotated first, second and third position across seeds 0–2, with a separate process for each seed and mode. A one-epoch warmup per mode ran separately. Each process trained both datasets with ReLU and 30% kept.

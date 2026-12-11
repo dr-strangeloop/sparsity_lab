@@ -135,6 +135,60 @@ def test_training_mask_claim():
     assert all(p["speedup"] > 1 and p["candidate_peak_bytes"] <= p["baseline_peak_bytes"] for p in pairs)
 
 
+def test_compact_memory_sweep():
+    from sparsity_lab.explorer import read_document
+
+    rows = []
+    for width in (256, 512, 1024):
+        for ds in ("mnist", "fashion"):
+            path = SPARK / "compact-memory" / f"bench-lean-val-784-{width}-{ds}.json"
+            kind, doc = read_document(path.read_bytes())
+            assert kind == "benchmark" and doc["complete"]
+            meta = doc["meta"]
+            assert meta["dataset"] == ds and meta["hidden_dims"] == [width, width, width // 2]
+            assert meta["evaluation"] == "validation" and meta["seed_ids"] == [0, 1, 2]
+            assert (meta["images"], meta["warmup"], meta["blocks"], meta["samples"]) == (5000, 30, 10, 100)
+            assert len(doc["cases"]) == 12
+            for r in doc["cases"]:
+                if r["sparsity"] == 1:
+                    continue
+                ref = r["timings"]["triton_model"]
+                assert ref["max_abs_error"] == 0 and ref["examples_per_seed"] == [5000] * 3
+                if width == 1024 and ds == "mnist" and r["batch"] == 128 and r["sparsity"] == 0.1:
+                    fused = r["timings"]["triton_compact_bn"]
+                    assert fused["vs_fused_dense"]["wins_by_seed"] == [10] * 3
+                    assert fused["vs_compact"]["wins_by_seed"] == [10] * 3
+                    assert [round(t["wall"]["median_us"]) for t in (ref, fused)] == [904, 344]
+                    assert [t["max_extra_forward_bytes"] / 1024 for t in (ref, fused)] == [1032, 614]
+                rows.append(r)
+    assert len(rows) == 48
+    for name, eligible, eager, replay, smaller in [
+        ("triton_compact", 43, 14, 8, 0),
+        ("triton_compact_bn", 39, 37, 19, 39),
+    ]:
+        for suffix, passes in [("", eager), ("_graph", replay)]:
+            group = [r["timings"][name + suffix] for r in rows if name + suffix in r["timings"]]
+            assert len(group) == eligible
+            assert sum(t["vs_fused_dense"]["passes_latency_gate"] for t in group) == passes
+        assert (
+            sum(
+                r["timings"][name]["max_extra_forward_bytes"]
+                < r["timings"]["triton_model"]["max_extra_forward_bytes"]
+                for r in rows
+                if name in r["timings"]
+            )
+            == smaller
+        )
+    failures = [
+        checks["triton_compact_bn"]
+        for r in rows
+        for checks in r["failed_checks"].values()
+        if "triton_compact_bn" in checks
+    ]
+    assert len(failures) == 12 and all(f["prediction_mismatches"] == 0 for f in failures)
+    assert all(r["sparsity"] == 0.3 for r in rows if "triton_compact_bn" in r["excluded"])
+
+
 def test_precision_and_optimized_cpu_gates():
     cells = [r for study in read("precision.json")["studies"] for r in study["cells"]]
     assert len(cells) == 72 and all(row["within_mean_margin"] for row in cells)
