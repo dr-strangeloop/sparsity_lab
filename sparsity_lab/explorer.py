@@ -5,6 +5,7 @@ import io
 import json
 import math
 from pathlib import Path
+from statistics import mean, stdev
 
 from sparsity_lab.records import summarize
 
@@ -25,6 +26,108 @@ def _invalid_number(value):
     raise ValueError(f"Nonfinite number {value}")
 
 
+def validate_comparison(doc):
+    protocol = doc["protocol"]
+    datasets, seeds = protocol["datasets"], protocol["seed_ids"]
+    if (
+        not isinstance(datasets, list)
+        or not datasets
+        or not set(datasets) <= DATASET_LABELS.keys()
+        or len(set(datasets)) != len(datasets)
+        or not isinstance(seeds, list)
+        or not seeds
+        or len(set(seeds)) != len(seeds)
+        or any(type(seed) is not int for seed in seeds)
+        or protocol["evaluation"] not in ("validation", "test")
+        or type(doc["margin_pp"]) not in (int, float)
+        or not 0 <= doc["margin_pp"] <= 100
+    ):
+        raise ValueError("Invalid comparison protocol")
+    seen, baseline = set(), []
+    for row in doc["settings"]:
+        dims = row["hidden_dims"]
+        if (
+            not isinstance(dims, list)
+            or not dims
+            or any(type(w) is not int or w < 1 for w in dims)
+            or type(row["features"]) is not int
+            or not 1 <= row["features"] <= 784
+            or type(row["keep"]) not in (float, int)
+            or not 0 < row["keep"] <= 1
+            or set(row["datasets"]) != set(datasets)
+            or not isinstance(row["study"], str)
+        ):
+            raise ValueError("Invalid architecture")
+        key = (row["features"], tuple(dims), row["keep"])
+        if key in seen:
+            raise ValueError("Duplicate architecture")
+        seen.add(key)
+        if row["study"] == doc["baseline"] and row["keep"] == 1:
+            baseline.append(row)
+        for score in row["datasets"].values():
+            changes = score["paired_deltas_pp"]
+            if (
+                not isinstance(changes, list)
+                or len(changes) != len(seeds)
+                or not all(type(x) in (int, float) and -100 <= x <= 100 for x in changes)
+                or not 0 <= score["accuracy_pct"] <= 100
+                or not 0 < score["modeled_macs"] <= score["dense_macs"]
+                or not math.isclose(mean(changes), score["delta_pp"], abs_tol=1e-8)
+            ):
+                raise ValueError("Invalid paired metrics")
+    if len(baseline) != 1:
+        raise ValueError("Missing or ambiguous ReLU control")
+    if any(any(score["paired_deltas_pp"]) for score in baseline[0]["datasets"].values()):
+        raise ValueError("Invalid ReLU control deltas")
+    for row in doc["settings"]:
+        for ds, score in row["datasets"].items():
+            ref = baseline[0]["datasets"][ds]["accuracy_pct"]
+            if not math.isclose(score["accuracy_pct"] - ref, score["delta_pp"], abs_tol=1e-8):
+                raise ValueError("Inconsistent accuracy delta")
+    return baseline[0]
+
+
+def comparison_rows(doc, dataset, margin, same_shape=False):
+    """Subtract paired deltas seed by seed to switch to each architecture's own ReLU."""
+    base = validate_comparison(doc)
+
+    def shape(row):
+        return row["features"], tuple(row["hidden_dims"])
+
+    controls = {shape(row): row for row in doc["settings"] if row["keep"] == 1}
+    rows = []
+    for row in doc["settings"]:
+        control = controls.get(shape(row)) if same_shape else base
+        if control is None:
+            raise ValueError("Each architecture needs a ReLU control for this comparison")
+        deltas = {
+            ds: [
+                a - b
+                for a, b in zip(
+                    score["paired_deltas_pp"], control["datasets"][ds]["paired_deltas_pp"], strict=True
+                )
+            ]
+            for ds, score in row["datasets"].items()
+        }
+        score = row["datasets"][dataset]
+        paired = deltas[dataset]
+        rows.append(
+            {
+                "Pixels": row["features"],
+                "Hidden widths": " × ".join(map(str, row["hidden_dims"])),
+                "Activation": label(row["keep"]),
+                "Accuracy (%)": score["accuracy_pct"],
+                "Paired Δ (pp)": mean(paired),
+                "Paired SD (pp)": stdev(paired) if len(paired) > 1 else None,
+                "Modeled MACs": score["modeled_macs"],
+                "Mean within margin on all datasets": all(
+                    mean(vals) >= -margin - 1e-10 for vals in deltas.values()
+                ),
+            }
+        )
+    return sorted(rows, key=lambda r: r["Modeled MACs"])
+
+
 def read_document(raw):
     """Reject malformed uploads. Recompute study aggregates from the per-seed evidence."""
     try:
@@ -32,6 +135,9 @@ def read_document(raw):
         json.dumps(doc, allow_nan=False)
         if not isinstance(doc, dict):
             raise ValueError("Expected a JSON object")
+        if "settings" in doc and "protocol" in doc:
+            validate_comparison(doc)
+            return "comparison", doc
         if "standard" in doc:
             for key, rows in doc.items():
                 if key != "standard" and not (

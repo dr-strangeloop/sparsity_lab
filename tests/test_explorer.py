@@ -127,3 +127,52 @@ def test_integer_baseline_and_boolean():
     doc["runs"][0]["sparsity"] = True
     with pytest.raises(ValueError):
         read_document(json.dumps(doc))
+
+
+def test_comparison_control_and_margin():
+    from sparsity_lab.explorer import comparison_rows
+
+    kind, doc = read_document((ROOT / "results/spark/validation.json").read_bytes())
+    assert kind == "comparison"
+
+    def target(rows):
+        return next(
+            r for r in rows if r["Hidden widths"] == "512 × 512 × 256" and r["Activation"] == "Top 10%"
+        )
+
+    rows = comparison_rows(doc, "fashion", 0.2)
+    status = "Mean within margin on all datasets"
+    assert len(rows) == 21 and sum(r[status] for r in rows) == 8
+    assert target(rows)["Paired Δ (pp)"] == pytest.approx(-0.18)
+    assert target(rows)[status]
+    own = target(comparison_rows(doc, "fashion", 0.2, True))
+    assert own["Paired Δ (pp)"] == pytest.approx(-0.5666666667)
+    assert not own[status]
+    assert not target(comparison_rows(doc, "mnist", 0.1))[status]
+    assert len(csv_text(rows).splitlines()) == 22
+    doc["settings"][0]["datasets"]["fashion"]["paired_deltas_pp"].pop()
+    with pytest.raises(ValueError, match="paired"):
+        read_document(json.dumps(doc))
+
+
+def test_comparison_explorer():
+    app = make_app()
+    app.sidebar.selectbox[0].select("DGX Spark · validation").run()
+    assert not app.exception and not app.error
+    assert app.metric[0].value == "8 / 21"
+    assert app.dataframe[0].value.shape[0] == 21
+    app.sidebar.checkbox[0].check().run()
+    assert "matching" in app.caption[0].value
+    app.sidebar.number_input[0].set_value(5.0).run()
+    assert app.metric[0].value == "14 / 14"
+    assert "ReLU" not in app.dataframe[0].value["Activation"].values
+    app.sidebar.selectbox[1].select("mnist").run()
+    assert not app.exception and not app.error
+    app.sidebar.selectbox[0].select("DGX Spark · study").run()
+    assert not app.exception and app.metric[0].value == "98.70%"
+
+
+@pytest.mark.parametrize("broken", [{"protocol": {}, "settings": []}, {"protocol": None, "settings": "bad"}])
+def test_malformed_comparison(broken):
+    with pytest.raises(ValueError):
+        read_document(json.dumps(broken))

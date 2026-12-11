@@ -14,11 +14,13 @@ from sparsity_lab.explorer import (
     DATASET_LABELS,
     ROOT,
     benchmark_rows,
+    comparison_rows,
     csv_text,
     label,
     read_document,
     study_rows,
     training_args,
+    validate_comparison,
 )
 
 INK, TEAL, GOLD = "#4B6CD5", "#09877D", "#CE792D"
@@ -119,6 +121,83 @@ def display_study(doc):
     with st.expander("Study configuration"):
         st.json(meta)
     export(doc, rows, title)
+
+
+def display_comparison(doc):
+    protocol = doc["protocol"]
+    st.header("Accuracy and modeled work")
+    ds = st.sidebar.selectbox("Dataset", protocol["datasets"], format_func=DATASET_LABELS.get)
+    base = validate_comparison(doc)
+    reference = f"{base['features']} pixels · {' × '.join(map(str, base['hidden_dims']))} ReLU"
+    paired_shapes = {(r["features"], tuple(r["hidden_dims"])) for r in doc["settings"] if r["keep"] == 1}
+    all_matched = all((r["features"], tuple(r["hidden_dims"])) in paired_shapes for r in doc["settings"])
+    same = st.sidebar.checkbox(
+        "Compare with each shape’s ReLU",
+        disabled=not all_matched,
+        value=False,
+        help="Requires ReLU measurements at every combination of pixel count and layer widths.",
+    )
+    margin = st.sidebar.number_input(
+        "Allowed loss (pp)",
+        min_value=0.0,
+        max_value=100.0,
+        value=float(doc["margin_pp"]),
+        step=0.05,
+        format="%.3f",
+    )
+    rows = comparison_rows(doc, ds, margin, same and all_matched)
+    control = "ReLU at matching input and hidden widths" if same and all_matched else reference
+    title = f"{DATASET_LABELS[ds]} · {protocol['evaluation']} split · {len(protocol['seed_ids'])} seeds · vs {control}"
+    st.caption(title)
+    if same and all_matched:
+        rows = [r for r in rows if r["Activation"] != "ReLU"]
+        st.caption(
+            "Only top-k settings appear. Every shape has its own control, so absolute accuracy can differ."
+        )
+    if not rows:
+        st.info("This file contains only ReLU controls. Switch to the shared reference to compare them.")
+        export(doc, [], title)
+        return
+    status = "Mean within margin on all datasets"
+    passed = [r for r in rows if r[status]]
+    left, right = st.columns([1, 2])
+    left.metric("Mean within margin", f"{len(passed)} / {len(rows)}")
+    if passed:
+        best = passed[0]
+        right.metric("Fewest modeled MACs within margin", f"{best['Modeled MACs']:,.0f}")
+        right.caption(f"{best['Pixels']} pixels · {best['Hidden widths']} · {best['Activation']}")
+    else:
+        right.info("No setting meets this margin on every dataset.")
+    fig = go.Figure()
+    for eligible, color, symbol, name in [
+        (False, GOLD, "x", "Outside margin"),
+        (True, TEAL, "circle", "Within margin"),
+    ]:
+        group = [r for r in rows if r[status] == eligible]
+        if not group:
+            continue
+        fig.add_scatter(
+            x=[r["Modeled MACs"] for r in group],
+            y=[r["Paired Δ (pp)"] for r in group],
+            text=[f"{r['Pixels']} pixels · {r['Hidden widths']} · {r['Activation']}" for r in group],
+            hovertemplate="%{text}<br>%{x:,.0f} MACs<br>%{y:+.3f} pp<extra></extra>",
+            mode="markers",
+            marker=dict(color=color, size=11, symbol=symbol),
+            name=name,
+        )
+    fig.add_hline(y=-margin, line_dash="dot", line_color=GOLD)
+    fig.update_xaxes(title="Modeled MACs per image", type="log")
+    fig.update_yaxes(title="Mean change from ReLU (pp)")
+    chart(fig, 380)
+    st.caption(
+        "The dotted line shows the allowed loss for the displayed dataset. A setting must meet the margin "
+        "on every dataset to qualify. SD describes paired differences across seeds. MACs estimate arithmetic "
+        "work assuming zeros are skipped. Use the latency reports for measured speed."
+    )
+    st.dataframe(rows, hide_index=True, width="stretch")
+    with st.expander("Training protocol and provenance"):
+        st.json(protocol)
+    export(doc, rows, f"{title} · allowed loss {margin:g} pp")
 
 
 def display_benchmark(doc):
@@ -278,9 +357,9 @@ def main():
             train()
             return
         if mode == "Open JSON":
-            upload = st.sidebar.file_uploader("Study, benchmark or archive", type="json")
+            upload = st.sidebar.file_uploader("Study, comparison, benchmark or archive", type="json")
             if upload is None:
-                st.info("Choose a study, benchmark or v1 JSON file in the sidebar.")
+                st.info("Choose a study, comparison, benchmark or v1 JSON file in the sidebar.")
                 return
             raw = upload.getvalue()
         else:
@@ -288,13 +367,21 @@ def main():
             files = {}
             if (spark / "reference.json").is_file():
                 files["DGX Spark · study"] = spark / "reference.json"
+            for name in ("validation", "replication", "confirmation"):
+                if (spark / f"{name}.json").is_file():
+                    files[f"DGX Spark · {name}"] = spark / f"{name}.json"
             files["Apple Silicon · study"] = ROOT / "results" / "study.json"
             for path in sorted(spark.glob("bench-*.json")):
                 files["DGX Spark · " + path.stem.replace("-", " ")] = path
             files["MNIST · v1 archive"] = ROOT / "experiment_results.json"
             raw = files[st.sidebar.selectbox("Results file", list(files))].read_bytes()
         kind, doc = read_document(raw)
-        {"study": display_study, "benchmark": display_benchmark, "legacy": display_legacy}[kind](doc)
+        {
+            "study": display_study,
+            "benchmark": display_benchmark,
+            "legacy": display_legacy,
+            "comparison": display_comparison,
+        }[kind](doc)
     except (OSError, ValueError) as error:
         st.error(f"Unable to display results. {error}")
 
