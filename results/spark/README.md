@@ -100,3 +100,9 @@ The [126-case screen](validation.json) includes hashes, paired changes and seed-
 | 784 | 1024 | ReLU | 99.053% | 91.300% | 5.76× / 5.94× |
 
 At width 256, dropping to 512 pixels cost 0.71 percentage points on Fashion-MNIST. At width 512, keeping 10% of hidden activations passed the original width-256 margin but lost 0.57 points on Fashion-MNIST against the same-width ReLU. The larger dense layers explain the higher absolute MAC counts.
+
+## Precision experiment
+
+Use `sparsity-precision --study runs/val-784-256.json --out runs/precision-256.json` on a current FP32 study with saved weights. The command checks the dataset and checkpoint hashes, reproduces each study accuracy at its original evaluation batch size, and evaluates FP32 and BF16 on every image for each requested shape, including the final partial batch. Count both newly correct and newly incorrect predictions. A small net difference can mask many changed predictions. BF16 is a separate trade-off with a 0.20-point mean accuracy margin, never a parity-preserving implementation.
+
+The timer starts with pinned FP32 host input and ends with synchronized FP32 host logits. It includes column selection and precision conversions. Parameters and BatchNorm buffers are cast once. Peak incremental forward allocation excludes the resident weights and I/O buffers. Timed batches are full. Each group is saved atomically. If interrupted, retain the incomplete output and choose a fresh path for a rerun.
