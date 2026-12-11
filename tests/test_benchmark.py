@@ -28,6 +28,7 @@ SMOKE = Namespace(warmup=2, blocks=2, samples=3, graphs=True, triton=False, nati
 
 
 def test_units_and_paired_comparison():
+    assert block_order([], 1) == []
     ref = distribution([[100, 100], [100, 100]], 32)
     assert ref["images_per_second"] == 320000
     fast = distribution([[50, 50], [80, 80]], 32)
@@ -95,3 +96,16 @@ def test_benchmark_smoke(device):
         report = cpu_benchmark(model, x, "mnist", SMOKE)
     assert report["checks"][report["reference"]]["passed"]
     assert len(report["timings"][report["reference"]]["wall"]["block_medians_us"]) == 2
+
+
+@torch.inference_mode()
+def test_failed_fold_preserves_batch_one_reference(monkeypatch):
+    from sparsity_lab import benchmark
+
+    model = ResearchNet(ExperimentConfig(input_dim=8, hidden_dims=[16], sparsity=0.2)).eval()
+    layers = fold(model)
+    layers[-1][1][:] += 1.0
+    monkeypatch.setattr(benchmark, "fold", lambda model: layers)
+    result = cpu_benchmark(model, torch.randn(6, 8), "mnist", SMOKE)
+    assert not result["checks"]["dense"]["passed"]
+    assert list(result["timings"]) == ["torch_model"]

@@ -127,8 +127,17 @@ def display_benchmark(doc):
     backend = st.sidebar.selectbox("Backend", sorted({c["backend"] for c in doc["cases"]}))
     subset = [c for c in doc["cases"] if c["backend"] == backend]
     batch = st.sidebar.selectbox("Batch size", sorted({c["batch"] for c in subset}))
-    title = f"{DATASET_LABELS[meta['dataset']]} · {backend.upper()} · batch {batch} · seed {meta.get('seed', '?')}"
+    seeds = meta.get("seed_ids", [meta.get("seed", "?")])
+    seed_label = "Seeds " + ", ".join(map(str, seeds))
+    title = f"{DATASET_LABELS[meta['dataset']]} · {backend.upper()} · batch {batch} · {seed_label}"
     st.caption(title)
+    if "aggregation" in meta:
+        st.caption(meta["aggregation"])
+    if meta.get("native"):
+        st.info(
+            "Native paths are guarded. Near a top-k tie they recompute the image with PyTorch. "
+            "This cost is included in the timing. The JSON records fallback counts."
+        )
     if not doc.get("complete", True):
         st.warning("Partial timing run. Some cases are missing.")
     for case in subset:
@@ -152,7 +161,7 @@ def display_benchmark(doc):
     else:
         st.warning("No eligible timings for this batch.")
     st.caption(
-        "CUDA wall time includes input and output transfers. GPU time uses CUDA events. "
+        "CUDA wall time includes input and output transfers. CUDA events span device work and dispatch gaps. "
         "Legacy methods can retain extra ties. Graph setup is excluded from steady-state timing."
     )
     with st.expander("Benchmark configuration"):

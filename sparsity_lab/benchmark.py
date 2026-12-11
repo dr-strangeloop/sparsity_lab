@@ -107,6 +107,8 @@ def telemetry():
 def block_order(names, block):
     """Balanced Latin square. One cycle puts each method in every position."""
     n = len(names)
+    if not n:
+        return []
     offsets = [(i + 1) // 2 if i % 2 else -i // 2 for i in range(n)]
     row = [names[(block + offset) % n] for offset in offsets]
     return row[::-1] if (block // n) % 2 else row
@@ -151,6 +153,8 @@ def run_blocks(names, sample, args, batch, gpu, after_warmup=None):
             results[name]["vs_native_dense"] = comparison(
                 results["native_dense"]["wall"], results[name]["wall"]
             )
+        if name.startswith("native_") and "dense" in results:
+            results[name]["vs_numpy_dense"] = comparison(results["dense"]["wall"], results[name]["wall"])
     return results, readings
 
 
@@ -159,7 +163,12 @@ def cpu_benchmark(model, images, dataset, args):
     f = model.config.sparsity
     _, mean, std = DATASETS[dataset]
     background = (torch.tensor(0.0) - mean).div(std).item()
+
+    def torch_model(x):
+        return model(torch.from_numpy(x).unsqueeze(0))[0].numpy()
+
     methods = {
+        "torch_model": torch_model,
         "dense": numpy_inference(layers, f, False),
         "indexed": numpy_inference(layers, f, True),
         "input_skip": input_skip(layers, f, background),
@@ -169,25 +178,20 @@ def cpu_benchmark(model, images, dataset, args):
         from sparsity_lab.native import native_methods
 
         native = native_methods(layers, f, background)
+        for fn in native.values():
+            fn.reference = torch_model
         methods.update(native)
     columns = getattr(model, "columns", None)
     methods = {name: with_columns(fn, columns) for name, fn in methods.items()}
     xs = images.numpy()
     active = float(np.mean((xs if columns is None else xs[:, columns]) != background))
-    refs = np.stack([methods["dense"](x) for x in xs])
-    checks = {name: parity(refs, np.stack([fn(x) for x in xs])) for name, fn in methods.items()}
+    refs = np.stack([methods["torch_model"](x) for x in xs])
+    checks = {"torch_model": parity(refs, refs)}
+    for name, fn in methods.items():
+        if name != "torch_model":
+            checks[name] = parity(refs, np.stack([fn(x) for x in xs]))
     for name, fn in native.items():
         checks[name]["reference_fallbacks"] = fn.fallbacks
-    checks["dense_vs_model"] = parity(model(images if columns is None else images[:, columns]).numpy(), refs)
-    if not checks["dense_vs_model"]["passed"]:
-        return {
-            "backend": "cpu",
-            "batch": 1,
-            "reference": "dense",
-            "checks": checks,
-            "raw_pixel_active": active,
-            "timings": {},
-        }
     names = [k for k in methods if checks[k]["passed"]]
 
     def sample(name, i):
@@ -208,7 +212,7 @@ def cpu_benchmark(model, images, dataset, args):
     return {
         "backend": "cpu",
         "batch": 1,
-        "reference": "dense",
+        "reference": "torch_model",
         "checks": checks,
         "raw_pixel_active": active,
         "timings": timing,
@@ -382,6 +386,8 @@ def run(args):
             "backend": args.backend,
             "graphs": args.graphs,
             "native": args.native,
+            "torch_threads": torch.get_num_threads(),
+            "native_fallback": "batch-one PyTorch at close cutoffs" if args.native else None,
             "triton": triton.__version__ if args.triton else None,
             "kernel_sha256": digest(Path(__file__).with_name("spark_kernels.py")) if args.triton else None,
             "cuda": torch.version.cuda,

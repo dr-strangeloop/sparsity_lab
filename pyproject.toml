@@ -23,6 +23,7 @@ dev = ["build>=1.2", "pytest>=8", "pytest-cov>=5", "ruff>=0.11"]
 sparsity-study = "sparsity_lab.study:main"
 sparsity-bench = "sparsity_lab.benchmark:main"
 sparsity-profile = "sparsity_lab.profile:main"
+sparsity-report = "sparsity_lab.report:main"
 sparsity-explorer = "sparsity_lab.launch:main"
 
 [project.urls]
@@ -35,11 +36,12 @@ packages = ["sparsity_lab"]
 "experiment_results.json" = "sparsity_lab/examples/experiment_results.json"
 "results/study.json" = "sparsity_lab/examples/results/study.json"
 "results/spark/control.json" = "sparsity_lab/examples/results/spark/control.json"
+"results/spark/reference.json" = "sparsity_lab/examples/results/spark/reference.json"
 
 [tool.hatch.build.targets.sdist]
 include = [
     "/sparsity_lab", "/tests", "/results/study.json", "/results/spark/control.json",
-    "/experiment_results.json", "/environments",
+    "/results/spark/reference.json", "/experiment_results.json", "/environments", "/native",
     "/README.md", "/requirements.txt", "/study.py", "/experiment.py", "/benchmark.py", "/sparsity_app.py",
 ]
 

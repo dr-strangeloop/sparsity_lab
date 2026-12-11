@@ -49,6 +49,10 @@ def read_document(raw):
         if type(doc.get("complete", True)) is not bool or not isinstance(doc.get("missing", []), list):
             raise ValueError("Invalid coverage metadata")
         if "cases" in doc:
+            if "seed_ids" in meta and (
+                not isinstance(meta["seed_ids"], list) or not all(type(s) is int for s in meta["seed_ids"])
+            ):
+                raise ValueError("Invalid benchmark seeds")
             if not doc["cases"] or meta["dataset"] not in DATASET_LABELS:
                 raise ValueError("Expected a nonempty benchmark")
             for case in doc["cases"]:
