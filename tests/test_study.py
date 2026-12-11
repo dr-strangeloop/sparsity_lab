@@ -51,10 +51,10 @@ def test_interrupt_resume_and_checkpoint(tmp_path, monkeypatch):
     monkeypatch.setattr(study, "dataset_hashes", lambda args: {"mnist": "synthetic"})
     original = study.train_one
 
-    def interrupt(name, data, cfg, device):
+    def interrupt(name, data, cfg, device, **kwargs):
         if cfg.sparsity < 1:
             raise KeyboardInterrupt
-        return original(name, data, cfg, device)
+        return original(name, data, cfg, device, **kwargs)
 
     monkeypatch.setattr(study, "train_one", interrupt)
     with pytest.raises(KeyboardInterrupt):

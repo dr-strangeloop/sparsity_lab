@@ -1,4 +1,4 @@
-"""Optional Triton inference kernels. Imported only when explicitly enabled on CUDA."""
+"""Optional Triton kernels. Imported only when explicitly enabled on CUDA."""
 
 import torch
 import triton
@@ -15,6 +15,7 @@ def _positive_topk(
     BLOCK: tl.constexpr,
     TOP: tl.constexpr,
     COMPACT: tl.constexpr,
+    MASK_ONLY: tl.constexpr,
 ):
     row = tl.program_id(0).to(tl.int64)
     col = tl.arange(0, BLOCK)
@@ -28,7 +29,9 @@ def _positive_topk(
     remaining = K - tl.sum(above.to(tl.int32), axis=0)
     rank = tl.cumsum(equal.to(tl.int32), axis=0)
     keep = above | (equal & (rank <= remaining))
-    if COMPACT:
+    if MASK_ONLY:
+        tl.store(Y + offset, keep & (values > 0), mask=col < WIDTH)
+    elif COMPACT:
         selected = keep & (col < WIDTH)
         slots = tl.cumsum(selected.to(tl.int32), axis=0) - 1
         write = selected & (slots >= 0) & (slots < K)
@@ -57,9 +60,24 @@ def positive_topk(x, k):
     top = max(2, triton.next_power_of_2(k))
     with torch.cuda.device(x.device):
         _positive_topk[(len(x),)](
-            x, out, None, width, k, block, top, False, num_warps=1 if block <= 256 else 4
+            x, out, None, width, k, block, top, False, False, num_warps=1 if block <= 256 else 4
         )
     return out
+
+
+def positive_mask(x, k):
+    """Return only selected positive slots. Zeros have zero ReLU derivative."""
+    width = _check(x, k)
+    if k == width or x.numel() == 0:
+        return x > 0
+    mask = torch.empty_like(x, dtype=torch.bool)
+    block = triton.next_power_of_2(width)
+    top = max(2, triton.next_power_of_2(k))
+    with torch.cuda.device(x.device):
+        _positive_topk[(len(x),)](
+            x, mask, None, width, k, block, top, False, True, num_warps=1 if block <= 256 else 4
+        )
+    return mask
 
 
 def compact_topk(x, k):
@@ -72,7 +90,7 @@ def compact_topk(x, k):
     if len(x):
         with torch.cuda.device(x.device):
             _positive_topk[(len(x),)](
-                x, values, indices, width, k, block, top, True, num_warps=1 if block <= 256 else 4
+                x, values, indices, width, k, block, top, True, False, num_warps=1 if block <= 256 else 4
             )
     return values, indices
 

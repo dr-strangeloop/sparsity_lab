@@ -266,7 +266,19 @@ def training_step(model, opt, crit, x, y, cfg):
     return step if cfg.train_graph else eager
 
 
-def train_one(name, data, cfg, device):
+class TrainingTopK(TopKSparse):
+    """Select slots on CUDA while leaving differentiation and evaluation to PyTorch."""
+
+    def forward(self, x):
+        if not self.training or not torch.is_grad_enabled():
+            return super().forward(x)
+        from sparsity_lab.spark_kernels import positive_mask
+
+        mask = positive_mask(x.detach(), keep_count(x.shape[-1], self.sparsity))
+        return torch.where(mask, x, 0.0)
+
+
+def train_one(name, data, cfg, device, *, train_triton=False):
     torch.manual_seed(cfg.seed)
     xtr, ytr, xte, yte = data
     check_training_batch(len(xtr), cfg.batch_size)
@@ -274,6 +286,12 @@ def train_one(name, data, cfg, device):
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
     model = ResearchNet(cfg).to(device)
+    if train_triton and cfg.sparsity < 1:
+        if device != "cuda" or max(cfg.hidden_dims) > 4096:
+            raise ValueError("Training with Triton requires CUDA and widths up to 4096")
+        for i, module in enumerate(model.network):
+            if isinstance(module, TopKSparse):
+                model.network[i] = TrainingTopK(module.sparsity)
     fused = cfg.train_graph or cfg.fused_adam
     if fused and device != "cuda":
         raise ValueError("Fused training requires CUDA")
@@ -354,6 +372,9 @@ def parser():
         help="Keep the highest-variance training pixels in the first layer",
     )
     ap.add_argument("--train-graph", action="store_true", help="Use a captured CUDA step with fused Adam")
+    ap.add_argument(
+        "--train-triton", action="store_true", help="Fuse top-k mask selection during CUDA training only"
+    )
     ap.add_argument("--fused-adam", action="store_true", help="Use fused Adam without requiring graph replay")
     ap.add_argument("--lr", type=float, default=0.001)
     ap.add_argument("--dropout", type=float, default=0.2)
@@ -401,6 +422,16 @@ def configuration(args):
     if (args.train_graph or args.fused_adam) and device != "cuda":
         raise ValueError("Fused training requires CUDA")
     source = hashlib.sha256()
+    triton_version = None
+    if args.train_triton and min(args.sparsity) < 1:
+        if device != "cuda" or max(cfg.hidden_dims) > 4096:
+            raise ValueError("Training with Triton requires CUDA and widths up to 4096")
+        try:
+            import triton
+        except ImportError as error:
+            raise ValueError("Install Triton or omit --train-triton") from error
+        triton_version = triton.__version__
+        source.update(Path(__file__).with_name("spark_kernels.py").read_bytes())
     for name in ("study.py", "experiment.py", "records.py"):
         source.update(Path(__file__).with_name(name).read_bytes())
     return {
@@ -412,6 +443,8 @@ def configuration(args):
         "hidden_dims": cfg.hidden_dims,
         "input_features": args.input_features,
         "train_graph": args.train_graph,
+        "train_triton": args.train_triton,
+        "triton": triton_version,
         "optimizer": "fused Adam" if args.train_graph or args.fused_adam else "Adam",
         "lr": cfg.lr,
         "dropout": cfg.dropout,
@@ -473,7 +506,7 @@ def run(args):
                     seed=seed,
                     model_name=key,
                 )
-                model, row = train_one(name, compact, cfg, device)
+                model, row = train_one(name, compact, cfg, device, train_triton=args.train_triton)
                 row["columns"] = columns
                 row["full_input_dense_macs"] = row["dense_macs"] + (784 - cfg.input_dim) * cfg.hidden_dims[0]
                 if args.checkpoints:
