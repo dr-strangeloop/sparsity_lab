@@ -1,0 +1,9 @@
+[build-system]
+requires = ["setuptools>=68", "pybind11>=2.12"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sparsity-lab-native"
+version = "0.1.0"
+description = "Optional batch-one CPU inference extension for Sparsity Lab"
+requires-python = ">=3.11"

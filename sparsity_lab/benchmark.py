@@ -112,13 +112,15 @@ def block_order(names, block):
     return row[::-1] if (block // n) % 2 else row
 
 
-def run_blocks(names, sample, args, batch, gpu):
+def run_blocks(names, sample, args, batch, gpu, after_warmup=None):
     wall = {k: [] for k in names}
     device = {k: [] for k in names}
     readings = []
     for name in names:
         for i in range(args.warmup):
             sample(name, i)
+    if after_warmup:
+        after_warmup()
     for block in range(args.blocks):
         if gpu:
             readings.append(telemetry())
@@ -145,6 +147,10 @@ def run_blocks(names, sample, args, batch, gpu):
             unfused = name.replace("triton", "exact_threshold")
             if unfused in results:
                 results[name]["vs_unfused"] = comparison(results[unfused]["wall"], results[name]["wall"])
+        if name.startswith("native_") and name != "native_dense" and "native_dense" in results:
+            results[name]["vs_native_dense"] = comparison(
+                results["native_dense"]["wall"], results[name]["wall"]
+            )
     return results, readings
 
 
@@ -158,12 +164,20 @@ def cpu_benchmark(model, images, dataset, args):
         "indexed": numpy_inference(layers, f, True),
         "input_skip": input_skip(layers, f, background),
     }
+    native = {}
+    if args.native:
+        from sparsity_lab.native import native_methods
+
+        native = native_methods(layers, f, background)
+        methods.update(native)
     columns = getattr(model, "columns", None)
     methods = {name: with_columns(fn, columns) for name, fn in methods.items()}
     xs = images.numpy()
     active = float(np.mean((xs if columns is None else xs[:, columns]) != background))
     refs = np.stack([methods["dense"](x) for x in xs])
     checks = {name: parity(refs, np.stack([fn(x) for x in xs])) for name, fn in methods.items()}
+    for name, fn in native.items():
+        checks[name]["reference_fallbacks"] = fn.fallbacks
     checks["dense_vs_model"] = parity(model(images if columns is None else images[:, columns]).numpy(), refs)
     if not checks["dense_vs_model"]["passed"]:
         return {
@@ -183,7 +197,14 @@ def cpu_benchmark(model, images, dataset, args):
         fn(x)
         return (time.perf_counter_ns() - t0) / 1000, None
 
-    timing, _ = run_blocks(names, sample, args, 1, False)
+    def reset_counters():
+        for fn in native.values():
+            fn.fallbacks = 0
+
+    timing, _ = run_blocks(names, sample, args, 1, False, reset_counters)
+    for name, fn in native.items():
+        if name in timing:
+            timing[name]["timed_fallbacks"] = fn.fallbacks
     return {
         "backend": "cpu",
         "batch": 1,
@@ -299,6 +320,7 @@ def parser():
     )
     ap.add_argument("--graphs", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--triton", action="store_true", help="Benchmark the optional fused CUDA activation")
+    ap.add_argument("--native", action="store_true", help="Benchmark the optional batch-one CPU extension")
     return ap
 
 
@@ -359,6 +381,7 @@ def run(args):
             "batches": args.batches,
             "backend": args.backend,
             "graphs": args.graphs,
+            "native": args.native,
             "triton": triton.__version__ if args.triton else None,
             "kernel_sha256": digest(Path(__file__).with_name("spark_kernels.py")) if args.triton else None,
             "cuda": torch.version.cuda,
@@ -371,6 +394,10 @@ def run(args):
         },
         "cases": [],
     }
+    if args.native:
+        from sparsity_lab.native import provenance
+
+        report["meta"]["native_build"] = provenance()
     with threadpool_limits(limits=1, user_api="blas"):
         report["meta"]["blas_threads"] = [
             lib["num_threads"] for lib in threadpool_info() if lib["user_api"] == "blas"
