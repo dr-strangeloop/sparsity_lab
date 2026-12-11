@@ -135,3 +135,19 @@ The [stage measurements](stages.json) isolate the first activation and the follo
 | 1024 | 512 | 252.52 | 51.99 | 4,791.65 | 3,855.79 | 250.35 |
 
 At width 1024 and batch 512, gathering 307 FP32 rows per image materializes 614 MiB before multiplication. The gather alone took about 19 times as long as the dense projection. This is why the direct compact kernel reads selected rows inside the reduction. The separate unfolded Triton path changes only selection, preserving the original linear and BatchNorm operation order.
+
+## Does direct indexing beat fused dense inference?
+
+The [crossover report](crossover.json) compares two implementations of the same trained top-k network. Both use Triton selection. The fused dense path (`triton_model`) preserves the original PyTorch linears and BatchNorm. The compact path (`triton_compact`) packs selected values and indices, then reads the required rows inside the CUDA kernel. These comparisons use `da599da`, 30 warmups, eight rotated blocks of 100 batches and seeds 0–2. The pool is the first 1,024 images of each evaluation split. Timings include transfers and synchronization. Measurements from different runs or shapes are not timing pairs.
+
+The sweep covered 360 seed-level cases, including ReLU controls. In the 88 sparse dataset, shape, keep and batch combinations, the unfolded selector matched reference logits exactly on all seeds. Compact inference met the tolerance in 87. On MNIST test data, seed 0 at 20% kept and batch 1, its largest logit error was 0.01457. Predictions still agreed, but the logit error disqualified the pair.
+
+| MNIST validation, 10% kept | Batch | Fused dense (µs) | Direct compact (µs) | Additional forward memory, dense → compact |
+|---|---:|---:|---:|---:|
+| Width 256 | 1 | 361.8 | 405.4 | 4 → 5 KiB |
+| Width 256 | 512 | 379.8 | 412.4 | 1,026 → 1,224 KiB |
+| Width 512 | 512 | 880.6 | 465.5 | 2,052 → 2,456 KiB |
+| Width 1024 | 128 | 902.8 | 410.0 | 1,032 → 1,228 KiB |
+| Width 1024 | 512 | 1,541.1 | 1,560.7 | 5,064 → 5,872 KiB |
+
+In eager execution the compact path passed the latency screen against fused dense in **0 of 16** validation combinations at width 256, **10 of 16** at 512 and **6 of 16** at 1024. At width 1024, batch 128 and 10% kept, every one of the 24 paired blocks cleared the noise threshold on each dataset. Peak intermediate memory increased by about 19% for that MNIST case. A faster kernel alone does not satisfy the default-selection criteria. The comparison also says nothing about whether a 10% model is accurate enough. See the separate accuracy screen above.
