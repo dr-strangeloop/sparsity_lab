@@ -1,0 +1,2482 @@
+{
+  "units": "microseconds per independent device-resident operation, median of 8 blocks of 100 calls",
+  "layout": "Selection after linear 0 and operations at linear 1, the first hidden-to-hidden projection. Layers are zero-based.",
+  "studies": [
+    {
+      "study_sha256": "cb8bb7aca79d3fc8a8f3636ba535082b64baca80bc836a19f27dab0c6b70e3e3",
+      "profile_sha256": "e2b25343f37262db4d6b258fb98e35d394f6ad33cb479c3e8dec354fc792de8f",
+      "device": "NVIDIA GB10",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "triton": "3.8.0",
+      "protocol": "Warm repeated device inputs. Event spans include dispatch gaps. Stages are independent.",
+      "driver": "580.82.09",
+      "dataset": "mnist",
+      "seed": 0,
+      "repeats": 100,
+      "blocks": 8,
+      "study": "reference.json",
+      "profile_data_sha256": "dd212aaf1446cd2a7a6f1ed8fb942f82b7b473d73e8d5e3ebae914816675b866",
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "input_features": 784,
+      "evaluation": "test",
+      "cells": [
+        {
+          "batch": 1,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 21.04907,
+              "eager_event_us": 20.86224,
+              "graph_wall_us": 18.68434,
+              "graph_event_us": 18.48864
+            },
+            "0_relu": {
+              "eager_wall_us": 8.46996,
+              "eager_event_us": 8.3024,
+              "graph_wall_us": 6.93395,
+              "graph_event_us": 6.7616
+            },
+            "1_linear": {
+              "eager_wall_us": 13.69703,
+              "eager_event_us": 13.51088,
+              "graph_wall_us": 11.34103,
+              "graph_event_us": 11.10512
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 48.11154,
+              "eager_event_us": 47.27232,
+              "graph_wall_us": 42.08391,
+              "graph_event_us": 41.20832
+            },
+            "0_relu": {
+              "eager_wall_us": 8.35708,
+              "eager_event_us": 8.18896,
+              "graph_wall_us": 6.36435,
+              "graph_event_us": 6.18576
+            },
+            "1_linear": {
+              "eager_wall_us": 43.12862,
+              "eager_event_us": 42.24528,
+              "graph_wall_us": 42.14998,
+              "graph_event_us": 41.604
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 67.49236,
+              "eager_event_us": 66.6152,
+              "graph_wall_us": 65.84762,
+              "graph_event_us": 64.9904
+            },
+            "0_relu": {
+              "eager_wall_us": 8.40717,
+              "eager_event_us": 8.24048,
+              "graph_wall_us": 6.35243,
+              "graph_event_us": 6.17552
+            },
+            "1_linear": {
+              "eager_wall_us": 41.41974,
+              "eager_event_us": 40.52384,
+              "graph_wall_us": 40.2651,
+              "graph_event_us": 39.40192
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 154.80746,
+              "eager_event_us": 154.22352,
+              "graph_wall_us": 147.5879,
+              "graph_event_us": 146.71152
+            },
+            "0_relu": {
+              "eager_wall_us": 8.47172,
+              "eager_event_us": 8.30752,
+              "graph_wall_us": 6.6518,
+              "graph_event_us": 6.48032
+            },
+            "1_linear": {
+              "eager_wall_us": 57.18502,
+              "eager_event_us": 56.29104,
+              "graph_wall_us": 54.92261,
+              "graph_event_us": 54.09408
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 21.23324,
+              "eager_event_us": 21.0344,
+              "graph_wall_us": 19.6837,
+              "graph_event_us": 18.73632
+            },
+            "0_relu": {
+              "eager_wall_us": 8.43269,
+              "eager_event_us": 8.2576,
+              "graph_wall_us": 6.97372,
+              "graph_event_us": 6.79776
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 91.93105,
+              "eager_event_us": 91.32256,
+              "graph_wall_us": 62.50201,
+              "graph_event_us": 61.72832
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.33112,
+              "eager_event_us": 30.15728,
+              "graph_wall_us": 8.81845,
+              "graph_event_us": 8.6328
+            },
+            "0_indices_values": {
+              "eager_wall_us": 72.13806,
+              "eager_event_us": 71.3384,
+              "graph_wall_us": 52.8566,
+              "graph_event_us": 52.0648
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 10.77942,
+              "eager_event_us": 10.6096,
+              "graph_wall_us": 6.5258,
+              "graph_event_us": 6.33632
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 28.17463,
+              "eager_event_us": 28.00016,
+              "graph_wall_us": 8.56813,
+              "graph_event_us": 8.37552
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.12628,
+              "eager_event_us": 7.95792,
+              "graph_wall_us": 6.615,
+              "graph_event_us": 6.44064
+            },
+            "1_linear": {
+              "eager_wall_us": 13.73719,
+              "eager_event_us": 13.55488,
+              "graph_wall_us": 11.2979,
+              "graph_event_us": 11.1216
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 48.20962,
+              "eager_event_us": 47.31648,
+              "graph_wall_us": 42.13311,
+              "graph_event_us": 41.24496
+            },
+            "0_relu": {
+              "eager_wall_us": 8.40749,
+              "eager_event_us": 8.23888,
+              "graph_wall_us": 6.36196,
+              "graph_event_us": 6.18688
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 112.62516,
+              "eager_event_us": 111.84112,
+              "graph_wall_us": 82.96868,
+              "graph_event_us": 82.20176
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.11928,
+              "eager_event_us": 29.92,
+              "graph_wall_us": 8.94813,
+              "graph_event_us": 8.77648
+            },
+            "0_indices_values": {
+              "eager_wall_us": 82.77612,
+              "eager_event_us": 82.01712,
+              "graph_wall_us": 64.0345,
+              "graph_event_us": 63.29216
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 25.06989,
+              "eager_event_us": 24.76992,
+              "graph_wall_us": 25.04845,
+              "graph_event_us": 24.8608
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.56714,
+              "eager_event_us": 18.37088,
+              "graph_wall_us": 13.50783,
+              "graph_event_us": 12.59024
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.53325,
+              "eager_event_us": 8.36624,
+              "graph_wall_us": 7.34748,
+              "graph_event_us": 7.17488
+            },
+            "1_linear": {
+              "eager_wall_us": 42.92894,
+              "eager_event_us": 42.03024,
+              "graph_wall_us": 42.11414,
+              "graph_event_us": 41.22144
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 67.63652,
+              "eager_event_us": 66.77728,
+              "graph_wall_us": 66.63844,
+              "graph_event_us": 65.79248
+            },
+            "0_relu": {
+              "eager_wall_us": 8.38196,
+              "eager_event_us": 8.21504,
+              "graph_wall_us": 6.34908,
+              "graph_event_us": 6.17568
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 118.05438,
+              "eager_event_us": 117.29664,
+              "graph_wall_us": 90.47672,
+              "graph_event_us": 89.7008
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.13384,
+              "eager_event_us": 29.91552,
+              "graph_wall_us": 10.93374,
+              "graph_event_us": 10.13184
+            },
+            "0_indices_values": {
+              "eager_wall_us": 88.15095,
+              "eager_event_us": 87.41728,
+              "graph_wall_us": 70.6831,
+              "graph_event_us": 70.15824
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 77.69441,
+              "eager_event_us": 76.87264,
+              "graph_wall_us": 78.00321,
+              "graph_event_us": 77.17088
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 32.47713,
+              "eager_event_us": 31.62848,
+              "graph_wall_us": 31.54505,
+              "graph_event_us": 30.75104
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.63093,
+              "eager_event_us": 8.46208,
+              "graph_wall_us": 7.07131,
+              "graph_event_us": 6.89664
+            },
+            "1_linear": {
+              "eager_wall_us": 41.2151,
+              "eager_event_us": 40.3272,
+              "graph_wall_us": 40.33726,
+              "graph_event_us": 39.42832
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 155.44186,
+              "eager_event_us": 154.50624,
+              "graph_wall_us": 147.5359,
+              "graph_event_us": 146.664
+            },
+            "0_relu": {
+              "eager_wall_us": 8.44645,
+              "eager_event_us": 8.28176,
+              "graph_wall_us": 6.73811,
+              "graph_event_us": 6.56688
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 180.08671,
+              "eager_event_us": 179.32735,
+              "graph_wall_us": 156.52763,
+              "graph_event_us": 155.7712
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.35384,
+              "eager_event_us": 30.12128,
+              "graph_wall_us": 13.40255,
+              "graph_event_us": 12.58992
+            },
+            "0_indices_values": {
+              "eager_wall_us": 150.96648,
+              "eager_event_us": 150.23536,
+              "graph_wall_us": 134.15935,
+              "graph_event_us": 133.43936
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 299.60918,
+              "eager_event_us": 298.83264,
+              "graph_wall_us": 299.99206,
+              "graph_event_us": 299.18097
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 246.20417,
+              "eager_event_us": 245.41856,
+              "graph_wall_us": 244.70073,
+              "graph_event_us": 243.93184
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.82117,
+              "eager_event_us": 8.64496,
+              "graph_wall_us": 8.42076,
+              "graph_event_us": 8.23552
+            },
+            "1_linear": {
+              "eager_wall_us": 57.24654,
+              "eager_event_us": 56.28912,
+              "graph_wall_us": 55.80694,
+              "graph_event_us": 54.9272
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 21.17011,
+              "eager_event_us": 20.98064,
+              "graph_wall_us": 19.70179,
+              "graph_event_us": 18.74624
+            },
+            "0_relu": {
+              "eager_wall_us": 8.36788,
+              "eager_event_us": 8.1992,
+              "graph_wall_us": 7.05851,
+              "graph_event_us": 6.8864
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 92.94281,
+              "eager_event_us": 92.19328,
+              "graph_wall_us": 62.47689,
+              "graph_event_us": 61.73056
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.42448,
+              "eager_event_us": 30.22944,
+              "graph_wall_us": 8.54308,
+              "graph_event_us": 8.2608
+            },
+            "0_indices_values": {
+              "eager_wall_us": 71.95974,
+              "eager_event_us": 71.16896,
+              "graph_wall_us": 52.27523,
+              "graph_event_us": 51.52512
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 10.7383,
+              "eager_event_us": 10.56976,
+              "graph_wall_us": 6.64907,
+              "graph_event_us": 6.4712
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 28.45023,
+              "eager_event_us": 28.20368,
+              "graph_wall_us": 8.41989,
+              "graph_event_us": 8.22304
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.09356,
+              "eager_event_us": 7.92656,
+              "graph_wall_us": 6.32035,
+              "graph_event_us": 6.14032
+            },
+            "1_linear": {
+              "eager_wall_us": 13.69351,
+              "eager_event_us": 13.50528,
+              "graph_wall_us": 11.88231,
+              "graph_event_us": 11.32544
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 48.26073,
+              "eager_event_us": 47.36128,
+              "graph_wall_us": 41.63198,
+              "graph_event_us": 40.86432
+            },
+            "0_relu": {
+              "eager_wall_us": 8.4522,
+              "eager_event_us": 8.28544,
+              "graph_wall_us": 6.35907,
+              "graph_event_us": 6.18288
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 110.71427,
+              "eager_event_us": 109.95376,
+              "graph_wall_us": 80.8745,
+              "graph_event_us": 80.08032
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.10968,
+              "eager_event_us": 29.93632,
+              "graph_wall_us": 8.4654,
+              "graph_event_us": 8.27712
+            },
+            "0_indices_values": {
+              "eager_wall_us": 81.28683,
+              "eager_event_us": 80.52064,
+              "graph_wall_us": 62.56121,
+              "graph_event_us": 61.83312
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 12.97231,
+              "eager_event_us": 12.768,
+              "graph_wall_us": 14.37223,
+              "graph_event_us": 14.18544
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.53362,
+              "eager_event_us": 18.29728,
+              "graph_wall_us": 10.9595,
+              "graph_event_us": 10.39552
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.55004,
+              "eager_event_us": 8.3816,
+              "graph_wall_us": 7.40508,
+              "graph_event_us": 7.22896
+            },
+            "1_linear": {
+              "eager_wall_us": 41.3635,
+              "eager_event_us": 41.10688,
+              "graph_wall_us": 42.0611,
+              "graph_event_us": 41.20688
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 67.72387,
+              "eager_event_us": 66.85696,
+              "graph_wall_us": 66.58156,
+              "graph_event_us": 65.70928
+            },
+            "0_relu": {
+              "eager_wall_us": 8.44012,
+              "eager_event_us": 8.27184,
+              "graph_wall_us": 6.36475,
+              "graph_event_us": 6.18688
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 118.19622,
+              "eager_event_us": 117.40464,
+              "graph_wall_us": 91.12384,
+              "graph_event_us": 90.34048
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.09104,
+              "eager_event_us": 29.89504,
+              "graph_wall_us": 9.81549,
+              "graph_event_us": 9.30768
+            },
+            "0_indices_values": {
+              "eager_wall_us": 89.14967,
+              "eager_event_us": 88.016,
+              "graph_wall_us": 72.20038,
+              "graph_event_us": 71.21664
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 32.90722,
+              "eager_event_us": 31.91408,
+              "graph_wall_us": 32.57433,
+              "graph_event_us": 31.57536
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 22.63116,
+              "eager_event_us": 22.33776,
+              "graph_wall_us": 23.67349,
+              "graph_event_us": 22.78928
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.59717,
+              "eager_event_us": 8.4304,
+              "graph_wall_us": 7.45492,
+              "graph_event_us": 7.27936
+            },
+            "1_linear": {
+              "eager_wall_us": 41.65574,
+              "eager_event_us": 40.59344,
+              "graph_wall_us": 40.63558,
+              "graph_event_us": 39.57872
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 155.59898,
+              "eager_event_us": 154.49968,
+              "graph_wall_us": 148.0363,
+              "graph_event_us": 146.73584
+            },
+            "0_relu": {
+              "eager_wall_us": 8.46556,
+              "eager_event_us": 8.29984,
+              "graph_wall_us": 6.90004,
+              "graph_event_us": 6.72992
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 179.02894,
+              "eager_event_us": 178.2312,
+              "graph_wall_us": 156.29938,
+              "graph_event_us": 155.51824
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.33632,
+              "eager_event_us": 30.12112,
+              "graph_wall_us": 13.02998,
+              "graph_event_us": 12.53184
+            },
+            "0_indices_values": {
+              "eager_wall_us": 149.49415,
+              "eager_event_us": 148.7648,
+              "graph_wall_us": 133.77918,
+              "graph_event_us": 133.25152
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 99.00044,
+              "eager_event_us": 98.34736,
+              "graph_wall_us": 98.80812,
+              "graph_event_us": 98.20832
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 30.71648,
+              "eager_event_us": 30.11248,
+              "graph_wall_us": 30.37696,
+              "graph_event_us": 29.55936
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.82413,
+              "eager_event_us": 8.66032,
+              "graph_wall_us": 8.38957,
+              "graph_event_us": 8.21216
+            },
+            "1_linear": {
+              "eager_wall_us": 56.16782,
+              "eager_event_us": 55.30368,
+              "graph_wall_us": 55.00477,
+              "graph_event_us": 54.12928
+            }
+          }
+        }
+      ]
+    },
+    {
+      "study_sha256": "1dccbda01b64dc1ddef7fea6b2d83008f09a8a316bd9d7427d58f40ee8e10631",
+      "profile_sha256": "e2b25343f37262db4d6b258fb98e35d394f6ad33cb479c3e8dec354fc792de8f",
+      "device": "NVIDIA GB10",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "triton": "3.8.0",
+      "protocol": "Warm repeated device inputs. Event spans include dispatch gaps. Stages are independent.",
+      "driver": "580.82.09",
+      "dataset": "mnist",
+      "seed": 0,
+      "repeats": 100,
+      "blocks": 8,
+      "study": "val-784-512.json",
+      "profile_data_sha256": "de96ae832ba515ab6a48b55042ec5ddc0d45fb8e7b07eef53c15f048fb37d48c",
+      "hidden_dims": [
+        512,
+        512,
+        256
+      ],
+      "input_features": 784,
+      "evaluation": "validation",
+      "cells": [
+        {
+          "batch": 1,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 25.73325,
+              "eager_event_us": 25.5352,
+              "graph_wall_us": 23.80213,
+              "graph_event_us": 23.20336
+            },
+            "0_relu": {
+              "eager_wall_us": 8.33996,
+              "eager_event_us": 8.16592,
+              "graph_wall_us": 7.32012,
+              "graph_event_us": 7.13936
+            },
+            "1_linear": {
+              "eager_wall_us": 23.42084,
+              "eager_event_us": 23.19088,
+              "graph_wall_us": 21.7638,
+              "graph_event_us": 20.79968
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 49.2745,
+              "eager_event_us": 48.40256,
+              "graph_wall_us": 43.31471,
+              "graph_event_us": 42.53696
+            },
+            "0_relu": {
+              "eager_wall_us": 8.34428,
+              "eager_event_us": 8.17504,
+              "graph_wall_us": 6.36036,
+              "graph_event_us": 6.18192
+            },
+            "1_linear": {
+              "eager_wall_us": 69.79372,
+              "eager_event_us": 68.89328,
+              "graph_wall_us": 68.32268,
+              "graph_event_us": 67.7616
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 91.76944,
+              "eager_event_us": 90.89008,
+              "graph_wall_us": 84.6758,
+              "graph_event_us": 83.76736
+            },
+            "0_relu": {
+              "eager_wall_us": 8.14988,
+              "eager_event_us": 7.97952,
+              "graph_wall_us": 6.37516,
+              "graph_event_us": 6.19232
+            },
+            "1_linear": {
+              "eager_wall_us": 77.52249,
+              "eager_event_us": 76.65024,
+              "graph_wall_us": 70.77629,
+              "graph_event_us": 69.94976
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 187.93858,
+              "eager_event_us": 186.54768,
+              "graph_wall_us": 186.43442,
+              "graph_event_us": 185.60192
+            },
+            "0_relu": {
+              "eager_wall_us": 9.17645,
+              "eager_event_us": 8.98912,
+              "graph_wall_us": 8.51285,
+              "graph_event_us": 8.29088
+            },
+            "1_linear": {
+              "eager_wall_us": 106.48136,
+              "eager_event_us": 104.98928,
+              "graph_wall_us": 104.88855,
+              "graph_event_us": 103.41296
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 25.81445,
+              "eager_event_us": 25.5552,
+              "graph_wall_us": 23.83181,
+              "graph_event_us": 23.20576
+            },
+            "0_relu": {
+              "eager_wall_us": 8.36036,
+              "eager_event_us": 8.1896,
+              "graph_wall_us": 7.27316,
+              "graph_event_us": 7.08848
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 93.51545,
+              "eager_event_us": 92.72736,
+              "graph_wall_us": 65.96427,
+              "graph_event_us": 65.17888
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.70352,
+              "eager_event_us": 30.51216,
+              "graph_wall_us": 11.47878,
+              "graph_event_us": 10.54512
+            },
+            "0_indices_values": {
+              "eager_wall_us": 72.15238,
+              "eager_event_us": 71.30576,
+              "graph_wall_us": 54.36972,
+              "graph_event_us": 53.5432
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 10.90669,
+              "eager_event_us": 10.73616,
+              "graph_wall_us": 6.47171,
+              "graph_event_us": 6.29728
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 28.20831,
+              "eager_event_us": 28.00384,
+              "graph_wall_us": 10.45477,
+              "graph_event_us": 9.89184
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.14276,
+              "eager_event_us": 7.9744,
+              "graph_wall_us": 7.38347,
+              "graph_event_us": 7.20208
+            },
+            "1_linear": {
+              "eager_wall_us": 23.39548,
+              "eager_event_us": 23.19776,
+              "graph_wall_us": 21.78428,
+              "graph_event_us": 20.80464
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 49.3649,
+              "eager_event_us": 48.49936,
+              "graph_wall_us": 43.04463,
+              "graph_event_us": 42.57328
+            },
+            "0_relu": {
+              "eager_wall_us": 8.33916,
+              "eager_event_us": 8.1664,
+              "graph_wall_us": 6.36916,
+              "graph_event_us": 6.18896
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 113.47731,
+              "eager_event_us": 112.64624,
+              "graph_wall_us": 84.48117,
+              "graph_event_us": 83.67728
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.50936,
+              "eager_event_us": 30.27296,
+              "graph_wall_us": 10.96525,
+              "graph_event_us": 10.46592
+            },
+            "0_indices_values": {
+              "eager_wall_us": 83.98412,
+              "eager_event_us": 83.19648,
+              "graph_wall_us": 64.72826,
+              "graph_event_us": 63.96128
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 79.52962,
+              "eager_event_us": 78.712,
+              "graph_wall_us": 79.0725,
+              "graph_event_us": 78.24304
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 27.15015,
+              "eager_event_us": 26.61344,
+              "graph_wall_us": 27.06758,
+              "graph_event_us": 26.48144
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.71948,
+              "eager_event_us": 8.54528,
+              "graph_wall_us": 7.38468,
+              "graph_event_us": 7.20288
+            },
+            "1_linear": {
+              "eager_wall_us": 70.12732,
+              "eager_event_us": 69.2008,
+              "graph_wall_us": 68.79916,
+              "graph_event_us": 67.904
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 92.04184,
+              "eager_event_us": 91.15744,
+              "graph_wall_us": 84.73933,
+              "graph_event_us": 83.87904
+            },
+            "0_relu": {
+              "eager_wall_us": 8.43444,
+              "eager_event_us": 8.26928,
+              "graph_wall_us": 6.3822,
+              "graph_event_us": 6.1944
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 116.99853,
+              "eager_event_us": 116.23168,
+              "graph_wall_us": 93.32337,
+              "graph_event_us": 92.52256
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.7468,
+              "eager_event_us": 30.56432,
+              "graph_wall_us": 13.06439,
+              "graph_event_us": 12.8744
+            },
+            "0_indices_values": {
+              "eager_wall_us": 90.39239,
+              "eager_event_us": 89.54672,
+              "graph_wall_us": 73.61791,
+              "graph_event_us": 72.80944
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 304.41359,
+              "eager_event_us": 303.59615,
+              "graph_wall_us": 302.0203,
+              "graph_event_us": 301.20576
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 243.77016,
+              "eager_event_us": 242.93616,
+              "graph_wall_us": 241.95959,
+              "graph_event_us": 241.15488
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.58668,
+              "eager_event_us": 8.4184,
+              "graph_wall_us": 6.96267,
+              "graph_event_us": 6.78496
+            },
+            "1_linear": {
+              "eager_wall_us": 77.64625,
+              "eager_event_us": 76.78944,
+              "graph_wall_us": 70.94925,
+              "graph_event_us": 70.09488
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 186.35105,
+              "eager_event_us": 185.44304,
+              "graph_wall_us": 186.01834,
+              "graph_event_us": 185.1352
+            },
+            "0_relu": {
+              "eager_wall_us": 8.49772,
+              "eager_event_us": 8.32528,
+              "graph_wall_us": 8.429,
+              "graph_event_us": 8.25392
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 194.16789,
+              "eager_event_us": 193.33552,
+              "graph_wall_us": 168.69104,
+              "graph_event_us": 167.86048
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.52688,
+              "eager_event_us": 30.28944,
+              "graph_wall_us": 28.51927,
+              "graph_event_us": 27.88624
+            },
+            "0_indices_values": {
+              "eager_wall_us": 156.01521,
+              "eager_event_us": 155.13008,
+              "graph_wall_us": 142.8225,
+              "graph_event_us": 142.04576
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 1177.25688,
+              "eager_event_us": 1176.45649,
+              "graph_wall_us": 1185.5286,
+              "graph_event_us": 1184.67472
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 972.74525,
+              "eager_event_us": 971.93806,
+              "graph_wall_us": 971.46956,
+              "graph_event_us": 970.64194
+            },
+            "1_add_bias": {
+              "eager_wall_us": 10.43837,
+              "eager_event_us": 10.26352,
+              "graph_wall_us": 10.46509,
+              "graph_event_us": 10.28528
+            },
+            "1_linear": {
+              "eager_wall_us": 104.84015,
+              "eager_event_us": 103.95488,
+              "graph_wall_us": 103.69367,
+              "graph_event_us": 102.81712
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 26.78438,
+              "eager_event_us": 26.12176,
+              "graph_wall_us": 23.93613,
+              "graph_event_us": 23.54256
+            },
+            "0_relu": {
+              "eager_wall_us": 8.37164,
+              "eager_event_us": 8.2032,
+              "graph_wall_us": 7.35924,
+              "graph_event_us": 7.18368
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 92.94368,
+              "eager_event_us": 92.16432,
+              "graph_wall_us": 63.26521,
+              "graph_event_us": 62.5888
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.81288,
+              "eager_event_us": 30.62256,
+              "graph_wall_us": 9.56221,
+              "graph_event_us": 9.37392
+            },
+            "0_indices_values": {
+              "eager_wall_us": 70.0602,
+              "eager_event_us": 69.78848,
+              "graph_wall_us": 53.16707,
+              "graph_event_us": 52.6616
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 10.73365,
+              "eager_event_us": 10.5632,
+              "graph_wall_us": 6.66723,
+              "graph_event_us": 6.48832
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.63106,
+              "eager_event_us": 18.45552,
+              "graph_wall_us": 11.00894,
+              "graph_event_us": 10.44256
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.23389,
+              "eager_event_us": 8.06032,
+              "graph_wall_us": 7.37972,
+              "graph_event_us": 7.20368
+            },
+            "1_linear": {
+              "eager_wall_us": 70.18725,
+              "eager_event_us": 49.95648,
+              "graph_wall_us": 40.17373,
+              "graph_event_us": 20.57936
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 49.64698,
+              "eager_event_us": 48.73888,
+              "graph_wall_us": 43.03071,
+              "graph_event_us": 42.7816
+            },
+            "0_relu": {
+              "eager_wall_us": 8.32052,
+              "eager_event_us": 8.15264,
+              "graph_wall_us": 6.35172,
+              "graph_event_us": 6.176
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 113.21099,
+              "eager_event_us": 112.37824,
+              "graph_wall_us": 84.78732,
+              "graph_event_us": 84.0096
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.57584,
+              "eager_event_us": 30.38848,
+              "graph_wall_us": 10.68078,
+              "graph_event_us": 10.16464
+            },
+            "0_indices_values": {
+              "eager_wall_us": 83.05036,
+              "eager_event_us": 82.27696,
+              "graph_wall_us": 65.14586,
+              "graph_event_us": 64.49392
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 32.62393,
+              "eager_event_us": 31.75968,
+              "graph_wall_us": 32.51393,
+              "graph_event_us": 31.57616
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.67802,
+              "eager_event_us": 18.49168,
+              "graph_wall_us": 13.29479,
+              "graph_event_us": 13.09216
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.55357,
+              "eager_event_us": 8.38192,
+              "graph_wall_us": 7.38051,
+              "graph_event_us": 7.19552
+            },
+            "1_linear": {
+              "eager_wall_us": 69.98669,
+              "eager_event_us": 69.09344,
+              "graph_wall_us": 68.8378,
+              "graph_event_us": 67.948
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 91.90656,
+              "eager_event_us": 91.00304,
+              "graph_wall_us": 84.73692,
+              "graph_event_us": 83.83824
+            },
+            "0_relu": {
+              "eager_wall_us": 8.42541,
+              "eager_event_us": 8.25584,
+              "graph_wall_us": 6.37564,
+              "graph_event_us": 6.19568
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 119.1699,
+              "eager_event_us": 118.33744,
+              "graph_wall_us": 93.90881,
+              "graph_event_us": 93.16336
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.516,
+              "eager_event_us": 30.3184,
+              "graph_wall_us": 12.51086,
+              "graph_event_us": 12.32976
+            },
+            "0_indices_values": {
+              "eager_wall_us": 89.99655,
+              "eager_event_us": 89.24368,
+              "graph_wall_us": 73.95758,
+              "graph_event_us": 73.26784
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 101.76749,
+              "eager_event_us": 101.11872,
+              "graph_wall_us": 101.74413,
+              "graph_event_us": 101.08512
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 48.81849,
+              "eager_event_us": 47.95072,
+              "graph_wall_us": 47.91801,
+              "graph_event_us": 47.12512
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.59341,
+              "eager_event_us": 8.42064,
+              "graph_wall_us": 6.94652,
+              "graph_event_us": 6.77184
+            },
+            "1_linear": {
+              "eager_wall_us": 77.74808,
+              "eager_event_us": 76.87664,
+              "graph_wall_us": 71.12693,
+              "graph_event_us": 70.35856
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 186.89681,
+              "eager_event_us": 185.99423,
+              "graph_wall_us": 186.54761,
+              "graph_event_us": 185.60752
+            },
+            "0_relu": {
+              "eager_wall_us": 8.47469,
+              "eager_event_us": 8.3056,
+              "graph_wall_us": 8.42357,
+              "graph_event_us": 8.24976
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 192.91108,
+              "eager_event_us": 192.09071,
+              "graph_wall_us": 166.97623,
+              "graph_event_us": 166.14048
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.52368,
+              "eager_event_us": 30.28192,
+              "graph_wall_us": 25.09181,
+              "graph_event_us": 24.33344
+            },
+            "0_indices_values": {
+              "eager_wall_us": 158.68194,
+              "eager_event_us": 157.85952,
+              "graph_wall_us": 143.20995,
+              "graph_event_us": 142.62528
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 401.56233,
+              "eager_event_us": 400.74192,
+              "graph_wall_us": 405.38404,
+              "graph_event_us": 404.56959
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 341.70938,
+              "eager_event_us": 340.81951,
+              "graph_wall_us": 341.02458,
+              "graph_event_us": 340.18353
+            },
+            "1_add_bias": {
+              "eager_wall_us": 10.49717,
+              "eager_event_us": 10.2912,
+              "graph_wall_us": 10.51237,
+              "graph_event_us": 10.3184
+            },
+            "1_linear": {
+              "eager_wall_us": 104.6291,
+              "eager_event_us": 103.73808,
+              "graph_wall_us": 103.62181,
+              "graph_event_us": 102.72352
+            }
+          }
+        }
+      ]
+    },
+    {
+      "study_sha256": "a0521cd1c913803e9e9b86a5dc492d515a699f4504726bdf1df16519ea1dbd27",
+      "profile_sha256": "e2b25343f37262db4d6b258fb98e35d394f6ad33cb479c3e8dec354fc792de8f",
+      "device": "NVIDIA GB10",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "triton": "3.8.0",
+      "protocol": "Warm repeated device inputs. Event spans include dispatch gaps. Stages are independent.",
+      "driver": "580.82.09",
+      "dataset": "mnist",
+      "seed": 0,
+      "repeats": 100,
+      "blocks": 8,
+      "study": "val-784-1024.json",
+      "profile_data_sha256": "8d4dc278f3d88088cfc4c44ce3fe1d8c055ae0b2bec6bd5e828232cead8f1824",
+      "hidden_dims": [
+        1024,
+        1024,
+        512
+      ],
+      "input_features": 784,
+      "evaluation": "validation",
+      "cells": [
+        {
+          "batch": 1,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 14.7748,
+              "eager_event_us": 14.5792,
+              "graph_wall_us": 14.84848,
+              "graph_event_us": 14.64352
+            },
+            "0_relu": {
+              "eager_wall_us": 8.38932,
+              "eager_event_us": 8.21248,
+              "graph_wall_us": 6.36123,
+              "graph_event_us": 6.184
+            },
+            "1_linear": {
+              "eager_wall_us": 16.65673,
+              "eager_event_us": 16.468,
+              "graph_wall_us": 16.62089,
+              "graph_event_us": 16.44704
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 71.38981,
+              "eager_event_us": 70.54592,
+              "graph_wall_us": 62.9968,
+              "graph_event_us": 62.15072
+            },
+            "0_relu": {
+              "eager_wall_us": 8.2458,
+              "eager_event_us": 8.0768,
+              "graph_wall_us": 6.36275,
+              "graph_event_us": 6.18768
+            },
+            "1_linear": {
+              "eager_wall_us": 74.84183,
+              "eager_event_us": 73.9352,
+              "graph_wall_us": 67.29923,
+              "graph_event_us": 66.4424
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 145.57435,
+              "eager_event_us": 144.71696,
+              "graph_wall_us": 138.81272,
+              "graph_event_us": 137.92736
+            },
+            "0_relu": {
+              "eager_wall_us": 8.4538,
+              "eager_event_us": 8.25904,
+              "graph_wall_us": 6.66172,
+              "graph_event_us": 6.48688
+            },
+            "1_linear": {
+              "eager_wall_us": 192.99716,
+              "eager_event_us": 192.1048,
+              "graph_wall_us": 185.33928,
+              "graph_event_us": 184.48016
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 1.0,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 217.13193,
+              "eager_event_us": 216.21153,
+              "graph_wall_us": 216.1196,
+              "graph_event_us": 215.2128
+            },
+            "0_relu": {
+              "eager_wall_us": 11.83854,
+              "eager_event_us": 11.63008,
+              "graph_wall_us": 11.93414,
+              "graph_event_us": 11.75664
+            },
+            "1_linear": {
+              "eager_wall_us": 250.65762,
+              "eager_event_us": 249.73041,
+              "graph_wall_us": 251.13554,
+              "graph_event_us": 250.24753
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 16.26672,
+              "eager_event_us": 16.07328,
+              "graph_wall_us": 17.59274,
+              "graph_event_us": 16.70208
+            },
+            "0_relu": {
+              "eager_wall_us": 8.47012,
+              "eager_event_us": 8.30048,
+              "graph_wall_us": 6.34723,
+              "graph_event_us": 6.17056
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 99.23435,
+              "eager_event_us": 98.40368,
+              "graph_wall_us": 68.62163,
+              "graph_event_us": 67.81744
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.876,
+              "eager_event_us": 30.68896,
+              "graph_wall_us": 12.53791,
+              "graph_event_us": 12.33504
+            },
+            "0_indices_values": {
+              "eager_wall_us": 75.97592,
+              "eager_event_us": 75.15792,
+              "graph_wall_us": 56.57846,
+              "graph_event_us": 55.73808
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 11.10766,
+              "eager_event_us": 10.9272,
+              "graph_wall_us": 10.48677,
+              "graph_event_us": 10.30192
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.71945,
+              "eager_event_us": 18.52528,
+              "graph_wall_us": 10.99461,
+              "graph_event_us": 10.4344
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.09348,
+              "eager_event_us": 7.92464,
+              "graph_wall_us": 6.37403,
+              "graph_event_us": 6.19184
+            },
+            "1_linear": {
+              "eager_wall_us": 16.66761,
+              "eager_event_us": 16.44256,
+              "graph_wall_us": 16.68545,
+              "graph_event_us": 16.49408
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 71.62525,
+              "eager_event_us": 70.7208,
+              "graph_wall_us": 63.05105,
+              "graph_event_us": 62.17072
+            },
+            "0_relu": {
+              "eager_wall_us": 8.34164,
+              "eager_event_us": 8.17248,
+              "graph_wall_us": 6.3566,
+              "graph_event_us": 6.18096
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 113.58499,
+              "eager_event_us": 112.82224,
+              "graph_wall_us": 86.66981,
+              "graph_event_us": 85.94448
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.60448,
+              "eager_event_us": 30.37264,
+              "graph_wall_us": 13.42935,
+              "graph_event_us": 12.9328
+            },
+            "0_indices_values": {
+              "eager_wall_us": 83.97851,
+              "eager_event_us": 83.2272,
+              "graph_wall_us": 66.53019,
+              "graph_event_us": 65.79712
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 308.31095,
+              "eager_event_us": 307.45567,
+              "graph_wall_us": 309.15449,
+              "graph_event_us": 308.28257
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 242.62494,
+              "eager_event_us": 241.73584,
+              "graph_wall_us": 241.25637,
+              "graph_event_us": 240.38321
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.61372,
+              "eager_event_us": 8.44688,
+              "graph_wall_us": 6.993,
+              "graph_event_us": 6.81728
+            },
+            "1_linear": {
+              "eager_wall_us": 74.95775,
+              "eager_event_us": 74.0584,
+              "graph_wall_us": 67.18995,
+              "graph_event_us": 66.35552
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 146.0058,
+              "eager_event_us": 145.05696,
+              "graph_wall_us": 138.944,
+              "graph_event_us": 138.06336
+            },
+            "0_relu": {
+              "eager_wall_us": 8.48588,
+              "eager_event_us": 8.32736,
+              "graph_wall_us": 6.63268,
+              "graph_event_us": 6.45968
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 125.27097,
+              "eager_event_us": 124.49024,
+              "graph_wall_us": 102.30421,
+              "graph_event_us": 101.53248
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.55744,
+              "eager_event_us": 30.36256,
+              "graph_wall_us": 21.23347,
+              "graph_event_us": 20.67024
+            },
+            "0_indices_values": {
+              "eager_wall_us": 95.91026,
+              "eager_event_us": 95.10672,
+              "graph_wall_us": 79.94889,
+              "graph_event_us": 79.20976
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 1199.29093,
+              "eager_event_us": 1198.41648,
+              "graph_wall_us": 1209.91882,
+              "graph_event_us": 1209.08592
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 977.38426,
+              "eager_event_us": 976.50448,
+              "graph_wall_us": 977.84034,
+              "graph_event_us": 976.99715
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.62764,
+              "eager_event_us": 8.4624,
+              "graph_wall_us": 8.40972,
+              "graph_event_us": 8.22416
+            },
+            "1_linear": {
+              "eager_wall_us": 192.46843,
+              "eager_event_us": 191.58815,
+              "graph_wall_us": 184.37567,
+              "graph_event_us": 183.70448
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.3,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 216.50128,
+              "eager_event_us": 215.6032,
+              "graph_wall_us": 215.47879,
+              "graph_event_us": 214.54608
+            },
+            "0_relu": {
+              "eager_wall_us": 11.51654,
+              "eager_event_us": 11.22816,
+              "graph_wall_us": 11.94271,
+              "graph_event_us": 11.34544
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 252.52091,
+              "eager_event_us": 251.71792,
+              "graph_wall_us": 228.04638,
+              "graph_event_us": 227.27983
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 51.98883,
+              "eager_event_us": 51.08624,
+              "graph_wall_us": 50.4057,
+              "graph_event_us": 49.50736
+            },
+            "0_indices_values": {
+              "eager_wall_us": 187.32193,
+              "eager_event_us": 186.46416,
+              "graph_wall_us": 171.56833,
+              "graph_event_us": 170.676
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 4791.65223,
+              "eager_event_us": 4790.73532,
+              "graph_wall_us": 4790.95575,
+              "graph_event_us": 4790.04318
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 3855.79273,
+              "eager_event_us": 3854.85168,
+              "graph_wall_us": 3849.51534,
+              "graph_event_us": 3848.58292
+            },
+            "1_add_bias": {
+              "eager_wall_us": 14.67191,
+              "eager_event_us": 14.368,
+              "graph_wall_us": 14.67,
+              "graph_event_us": 14.48192
+            },
+            "1_linear": {
+              "eager_wall_us": 250.34761,
+              "eager_event_us": 249.4344,
+              "graph_wall_us": 249.48128,
+              "graph_event_us": 248.5592
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 17.11281,
+              "eager_event_us": 16.56496,
+              "graph_wall_us": 17.57306,
+              "graph_event_us": 16.69632
+            },
+            "0_relu": {
+              "eager_wall_us": 8.3942,
+              "eager_event_us": 8.22256,
+              "graph_wall_us": 6.34747,
+              "graph_event_us": 6.16704
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 94.97264,
+              "eager_event_us": 94.17056,
+              "graph_wall_us": 64.54297,
+              "graph_event_us": 63.77216
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.46464,
+              "eager_event_us": 30.26624,
+              "graph_wall_us": 14.5612,
+              "graph_event_us": 13.76832
+            },
+            "0_indices_values": {
+              "eager_wall_us": 71.72933,
+              "eager_event_us": 71.45616,
+              "graph_wall_us": 52.8494,
+              "graph_event_us": 52.38656
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 10.92117,
+              "eager_event_us": 10.75424,
+              "graph_wall_us": 6.37787,
+              "graph_event_us": 6.20496
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.63242,
+              "eager_event_us": 18.4576,
+              "graph_wall_us": 10.97694,
+              "graph_event_us": 10.41712
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.07196,
+              "eager_event_us": 7.904,
+              "graph_wall_us": 6.36723,
+              "graph_event_us": 6.18704
+            },
+            "1_linear": {
+              "eager_wall_us": 16.74889,
+              "eager_event_us": 16.5208,
+              "graph_wall_us": 17.12017,
+              "graph_event_us": 16.58144
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 71.66613,
+              "eager_event_us": 70.78032,
+              "graph_wall_us": 63.19177,
+              "graph_event_us": 62.30544
+            },
+            "0_relu": {
+              "eager_wall_us": 8.2434,
+              "eager_event_us": 8.08048,
+              "graph_wall_us": 6.36723,
+              "graph_event_us": 6.18912
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 115.90508,
+              "eager_event_us": 115.13888,
+              "graph_wall_us": 87.17589,
+              "graph_event_us": 86.3792
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.18263,
+              "eager_event_us": 29.99936,
+              "graph_wall_us": 14.55288,
+              "graph_event_us": 14.36816
+            },
+            "0_indices_values": {
+              "eager_wall_us": 84.11731,
+              "eager_event_us": 83.3704,
+              "graph_wall_us": 66.56787,
+              "graph_event_us": 65.8848
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 102.09476,
+              "eager_event_us": 101.48192,
+              "graph_wall_us": 101.60676,
+              "graph_event_us": 100.95808
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 32.81361,
+              "eager_event_us": 31.92464,
+              "graph_wall_us": 31.16448,
+              "graph_event_us": 30.6512
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.65724,
+              "eager_event_us": 8.48624,
+              "graph_wall_us": 7.07755,
+              "graph_event_us": 6.89424
+            },
+            "1_linear": {
+              "eager_wall_us": 74.6259,
+              "eager_event_us": 73.7504,
+              "graph_wall_us": 66.96162,
+              "graph_event_us": 66.06624
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 145.98931,
+              "eager_event_us": 145.08336,
+              "graph_wall_us": 139.46463,
+              "graph_event_us": 138.60768
+            },
+            "0_relu": {
+              "eager_wall_us": 8.45021,
+              "eager_event_us": 8.28,
+              "graph_wall_us": 6.91251,
+              "graph_event_us": 6.73632
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 126.21057,
+              "eager_event_us": 125.44832,
+              "graph_wall_us": 103.49069,
+              "graph_event_us": 102.74
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.19287,
+              "eager_event_us": 29.99088,
+              "graph_wall_us": 19.38506,
+              "graph_event_us": 18.87504
+            },
+            "0_indices_values": {
+              "eager_wall_us": 95.82185,
+              "eager_event_us": 95.05392,
+              "graph_wall_us": 80.97545,
+              "graph_event_us": 80.21488
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 405.44296,
+              "eager_event_us": 404.57344,
+              "graph_wall_us": 406.99729,
+              "graph_event_us": 406.16896
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 334.50923,
+              "eager_event_us": 333.67344,
+              "graph_wall_us": 332.78298,
+              "graph_event_us": 331.90514
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.62421,
+              "eager_event_us": 8.44352,
+              "graph_wall_us": 8.40245,
+              "graph_event_us": 8.22064
+            },
+            "1_linear": {
+              "eager_wall_us": 192.58667,
+              "eager_event_us": 191.66032,
+              "graph_wall_us": 185.63512,
+              "graph_event_us": 184.74016
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.1,
+          "stages": {
+            "0_linear": {
+              "eager_wall_us": 217.39823,
+              "eager_event_us": 216.49232,
+              "graph_wall_us": 215.97111,
+              "graph_event_us": 215.00752
+            },
+            "0_relu": {
+              "eager_wall_us": 11.97398,
+              "eager_event_us": 11.70816,
+              "graph_wall_us": 13.17638,
+              "graph_event_us": 12.33824
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 239.99483,
+              "eager_event_us": 239.17423,
+              "graph_wall_us": 208.49042,
+              "graph_event_us": 207.62864
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 47.88049,
+              "eager_event_us": 46.93504,
+              "graph_wall_us": 46.30408,
+              "graph_event_us": 45.3912
+            },
+            "0_indices_values": {
+              "eager_wall_us": 188.79913,
+              "eager_event_us": 187.96288,
+              "graph_wall_us": 172.18648,
+              "graph_event_us": 171.33696
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 1597.85081,
+              "eager_event_us": 1596.96411,
+              "graph_wall_us": 1591.83527,
+              "graph_event_us": 1590.96977
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 1298.44816,
+              "eager_event_us": 1297.46208,
+              "graph_wall_us": 1294.60461,
+              "graph_event_us": 1293.68935
+            },
+            "1_add_bias": {
+              "eager_wall_us": 14.60392,
+              "eager_event_us": 14.40128,
+              "graph_wall_us": 15.62728,
+              "graph_event_us": 14.69072
+            },
+            "1_linear": {
+              "eager_wall_us": 250.06064,
+              "eager_event_us": 249.09312,
+              "graph_wall_us": 249.4392,
+              "graph_event_us": 248.52624
+            }
+          }
+        }
+      ]
+    },
+    {
+      "study_sha256": "e33c8b8e61b341cb0b321c4fa9bbc17474d3370932ae512e514b7e33b2998cbd",
+      "profile_sha256": "e2b25343f37262db4d6b258fb98e35d394f6ad33cb479c3e8dec354fc792de8f",
+      "device": "NVIDIA GB10",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "triton": "3.8.0",
+      "protocol": "Warm repeated device inputs. Event spans include dispatch gaps. Stages are independent.",
+      "driver": "580.82.09",
+      "dataset": "mnist",
+      "seed": 0,
+      "repeats": 100,
+      "blocks": 8,
+      "study": "val-512-256.json",
+      "profile_data_sha256": "1bd340d467968d545d3252ca24b60f91e39b02aefe89a9a33927ee176fbf86e4",
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "input_features": 512,
+      "evaluation": "validation",
+      "cells": [
+        {
+          "batch": 1,
+          "keep": 1.0,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 13.04158,
+              "eager_event_us": 12.8624,
+              "graph_wall_us": 10.4871,
+              "graph_event_us": 10.29136
+            },
+            "0_linear": {
+              "eager_wall_us": 20.94851,
+              "eager_event_us": 20.75408,
+              "graph_wall_us": 17.20649,
+              "graph_event_us": 16.63504
+            },
+            "0_relu": {
+              "eager_wall_us": 8.35452,
+              "eager_event_us": 8.18416,
+              "graph_wall_us": 7.08548,
+              "graph_event_us": 6.90752
+            },
+            "1_linear": {
+              "eager_wall_us": 13.30935,
+              "eager_event_us": 13.11136,
+              "graph_wall_us": 11.20614,
+              "graph_event_us": 11.02624
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 1.0,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 13.91583,
+              "eager_event_us": 13.72912,
+              "graph_wall_us": 15.49208,
+              "graph_event_us": 14.62944
+            },
+            "0_linear": {
+              "eager_wall_us": 43.18678,
+              "eager_event_us": 42.57712,
+              "graph_wall_us": 37.34915,
+              "graph_event_us": 36.45936
+            },
+            "0_relu": {
+              "eager_wall_us": 8.31541,
+              "eager_event_us": 8.14544,
+              "graph_wall_us": 6.36699,
+              "graph_event_us": 6.18848
+            },
+            "1_linear": {
+              "eager_wall_us": 43.38838,
+              "eager_event_us": 43.1248,
+              "graph_wall_us": 44.21574,
+              "graph_event_us": 43.31872
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 1.0,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 14.47759,
+              "eager_event_us": 14.28384,
+              "graph_wall_us": 15.52152,
+              "graph_event_us": 14.6368
+            },
+            "0_linear": {
+              "eager_wall_us": 59.52871,
+              "eager_event_us": 58.65712,
+              "graph_wall_us": 58.41998,
+              "graph_event_us": 57.5472
+            },
+            "0_relu": {
+              "eager_wall_us": 8.47821,
+              "eager_event_us": 8.308,
+              "graph_wall_us": 6.36187,
+              "graph_event_us": 6.1856
+            },
+            "1_linear": {
+              "eager_wall_us": 41.10589,
+              "eager_event_us": 40.23616,
+              "graph_wall_us": 40.10668,
+              "graph_event_us": 39.22912
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 1.0,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 14.84472,
+              "eager_event_us": 14.61168,
+              "graph_wall_us": 16.094,
+              "graph_event_us": 15.31152
+            },
+            "0_linear": {
+              "eager_wall_us": 113.97138,
+              "eager_event_us": 113.11376,
+              "graph_wall_us": 106.02878,
+              "graph_event_us": 105.3376
+            },
+            "0_relu": {
+              "eager_wall_us": 8.42253,
+              "eager_event_us": 8.25248,
+              "graph_wall_us": 6.72844,
+              "graph_event_us": 6.55248
+            },
+            "1_linear": {
+              "eager_wall_us": 57.51262,
+              "eager_event_us": 56.63936,
+              "graph_wall_us": 56.47757,
+              "graph_event_us": 55.59872
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.3,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 13.24759,
+              "eager_event_us": 13.06112,
+              "graph_wall_us": 10.81806,
+              "graph_event_us": 10.63408
+            },
+            "0_linear": {
+              "eager_wall_us": 21.09955,
+              "eager_event_us": 20.9144,
+              "graph_wall_us": 16.62969,
+              "graph_event_us": 16.43312
+            },
+            "0_relu": {
+              "eager_wall_us": 8.37708,
+              "eager_event_us": 8.20528,
+              "graph_wall_us": 7.16764,
+              "graph_event_us": 6.98368
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 93.12055,
+              "eager_event_us": 92.02912,
+              "graph_wall_us": 62.59096,
+              "graph_event_us": 61.76928
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.30351,
+              "eager_event_us": 30.12624,
+              "graph_wall_us": 9.14884,
+              "graph_event_us": 8.95376
+            },
+            "0_indices_values": {
+              "eager_wall_us": 72.12845,
+              "eager_event_us": 71.3064,
+              "graph_wall_us": 52.74107,
+              "graph_event_us": 51.93728
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 10.8963,
+              "eager_event_us": 10.72768,
+              "graph_wall_us": 6.8682,
+              "graph_event_us": 6.68784
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 28.01647,
+              "eager_event_us": 27.83408,
+              "graph_wall_us": 8.57788,
+              "graph_event_us": 8.39104
+            },
+            "1_add_bias": {
+              "eager_wall_us": 7.82219,
+              "eager_event_us": 7.6536,
+              "graph_wall_us": 6.66315,
+              "graph_event_us": 6.48976
+            },
+            "1_linear": {
+              "eager_wall_us": 13.51807,
+              "eager_event_us": 13.33344,
+              "graph_wall_us": 11.42893,
+              "graph_event_us": 11.24784
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.3,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 14.03583,
+              "eager_event_us": 13.86144,
+              "graph_wall_us": 15.4828,
+              "graph_event_us": 14.6312
+            },
+            "0_linear": {
+              "eager_wall_us": 43.84342,
+              "eager_event_us": 42.96608,
+              "graph_wall_us": 36.95931,
+              "graph_event_us": 36.13328
+            },
+            "0_relu": {
+              "eager_wall_us": 8.4318,
+              "eager_event_us": 8.26336,
+              "graph_wall_us": 6.37395,
+              "graph_event_us": 6.19232
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 113.20849,
+              "eager_event_us": 112.39824,
+              "graph_wall_us": 84.08667,
+              "graph_event_us": 83.29952
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 29.99568,
+              "eager_event_us": 29.82368,
+              "graph_wall_us": 9.32501,
+              "graph_event_us": 9.1328
+            },
+            "0_indices_values": {
+              "eager_wall_us": 82.30609,
+              "eager_event_us": 81.53072,
+              "graph_wall_us": 64.27593,
+              "graph_event_us": 63.5072
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 26.55365,
+              "eager_event_us": 25.68976,
+              "graph_wall_us": 26.37629,
+              "graph_event_us": 25.75712
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.70921,
+              "eager_event_us": 18.50816,
+              "graph_wall_us": 13.51879,
+              "graph_event_us": 12.60144
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.60756,
+              "eager_event_us": 8.4392,
+              "graph_wall_us": 7.4722,
+              "graph_event_us": 7.29312
+            },
+            "1_linear": {
+              "eager_wall_us": 42.91038,
+              "eager_event_us": 42.0456,
+              "graph_wall_us": 42.17037,
+              "graph_event_us": 41.3144
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.3,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 14.5308,
+              "eager_event_us": 14.34032,
+              "graph_wall_us": 15.5312,
+              "graph_event_us": 14.66448
+            },
+            "0_linear": {
+              "eager_wall_us": 58.25141,
+              "eager_event_us": 57.372,
+              "graph_wall_us": 57.59037,
+              "graph_event_us": 56.74176
+            },
+            "0_relu": {
+              "eager_wall_us": 8.453,
+              "eager_event_us": 8.28336,
+              "graph_wall_us": 6.35939,
+              "graph_event_us": 6.18128
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 117.55532,
+              "eager_event_us": 116.77824,
+              "graph_wall_us": 90.2787,
+              "graph_event_us": 89.53424
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.13224,
+              "eager_event_us": 29.95824,
+              "graph_wall_us": 10.40894,
+              "graph_event_us": 10.21792
+            },
+            "0_indices_values": {
+              "eager_wall_us": 88.26869,
+              "eager_event_us": 87.5136,
+              "graph_wall_us": 70.83148,
+              "graph_event_us": 70.08736
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 77.85399,
+              "eager_event_us": 77.052,
+              "graph_wall_us": 77.34184,
+              "graph_event_us": 76.612
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 32.09496,
+              "eager_event_us": 31.23264,
+              "graph_wall_us": 31.37024,
+              "graph_event_us": 30.73888
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.63877,
+              "eager_event_us": 8.47088,
+              "graph_wall_us": 7.26875,
+              "graph_event_us": 7.09264
+            },
+            "1_linear": {
+              "eager_wall_us": 39.46076,
+              "eager_event_us": 39.18128,
+              "graph_wall_us": 40.21693,
+              "graph_event_us": 39.32912
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.3,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 14.88528,
+              "eager_event_us": 14.62592,
+              "graph_wall_us": 15.93296,
+              "graph_event_us": 15.4328
+            },
+            "0_linear": {
+              "eager_wall_us": 113.31265,
+              "eager_event_us": 112.40112,
+              "graph_wall_us": 106.23518,
+              "graph_event_us": 105.37424
+            },
+            "0_relu": {
+              "eager_wall_us": 8.49948,
+              "eager_event_us": 8.33664,
+              "graph_wall_us": 6.6762,
+              "graph_event_us": 6.5008
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 178.08091,
+              "eager_event_us": 177.32144,
+              "graph_wall_us": 155.61647,
+              "graph_event_us": 154.86768
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.14639,
+              "eager_event_us": 29.96752,
+              "graph_wall_us": 12.90687,
+              "graph_event_us": 12.4536
+            },
+            "0_indices_values": {
+              "eager_wall_us": 149.95412,
+              "eager_event_us": 149.2296,
+              "graph_wall_us": 134.47797,
+              "graph_event_us": 133.75312
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 301.10057,
+              "eager_event_us": 300.27535,
+              "graph_wall_us": 299.48865,
+              "graph_event_us": 298.62288
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 246.30613,
+              "eager_event_us": 245.6424,
+              "graph_wall_us": 246.68574,
+              "graph_event_us": 245.87152
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.78836,
+              "eager_event_us": 8.61232,
+              "graph_wall_us": 8.43876,
+              "graph_event_us": 8.2512
+            },
+            "1_linear": {
+              "eager_wall_us": 57.06829,
+              "eager_event_us": 56.2008,
+              "graph_wall_us": 55.63893,
+              "graph_event_us": 54.77152
+            }
+          }
+        },
+        {
+          "batch": 1,
+          "keep": 0.1,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 13.11303,
+              "eager_event_us": 12.9336,
+              "graph_wall_us": 10.89333,
+              "graph_event_us": 10.70672
+            },
+            "0_linear": {
+              "eager_wall_us": 21.15891,
+              "eager_event_us": 20.96624,
+              "graph_wall_us": 17.92737,
+              "graph_event_us": 16.96816
+            },
+            "0_relu": {
+              "eager_wall_us": 8.37404,
+              "eager_event_us": 8.20416,
+              "graph_wall_us": 7.16067,
+              "graph_event_us": 6.96736
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 92.93984,
+              "eager_event_us": 92.17264,
+              "graph_wall_us": 62.56664,
+              "graph_event_us": 61.7808
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.20328,
+              "eager_event_us": 29.9744,
+              "graph_wall_us": 8.52197,
+              "graph_event_us": 8.32304
+            },
+            "0_indices_values": {
+              "eager_wall_us": 71.06932,
+              "eager_event_us": 70.5088,
+              "graph_wall_us": 52.51402,
+              "graph_event_us": 51.70656
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 10.8023,
+              "eager_event_us": 10.63008,
+              "graph_wall_us": 6.99788,
+              "graph_event_us": 6.80864
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 28.12342,
+              "eager_event_us": 27.90304,
+              "graph_wall_us": 8.43764,
+              "graph_event_us": 8.24656
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.1286,
+              "eager_event_us": 7.9592,
+              "graph_wall_us": 6.82036,
+              "graph_event_us": 6.64064
+            },
+            "1_linear": {
+              "eager_wall_us": 13.72207,
+              "eager_event_us": 13.50784,
+              "graph_wall_us": 12.46406,
+              "graph_event_us": 11.55904
+            }
+          }
+        },
+        {
+          "batch": 32,
+          "keep": 0.1,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 13.88383,
+              "eager_event_us": 13.70016,
+              "graph_wall_us": 15.52464,
+              "graph_event_us": 14.6408
+            },
+            "0_linear": {
+              "eager_wall_us": 43.7455,
+              "eager_event_us": 42.86432,
+              "graph_wall_us": 35.97786,
+              "graph_event_us": 35.772
+            },
+            "0_relu": {
+              "eager_wall_us": 8.42325,
+              "eager_event_us": 8.25392,
+              "graph_wall_us": 6.36019,
+              "graph_event_us": 6.18224
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 109.64104,
+              "eager_event_us": 108.8448,
+              "graph_wall_us": 80.71377,
+              "graph_event_us": 79.97504
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 29.96256,
+              "eager_event_us": 29.7912,
+              "graph_wall_us": 8.49452,
+              "graph_event_us": 8.31424
+            },
+            "0_indices_values": {
+              "eager_wall_us": 79.84768,
+              "eager_event_us": 79.07072,
+              "graph_wall_us": 62.5712,
+              "graph_event_us": 61.79232
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 13.33295,
+              "eager_event_us": 13.15264,
+              "graph_wall_us": 14.54999,
+              "graph_event_us": 14.36544
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 18.66513,
+              "eager_event_us": 18.48992,
+              "graph_wall_us": 11.43902,
+              "graph_event_us": 10.50624
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.51445,
+              "eager_event_us": 8.34176,
+              "graph_wall_us": 7.41859,
+              "graph_event_us": 7.23712
+            },
+            "1_linear": {
+              "eager_wall_us": 45.0711,
+              "eager_event_us": 44.17824,
+              "graph_wall_us": 44.17183,
+              "graph_event_us": 43.28528
+            }
+          }
+        },
+        {
+          "batch": 128,
+          "keep": 0.1,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 14.48904,
+              "eager_event_us": 14.27632,
+              "graph_wall_us": 14.59112,
+              "graph_event_us": 14.40352
+            },
+            "0_linear": {
+              "eager_wall_us": 59.51223,
+              "eager_event_us": 58.63376,
+              "graph_wall_us": 58.46213,
+              "graph_event_us": 57.60896
+            },
+            "0_relu": {
+              "eager_wall_us": 8.47461,
+              "eager_event_us": 8.30448,
+              "graph_wall_us": 6.35763,
+              "graph_event_us": 6.17952
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 117.74092,
+              "eager_event_us": 116.94848,
+              "graph_wall_us": 90.48478,
+              "graph_event_us": 89.6864
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.30624,
+              "eager_event_us": 30.12,
+              "graph_wall_us": 9.87062,
+              "graph_event_us": 9.35296
+            },
+            "0_indices_values": {
+              "eager_wall_us": 88.17229,
+              "eager_event_us": 87.41008,
+              "graph_wall_us": 71.03308,
+              "graph_event_us": 70.66128
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 32.57497,
+              "eager_event_us": 31.70352,
+              "graph_wall_us": 32.22073,
+              "graph_event_us": 31.37296
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 23.43164,
+              "eager_event_us": 22.7984,
+              "graph_wall_us": 23.22756,
+              "graph_event_us": 22.64096
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.59828,
+              "eager_event_us": 8.42784,
+              "graph_wall_us": 7.24291,
+              "graph_event_us": 7.06464
+            },
+            "1_linear": {
+              "eager_wall_us": 41.42861,
+              "eager_event_us": 40.56416,
+              "graph_wall_us": 40.34637,
+              "graph_event_us": 39.43808
+            }
+          }
+        },
+        {
+          "batch": 512,
+          "keep": 0.1,
+          "stages": {
+            "0_input_columns": {
+              "eager_wall_us": 14.75863,
+              "eager_event_us": 14.55152,
+              "graph_wall_us": 16.35304,
+              "graph_event_us": 15.51248
+            },
+            "0_linear": {
+              "eager_wall_us": 113.26129,
+              "eager_event_us": 112.40336,
+              "graph_wall_us": 105.99341,
+              "graph_event_us": 105.1568
+            },
+            "0_relu": {
+              "eager_wall_us": 8.37108,
+              "eager_event_us": 8.2008,
+              "graph_wall_us": 6.63251,
+              "graph_event_us": 6.45056
+            },
+            "0_stable_topk": {
+              "eager_wall_us": 177.17442,
+              "eager_event_us": 176.44432,
+              "graph_wall_us": 155.96839,
+              "graph_event_us": 155.24416
+            },
+            "0_triton_topk": {
+              "eager_wall_us": 30.06415,
+              "eager_event_us": 29.87024,
+              "graph_wall_us": 13.28895,
+              "graph_event_us": 12.55088
+            },
+            "0_indices_values": {
+              "eager_wall_us": 146.59146,
+              "eager_event_us": 146.06688,
+              "graph_wall_us": 133.19723,
+              "graph_event_us": 132.46592
+            },
+            "1_gather_rows": {
+              "eager_wall_us": 98.42594,
+              "eager_event_us": 97.5016,
+              "graph_wall_us": 98.43482,
+              "graph_event_us": 97.54624
+            },
+            "1_compact_bmm": {
+              "eager_wall_us": 31.8312,
+              "eager_event_us": 30.99104,
+              "graph_wall_us": 30.92784,
+              "graph_event_us": 30.08448
+            },
+            "1_add_bias": {
+              "eager_wall_us": 8.77021,
+              "eager_event_us": 8.58816,
+              "graph_wall_us": 8.49637,
+              "graph_event_us": 8.27808
+            },
+            "1_linear": {
+              "eager_wall_us": 57.43173,
+              "eager_event_us": 56.55264,
+              "graph_wall_us": 56.36173,
+              "graph_event_us": 55.49232
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

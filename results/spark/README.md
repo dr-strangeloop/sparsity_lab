@@ -122,3 +122,16 @@ The table below freezes the test shortlist from the selection rules above. Each 
 | 784 | 1024 | ReLU | Highest mean accuracy across datasets | 99.100% | 91.215% | 5.775 / 5.940 |
 
 The 640-pixel top-40% candidate saved about 16% of modeled MACs against the shared baseline. Most of the reduction came from removing input columns. With the same 640 input pixels, the two activation choices were much closer. The sensitivity to seeds matters here too. On Fashion-MNIST the shared-baseline change was −0.185 points with a paired SD of 0.385.
+
+## Where CUDA time goes
+
+The [stage measurements](stages.json) isolate the first activation and the following hidden-to-hidden projection. Each cell is the median wall time per call across eight blocks of 100 repetitions on precomputed GPU inputs. Each block synchronizes once. MNIST seed 0, 30% kept, eager FP32. Width 256 uses the reference test weights, while wider models use validation checkpoints. These probes explain costs within a row. They cannot establish end-to-end speed or be summed to predict it.
+
+| Width | Batch | Stable selection (µs) | Triton selection (µs) | Gather rows (µs) | Compact BMM (µs) | Dense linear (µs) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 256 | 1 | 91.93 | 30.33 | 10.78 | 28.17 | 13.74 |
+| 256 | 512 | 180.09 | 30.35 | 299.61 | 246.20 | 57.25 |
+| 512 | 512 | 194.17 | 30.53 | 1,177.26 | 972.75 | 104.84 |
+| 1024 | 512 | 252.52 | 51.99 | 4,791.65 | 3,855.79 | 250.35 |
+
+At width 1024 and batch 512, gathering 307 FP32 rows per image materializes 614 MiB before multiplication. The gather alone took about 19 times as long as the dense projection. This is why the direct compact kernel reads selected rows inside the reduction. The separate unfolded Triton path changes only selection, preserving the original linear and BatchNorm operation order.
