@@ -3,3 +3,4 @@ plotly
 torch
 torchvision
 numpy
+threadpoolctl

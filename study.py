@@ -1,36 +1,26 @@
-"""
-Sparsity study, v2: are sparse networks actually more efficient?
-
-experiment.py (v1) estimated energy by scaling every layer's FLOPs by the sparsity setting. That overstates the
-savings in two ways: the first layer's input (pixels) is never sparse, and a plain ReLU network is already sparse
-(about 70% of its activations are zero), so "standard" was never the dense baseline v1 treated it as.
-
-This study measures instead of assuming:
-  1. Accuracy, mean ± std over several seeds, on MNIST and the harder Fashion-MNIST.
-  2. The fraction of neurons that actually fire, per layer, for every model (ReLU included).
-  3. Effective multiply-accumulates (MACs) per sample: what hardware that skips zero activations would do.
-  4. Real CPU latency at batch size 1, for a normal dense implementation and a sparse-aware one that only
-     multiplies the columns of each weight matrix whose input neuron fired.
-
-The ONE variable is still the activation: ReLU (sparsity 1.0) or top-k (only the top k% of neurons may fire).
-"""
-import os
-os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")   # one CPU thread for the latency benchmark, so it is repeatable
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+"""Reproducible activation study with one record per completed training case."""
 
 import argparse
-import json
+from dataclasses import asdict
+import hashlib
+import os
 import platform
 import time
 from pathlib import Path
+
+for variable in ("VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(variable, "1")
 
 import numpy as np
 import torch
 import torch.nn as nn
 from torchvision import datasets
 
-from experiment import ExperimentConfig, ResearchNet, TopKSparse, keep_count
+import torchvision
+from threadpoolctl import threadpool_info, threadpool_limits
+
+from experiment import ExperimentConfig, ResearchNet, TopKSparse, check_training_batch, keep_count
+from records import atomic_write, case_id, digest, manifest, resume_runs, run_lock, save_json
 
 DATASETS = {
     "mnist": (datasets.MNIST, 0.1307, 0.3081),
@@ -38,14 +28,53 @@ DATASETS = {
 }
 
 
-def load(name, device):
-    cls, mean, std = DATASETS[name]
-    out = []
-    for train in (True, False):
-        ds = cls(root="data", train=train, download=True)
+def dataset(name, root, train, download):
+    cls = DATASETS[name][0]
+    try:
+        return cls(root=root, train=train, download=download)
+    except (RuntimeError, OSError):
+        if not download or name != "fashion":
+            raise
+        from torchvision.datasets.utils import download_and_extract_archive
+
+        mirror = "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/"
+        for filename, checksum in cls.resources:
+            download_and_extract_archive(mirror + filename, str(Path(root) / cls.__name__ / "raw"),
+                                         filename=filename, md5=checksum)
+        return cls(root=root, train=train, download=False)
+
+
+def dataset_hashes(args):
+    hashes = {}
+    for name in args.datasets:
+        h = hashlib.sha256()
+        for train in ([True] if args.validation_size else [True, False]):
+            ds = dataset(name, args.data, train, not args.offline)
+            for tensor in (ds.data, ds.targets):
+                h.update(tensor.contiguous().numpy())
+        hashes[name] = h.hexdigest()
+    return hashes
+
+
+def load(name, device, root="data", validation_size=0, download=True):
+    """Validation uses a fixed holdout, independent of model seed, without reading test images."""
+    _, mean, std = DATASETS[name]
+
+    def split(train):
+        ds = dataset(name, root, train, download)
         x = ((ds.data.float() / 255.0 - mean) / std).reshape(len(ds), -1)
-        out += [x.to(device), ds.targets.to(device)]
-    return out
+        return x, ds.targets
+
+    x, y = split(True)
+    if validation_size:
+        if not 0 < validation_size < len(x) - 1:
+            raise ValueError("Invalid validation split size")
+        order = torch.randperm(len(x), generator=torch.Generator().manual_seed(2026))
+        val, train = order[:validation_size], order[validation_size:]
+        result = x[train], y[train], x[val], y[val]
+    else:
+        result = x, y, *split(False)
+    return tuple(t.to(device) for t in result)
 
 
 def activation_layers(model):
@@ -176,101 +205,169 @@ def latency_us(layers, sparsity, xs, sparse_aware, repeats=3):
     return float(np.median(times))
 
 
-def train_one(name, data, sparsity, seed, epochs, device, log):
-    torch.manual_seed(seed)
-    np.random.seed(seed)
-    cfg = ExperimentConfig(sparsity=sparsity, epochs=epochs, model_name=f"{name}-{sparsity}-{seed}")
+def train_one(name, data, cfg, device):
+    torch.manual_seed(cfg.seed)
+    xtr, ytr, xte, yte = data
+    check_training_batch(len(xtr), cfg.batch_size)
+    if device == "cuda":
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
     model = ResearchNet(cfg).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=cfg.epochs)
     crit = nn.CrossEntropyLoss(label_smoothing=0.05)
-    xtr, ytr, xte, yte = data
-    g = torch.Generator(device="cpu").manual_seed(seed)
+    g = torch.Generator(device="cpu").manual_seed(cfg.seed)
     curve = []
-    t0 = time.time()
-    for ep in range(epochs):
+    start = time.perf_counter()
+    for epoch in range(cfg.epochs):
         model.train()
+        losses = []
         perm = torch.randperm(len(xtr), generator=g).to(device)
-        for s in range(0, len(xtr), cfg.batch_size):
-            idx = perm[s:s + cfg.batch_size]
+        for idx in perm.split(cfg.batch_size):
             opt.zero_grad(set_to_none=True)
             loss = crit(model(xtr[idx]), ytr[idx])
+            losses.append(loss.detach())
             loss.backward()
             opt.step()
         sched.step()
-        acc, _ = measure(model, xte, yte)
-        curve.append(round(acc, 5))
-    model.eval()
-    acc, active = measure(model, xte, yte)
+        model.eval()
+        if epoch == cfg.epochs - 1:
+            acc, active = measure(model, xte, yte)
+        else:
+            with torch.no_grad():
+                correct = sum((model(x).argmax(1) == y).sum()
+                              for x, y in zip(xte.split(2000), yte.split(2000), strict=True))
+                acc = correct.item() / len(xte)
+        curve.append(acc)
+        if not torch.stack(losses).isfinite().all().item():
+            raise FloatingPointError(f"Nonfinite loss at epoch {epoch + 1}")
+    elapsed = time.perf_counter() - start
     dense, eff = effective_macs(cfg, active)
-    log(f"{name:8s} sparsity={sparsity:<5} seed={seed} acc={acc:.4f} active={[round(a, 3) for a in active]} "
-        f"effMACs={eff / dense:.3f} ({time.time() - t0:.0f}s)")
-    return model, cfg, {"dataset": name, "sparsity": sparsity, "seed": seed, "final_acc": acc, "curve": curve,
-                        "layer_active": active, "dense_macs": dense, "effective_macs": eff}
+    return model, {
+        "dataset": name, "sparsity": cfg.sparsity, "seed": cfg.seed,
+        "final_acc": acc, "curve": curve, "layer_active": active,
+        "dense_macs": dense, "effective_macs": eff, "train_eval_seconds": elapsed,
+        "peak_allocated_bytes": torch.cuda.max_memory_allocated() if device == "cuda" else None,
+        "train_samples": len(xtr), "evaluation_samples": len(xte),
+    }
 
 
-def summarize(runs):
-    out = {}
-    for r in runs:
-        out.setdefault(r["dataset"], {}).setdefault(str(r["sparsity"]), []).append(r)
-    summary = {}
-    for ds, by in out.items():
-        summary[ds] = {}
-        for sp, rs in by.items():
-            accs = np.array([r["final_acc"] for r in rs])
-            curves = np.array([r["curve"] for r in rs])
-            eff = np.array([r["effective_macs"] / r["dense_macs"] for r in rs])
-            active = np.array([r["layer_active"] for r in rs]).mean(0)
-            lat = [r["latency_us"] for r in rs if "latency_us" in r]
-            summary[ds][sp] = {
-                "acc_mean": float(accs.mean()), "acc_std": float(accs.std(ddof=1)) if len(accs) > 1 else 0.0,
-                "curve_mean": curves.mean(0).round(5).tolist(),
-                "effective_mac_fraction": float(eff.mean()),
-                "layer_active_mean": active.round(4).tolist(),
-                "latency_us": lat[0] if lat else None,
-                "seeds": len(rs),
-            }
-    return summary
-
-
-def main():
-    ap = argparse.ArgumentParser()
+def parser():
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--epochs", type=int, default=20)
-    ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--sparsity", nargs="+", type=float, default=[1.0, 0.5, 0.3, 0.2, 0.1, 0.05])
-    ap.add_argument("--datasets", nargs="+", default=["mnist", "fashion"])
-    ap.add_argument("--out", default="results/study.json")
-    args = ap.parse_args()
-    device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
-    Path(args.out).parent.mkdir(exist_ok=True)
-    logf = open(Path(args.out).with_suffix(".log"), "w")
+    ap.add_argument("--seeds", type=int, default=3, help="Number of adjacent model seeds")
+    ap.add_argument("--seed-start", type=int, default=0)
+    ap.add_argument("--sparsity", nargs="+", type=float, default=[1.0, 0.5, 0.3, 0.2, 0.1, 0.05],
+                    help="Fractions to KEEP in (0,1], with 1 for ReLU")
+    ap.add_argument("--datasets", nargs="+", choices=DATASETS, default=list(DATASETS))
+    ap.add_argument("--hidden-dims", nargs="+", type=int, default=[256, 256, 128])
+    ap.add_argument("--batch-size", type=int, default=128)
+    ap.add_argument("--lr", type=float, default=0.001)
+    ap.add_argument("--dropout", type=float, default=0.2)
+    ap.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
+    ap.add_argument("--data", type=Path, default=Path("data"))
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--validation-size", type=int, default=0,
+                    help="Hold out this many training images instead of evaluating on the test set")
+    ap.add_argument("--out", type=Path, default=Path("runs/study.json"))
+    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--checkpoints", action="store_true", help="Save weights beside the result for benchmarking")
+    ap.add_argument("--cpu-latency", action=argparse.BooleanOptionalAction, default=True)
+    return ap
 
-    def log(s):
-        print(s, flush=True)
-        logf.write(s + "\n")
-        logf.flush()
 
-    log(f"device={device} epochs={args.epochs} seeds={args.seeds} sparsity={args.sparsity}")
-    runs = []
-    for name in args.datasets:
-        data = load(name, device)
-        bench = data[2][:2000].cpu().numpy().astype(np.float32)
-        for sp in args.sparsity:
-            for seed in range(args.seeds):
-                model, cfg, r = train_one(name, data, sp, seed, args.epochs, device, log)
-                if seed == 0:
-                    layers = fold(model.cpu())
-                    r["latency_us"] = {
-                        "dense": latency_us(layers, sp, bench, sparse_aware=False),
-                        "sparse_aware": latency_us(layers, sp, bench, sparse_aware=True),
+def configuration(args):
+    if args.seeds < 1 or args.seed_start < 0 or not 0 <= args.validation_size < 59999:
+        raise ValueError("Invalid seeds or validation size")
+    if args.out.suffix.lower() != ".json":
+        raise ValueError("--out must be a .json path")
+    if len(set(args.datasets)) != len(args.datasets) or len(set(args.sparsity)) != len(args.sparsity):
+        raise ValueError("Dataset names and fractions must be unique")
+    for f in args.sparsity:
+        keep_count(1, f)
+    cfg = ExperimentConfig(hidden_dims=args.hidden_dims, epochs=args.epochs, batch_size=args.batch_size,
+                           lr=args.lr, dropout=args.dropout)
+    check_training_batch(60000 - args.validation_size, args.batch_size)
+    available = {"cuda": torch.cuda.is_available(), "mps": torch.backends.mps.is_available(), "cpu": True}
+    device = next(k for k, v in available.items() if v) if args.device == "auto" else args.device
+    if not available[device]:
+        raise ValueError(f"Requested {device} is unavailable")
+    source = hashlib.sha256()
+    for name in ("study.py", "experiment.py", "records.py"):
+        source.update(Path(__file__).with_name(name).read_bytes())
+    return {
+        "datasets": args.datasets, "sparsity": args.sparsity,
+        "seed_ids": list(range(args.seed_start, args.seed_start + args.seeds)),
+        "epochs": cfg.epochs, "batch_size": cfg.batch_size, "hidden_dims": cfg.hidden_dims,
+        "lr": cfg.lr, "dropout": cfg.dropout, "weight_decay": cfg.weight_decay,
+        "validation_size": args.validation_size, "split_seed": 2026 if args.validation_size else None,
+        "evaluation": "validation" if args.validation_size else "test",
+        "checkpoints": args.checkpoints, "cpu_latency": args.cpu_latency,
+        "source_sha256": source.hexdigest(),
+        "torch": str(torch.__version__), "torchvision": str(torchvision.__version__),
+        "numpy": np.__version__, "python": platform.python_version(), "cpu": platform.machine(),
+        "device": device, "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
+        "cuda": torch.version.cuda, "precision": "float32", "selection": "stable-index",
+    }
+
+
+def run(args):
+    meta = configuration(args)
+    device, out = meta["device"], args.out
+    torch.set_float32_matmul_precision("highest")
+    with run_lock(out), threadpool_limits(limits=1, user_api="blas"):
+        if out.exists() and not args.resume:
+            raise FileExistsError(f"{out} exists. Choose another --out or pass --resume")
+        meta["blas"] = [
+            {k: lib.get(k) for k in ("internal_api", "version", "num_threads", "architecture")}
+            for lib in threadpool_info() if lib["user_api"] == "blas"
+        ]
+        meta["dataset_sha256"] = dataset_hashes(args)
+        runs = resume_runs(out, meta, args.resume)
+        done = {(r["dataset"], r["sparsity"], r["seed"]) for r in runs}
+        if not out.exists():
+            save_json(out, manifest(meta, runs))
+        for name in args.datasets:
+            cases = [(f, s) for f in args.sparsity for s in meta["seed_ids"] if (name, f, s) not in done]
+            if not cases:
+                continue
+            data = load(name, device, args.data, args.validation_size, not args.offline)
+            for fraction, seed in cases:
+                key = case_id(name, fraction, seed)
+                cfg = ExperimentConfig(hidden_dims=args.hidden_dims, epochs=args.epochs,
+                                       batch_size=args.batch_size, lr=args.lr, dropout=args.dropout,
+                                       sparsity=fraction, seed=seed, model_name=key)
+                model, row = train_one(name, data, cfg, device)
+                if args.checkpoints:
+                    path = out.parent / (out.name + ".weights") / (key + ".pt")
+                    payload = {"config": asdict(cfg), "state": model.state_dict()}
+                    atomic_write(path, lambda file: torch.save(payload, file))
+                    row["weights_sha256"] = digest(path)
+                    del payload
+                if args.cpu_latency:
+                    layers = fold(model)
+                    xs = data[2][:2000].cpu().numpy()
+                    row["latency_us"] = {
+                        "dense": latency_us(layers, fraction, xs, False),
+                        "sparse_aware": latency_us(layers, fraction, xs, True),
                     }
-                    log(f"         latency/sample  dense={r['latency_us']['dense']:.1f}us  "
-                        f"sparse-aware={r['latency_us']['sparse_aware']:.1f}us")
-                runs.append(r)
-                json.dump({"meta": vars(args) | {"device": device, "cpu": platform.processor() or platform.machine(),
-                                                 "torch": torch.__version__, "hidden_dims": cfg.hidden_dims},
-                           "summary": summarize(runs), "runs": runs}, open(args.out, "w"), indent=1)
-    log(f"saved {args.out}")
+                del model
+                runs.append(row)
+                save_json(out, manifest(meta, runs))
+                print(f"{key} accuracy={row['final_acc']:.4f} "
+                      f"modeled_MACs={row['effective_macs']/row['dense_macs']:.3f} "
+                      f"train+eval={row['train_eval_seconds']:.2f}s", flush=True)
+            del data
+        return manifest(meta, runs)
+
+
+def main(argv=None):
+    ap = parser()
+    try:
+        result = run(ap.parse_args(argv))
+    except (ValueError, FileExistsError) as error:
+        ap.error(str(error))
+    print(f"Complete: {len(result['runs'])} cases")
 
 
 if __name__ == "__main__":
