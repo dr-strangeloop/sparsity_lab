@@ -270,6 +270,10 @@ The [five-setting confirmation](confirmation.json) used the shortlist committed 
 
 The lowest-work selection, 640 pixels and 40% kept, passed both mean accuracy checks at 84.08% and 83.48% of the baseline's modeled work. On Fashion-MNIST its paired SD was 0.272 points, larger than the observed 0.088-point difference. The 640-pixel ReLU missed the margin by 0.024 points on Fashion-MNIST. The wider ReLU achieved the highest mean accuracy while using roughly 5.7–5.9 times the modeled work. The five seeds quantify initialization variability on these benchmarks. They do not establish generalization to other datasets.
 
+### Installed-wheel reproduction
+
+The [reproduction record](wheel-reproduction.json) compares the 50 original finalists with a fresh training run from the installed wheel built at `f70d402`. The repeat used the [published commands](../../docs/reproduce.md#confirm-selected-models-and-time-raw-images) from outside the source checkout, in a separate output directory, on the same Spark. No checkpoints were resumed. All 50 pairs had identical checkpoint SHA-256 hashes, per-epoch accuracy, layer activity, modeled work and selected pixels. The study files have different timing and source metadata. This checks repeatability on the same software and hardware. It does not establish bitwise reproducibility across GPU models or library versions.
+
 ### Which finalist runs fastest on CPU?
 
 The [six matched CPU reports](final-cpu/README.md) time the same 50 checkpoints on core 19. Each seed used 100 warmups and 20 rotated blocks of 500 normalized images. Values are median batch-one wall times in µs, including column selection and any PyTorch fallbacks. The dense and skip columns use the optimized native loops. Comparisons across different models are descriptive.

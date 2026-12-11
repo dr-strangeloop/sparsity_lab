@@ -60,7 +60,7 @@ def test_published_latency(label, backend, dataset, keep):
 
 
 def test_documentation_links():
-    for path in (ROOT / "README.md", ROOT / "docs/reproduce.md", SPARK / "README.md"):
+    for path in (ROOT / "README.md", ROOT / "docs/reproduce.md", *SPARK.rglob("README.md")):
         for link in re.findall(r"\]\(([^)]+)\)", path.read_text()):
             if not link.startswith(("https://", "http://", "#")):
                 assert (path.parent / link.split("#")[0]).is_file(), (path, link)
@@ -286,3 +286,28 @@ def test_cutoff_guard_tradeoff():
     assert len(entries) == 16
     assert sum("triton_compact_bn" in excluded for _, excluded in entries) == 9
     assert sum(sum(item["timed_fallbacks"]) for item, _ in entries) == 41996
+
+
+def test_installed_wheel_reproduction():
+    from sparsity_lab.records import case_id
+
+    confirmation = read("confirmation.json")
+    evidence = read("wheel-reproduction.json")
+    assert evidence["same_comparison_settings_and_scores"] and evidence["cases"] == 50
+    assert len(evidence["studies"]) == 3
+    expected = {
+        (setting["study"], case_id(ds, setting["keep"], row["seed"])): row
+        for setting in confirmation["settings"]
+        for ds, score in setting["datasets"].items()
+        for row in score["raw_cpu"]
+    }
+    for study in evidence["studies"]:
+        name = study["study"]
+        assert study["original_study_sha256"] == confirmation["input_sha256"][name]
+        assert study["repeat_study_sha256"] != study["original_study_sha256"]
+        for pair in study["checks"]:
+            row = expected.pop((name, pair["case"]))
+            assert pair["original_weights_sha256"] == pair["repeat_weights_sha256"] == row["weights_sha256"]
+            assert pair["original_final_accuracy"] == pair["repeat_final_accuracy"] == row["study_accuracy"]
+            assert set(pair["identical"]) == set(evidence["matched"]) and all(pair["identical"].values())
+    assert not expected and set(evidence["matched"].values()) == {50}
