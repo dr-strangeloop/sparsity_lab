@@ -13,6 +13,7 @@ from threadpoolctl import threadpool_info, threadpool_limits
 
 from sparsity_lab.experiment import ExperimentConfig, ResearchNet
 from sparsity_lab.inference import (
+    GuardedCompact,
     capture,
     compact_forward,
     dense_forward,
@@ -151,7 +152,13 @@ def run_blocks(names, sample, args, batch, gpu, after_warmup=None):
         if name.startswith("triton"):
             if name.startswith("triton_compact"):
                 suffix = "_graph" if name.endswith("_graph") else ""
-                for base, field in (("triton_model", "vs_fused_dense"), ("triton_compact", "vs_compact")):
+                for base, field in (
+                    ("triton_model", "vs_fused_dense"),
+                    ("triton_compact", "vs_compact"),
+                    ("triton_compact_bn", "vs_unguarded"),
+                ):
+                    if field == "vs_unguarded" and name != "triton_compact_bn_guarded":
+                        continue
                     if base + suffix in results and base + suffix != name:
                         results[name][field] = comparison(
                             results[base + suffix]["wall"], results[name]["wall"]
@@ -246,6 +253,8 @@ def cuda_benchmark(model, images, batch, args):
     f = model.config.sparsity
     eager = dense_forward(layers, f)
     methods = {"model": model, "folded": eager}
+    guarded = None
+    guarded_name = "triton_compact_bn_guarded"
     if f != 1 and args.direct:
         methods = {
             "model": model,
@@ -254,6 +263,9 @@ def cuda_benchmark(model, images, batch, args):
             "triton_compact": compact_forward(model),
             "triton_compact_bn": compact_forward(model, fuse_norm=True),
         }
+        if getattr(args, "guarded", False):
+            guarded = GuardedCompact(methods["triton_compact_bn"], methods["triton_model"])
+            methods[guarded_name] = guarded
     elif f != 1:
         if args.triton:
             methods["triton"] = dense_forward(layers, f, "triton")
@@ -269,7 +281,7 @@ def cuda_benchmark(model, images, batch, args):
     setup, persistent, reserved = {}, {}, {}
     if args.graphs:
         for name in list(methods):
-            if name == "legacy_threshold":
+            if name in ("legacy_threshold", guarded_name):
                 continue
             start = time.perf_counter()
             allocated = torch.cuda.memory_allocated()
@@ -280,27 +292,39 @@ def cuda_benchmark(model, images, batch, args):
             persistent[name + "_graph"] = torch.cuda.memory_allocated() - allocated
             reserved[name + "_graph"] = torch.cuda.memory_reserved() - before
 
-    def predictions(fn):
+    fallback_batches = []
+
+    def predictions(name, fn):
         output = []
-        for data in batches:
+
+        def predict(data):
             x.copy_(data)
             output.append(fn(x).cpu())
+            if name == guarded_name and guarded.fallbacks > len(fallback_batches):
+                fallback_batches.append(len(output) - 1)
+
+        for data in batches:
+            predict(data)
         # Keep graph shapes fixed while checking every requested image exactly once.
         tail = len(images) % batch
         if tail:
-            x.copy_(source_images[-batch:])
-            output.append(fn(x)[-tail:].cpu())
+            predict(source_images[-batch:])
+            output[-1] = output[-1][-tail:]
         return torch.cat(output).numpy()
 
-    refs = predictions(methods["model"])
-    legacy_refs = predictions(methods["legacy_model"]) if f != 1 else refs
+    refs = predictions("model", methods["model"])
+    legacy_refs = predictions("legacy_model", methods["legacy_model"]) if f != 1 else refs
     checks = {
-        name: parity(legacy_refs if name.startswith("legacy_") else refs, predictions(fn))
+        name: parity(legacy_refs if name.startswith("legacy_") else refs, predictions(name, fn))
         for name, fn in methods.items()
     }
     for name in ("triton_model", "triton_model_graph"):
         if name in checks:
             checks[name]["passed"] = checks[name]["max_abs_error"] == 0
+    if guarded is not None:
+        checks[guarded_name]["reference_fallbacks"] = guarded.fallbacks
+        checks[guarded_name]["reference_batches"] = count + int(len(images) % batch != 0)
+        checks[guarded_name]["fallback_batch_indices"] = fallback_batches
     names = [k for k in methods if checks[k]["passed"]]
     peaks = {}
     for name in names:
@@ -309,6 +333,8 @@ def cuda_benchmark(model, images, batch, args):
         methods[name](x)
         torch.cuda.synchronize()
         peaks[name] = torch.cuda.max_memory_allocated() - base
+        if name == guarded_name:
+            checks[name]["memory_probe_fell_back"] = guarded.fallbacks > len(fallback_batches)
     start, end = (torch.cuda.Event(enable_timing=True) for _ in range(2))
 
     def sample(name, i):
@@ -323,7 +349,20 @@ def cuda_benchmark(model, images, batch, args):
         torch.cuda.synchronize()
         return (time.perf_counter_ns() - t0) / 1000, start.elapsed_time(end) * 1000
 
-    timing, readings = run_blocks(names, sample, args, batch, True)
+    if guarded is not None:
+        guarded.fallbacks = 0
+    warmup_fallbacks = 0
+
+    def after_warmup():
+        nonlocal warmup_fallbacks
+        if guarded is not None:
+            warmup_fallbacks = guarded.fallbacks
+            guarded.fallbacks = 0
+
+    timing, readings = run_blocks(names, sample, args, batch, True, after_warmup)
+    if guarded_name in timing:
+        timing[guarded_name]["timed_fallbacks"] = guarded.fallbacks
+        timing[guarded_name]["warmup_fallbacks"] = warmup_fallbacks
     return {
         "backend": "cuda",
         "batch": batch,
@@ -361,6 +400,7 @@ def parser():
         "--direct", action="store_true", help="Compare unfolded Triton and direct compact CUDA paths"
     )
     ap.add_argument("--native", action="store_true", help="Benchmark the optional batch-one CPU extension")
+    ap.add_argument("--guarded", action="store_true", help="Add an eager full-batch cutoff guard to --direct")
     ap.add_argument(
         "--native-optimized", action="store_true", help="Add paired CPU timing of optimized row selection"
     )
@@ -369,6 +409,8 @@ def parser():
 
 @torch.inference_mode()
 def run(args):
+    if args.guarded and (not args.direct or "cuda" not in args.backend):
+        raise ValueError("--guarded requires --direct and the CUDA backend")
     if args.native_optimized:
         if "cpu" not in args.backend:
             raise ValueError("--native-optimized requires the CPU backend")
@@ -393,6 +435,8 @@ def run(args):
     if not meta.get("checkpoints"):
         raise ValueError("Run the study with --checkpoints first")
     fractions = args.sparsity or meta["sparsity"]
+    if args.guarded and not any(f < 1 for f in fractions):
+        raise ValueError("--guarded requires a top-k setting")
     rows = {
         r["sparsity"]: r for r in study["runs"] if r["dataset"] == args.dataset and r["seed"] == args.seed
     }
@@ -456,6 +500,17 @@ def run(args):
         from sparsity_lab.native import provenance
 
         report["meta"]["native_build"] = provenance()
+    if args.guarded:
+        from sparsity_lab.spark_kernels import GUARD_GAP
+
+        report["meta"]["cuda_guard"] = {
+            "gap": GUARD_GAP,
+            "fallback": "Full batch via triton_model after one eager host check",
+            "unit": "batches",
+            "event_interval": "Includes the host decision. Compare synchronized wall time.",
+            "memory_probe": "Last verification batch, including overlapping inputs for a partial tail",
+            "matmul_precision": torch.get_float32_matmul_precision(),
+        }
     with threadpool_limits(limits=1, user_api="blas"):
         report["meta"]["blas_threads"] = [
             lib["num_threads"] for lib in threadpool_info() if lib["user_api"] == "blas"

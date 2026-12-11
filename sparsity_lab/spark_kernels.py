@@ -4,6 +4,8 @@ import torch
 import triton
 import triton.language as tl
 
+GUARD_GAP = 5e-5
+
 
 @triton.jit
 def _positive_topk(
@@ -19,6 +21,8 @@ def _positive_topk(
     SCALE,
     SHIFT,
     AFFINE: tl.constexpr,
+    ALERT,
+    GAP: tl.constexpr,
 ):
     row = tl.program_id(0).to(tl.int64)
     col = tl.arange(0, BLOCK)
@@ -37,6 +41,11 @@ def _positive_topk(
     remaining = K - tl.sum(above.to(tl.int32), axis=0)
     rank = tl.cumsum(equal.to(tl.int32), axis=0)
     keep = above | (equal & (rank <= remaining))
+    if GAP > 0:
+        # Detect close positive cutoffs across every row and layer of this batch.
+        rejected = tl.max(tl.where(keep, 0.0, values), axis=0)
+        close = (rejected > 0.0) & (cutoff - rejected <= GAP * tl.maximum(1.0, cutoff))
+        tl.atomic_or(ALERT, 1, mask=close, sem="relaxed")
     if MASK_ONLY:
         tl.store(Y + offset, keep & (values > 0), mask=col < WIDTH)
     elif COMPACT:
@@ -80,6 +89,8 @@ def positive_topk(x, k):
             None,
             None,
             False,
+            None,
+            0.0,
             num_warps=1 if block <= 256 else 4,
         )
     return out
@@ -107,14 +118,20 @@ def positive_mask(x, k):
             None,
             None,
             False,
+            None,
+            0.0,
             num_warps=1 if block <= 256 else 4,
         )
     return mask
 
 
-def compact_topk(x, k, affine=None):
+def compact_topk(x, k, affine=None, *, alert=None):
     """Pack k slots per finite row in ascending feature order, including zero padding."""
     width = _check(x, k)
+    if alert is not None and (
+        alert.device != x.device or alert.dtype != torch.int32 or alert.ndim != 0 or x.dtype != torch.float32
+    ):
+        raise ValueError("Expected a scalar int32 alert on the FP32 input device")
     scale = shift = None
     if affine is not None:
         if (
@@ -150,6 +167,8 @@ def compact_topk(x, k, affine=None):
                 scale,
                 shift,
                 affine is not None,
+                alert,
+                GUARD_GAP if alert is not None else 0.0,
                 num_warps=1 if block <= 256 else 4,
             )
     return values, indices

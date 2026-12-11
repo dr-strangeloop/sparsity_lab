@@ -93,12 +93,12 @@ def compact_forward(model, *, fuse_norm=False):
             )
         )
 
-    def forward(x):
+    def forward(x, *, alert=None):
         x = first(x)
         for norm, affine, k, wt, bias in stages:
             if norm is not None:
                 x = norm(x)
-            values, indices = compact_topk(x, k, affine)
+            values, indices = compact_topk(x, k, affine, alert=alert)
             # Drop the previous storage before allocating the next projection or normalizing it.
             del x
             x = indexed_linear(values, indices, wt, bias)
@@ -106,6 +106,27 @@ def compact_forward(model, *, fuse_norm=False):
         return x
 
     return forward
+
+
+class GuardedCompact:
+    """Eager-only FP32 ablation. Near cutoffs rerun the full batch at its original shape."""
+
+    def __init__(self, compact, reference):
+        self.compact = compact
+        self.reference = reference
+        self.fallbacks = 0
+
+    def __call__(self, x):
+        with torch.cuda.device(x.device):
+            if torch.cuda.is_current_stream_capturing():
+                raise ValueError("Guarded inference requires eager execution")
+            alert = torch.zeros((), device=x.device, dtype=torch.int32)
+            result = self.compact(x, alert=alert)
+            if alert.item():
+                self.fallbacks += 1
+                del result
+                return self.reference(x)
+            return result
 
 
 def select(h, count, method):

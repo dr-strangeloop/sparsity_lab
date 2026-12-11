@@ -27,6 +27,17 @@ DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
 SMOKE = Namespace(warmup=2, blocks=2, samples=3, graphs=True, triton=False, native=False, direct=False)
 
 
+def test_guard_requires_direct_cuda(tmp_path):
+    from sparsity_lab.benchmark import parser, run
+
+    for opts in [["--backend", "cpu", "--direct"], ["--backend", "cuda"]]:
+        args = parser().parse_args(
+            ["--study", str(tmp_path / "study.json"), "--out", str(tmp_path / "out.json"), "--guarded", *opts]
+        )
+        with pytest.raises(ValueError, match="--guarded requires"):
+            run(args)
+
+
 def test_units_and_paired_comparison():
     assert block_order([], 1) == []
     ref = distribution([[100, 100], [100, 100]], 32)

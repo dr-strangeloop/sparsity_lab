@@ -99,6 +99,14 @@ for width in 256 512 1024; do
 done
 ```
 
+### Check close top-k cutoffs
+
+Add `--guarded` to `--direct` for an eager FP32 ablation. The flag adds `triton_compact_bn_guarded` alongside its unguarded control. At each layer it compares the kth value with the largest rejected positive activation. Any positive gap or tie within `5e-5 × max(1, cutoff)` triggers a full-batch recomputation through `triton_model`. This heuristic can miss errors. The usual parity checks and exclusions still apply.
+
+The guard allocates a scalar flag and reads it on the host once per call. It cannot replay inside a CUDA graph. Compare synchronized wall time, since the CUDA event interval also spans the host decision. Fallback counts refer to batches. The last verification batch may include overlapping inputs to keep its shape fixed. Only its new rows contribute to parity, and any of its rows can trigger a fallback. The memory probe repeats that batch. See `memory_probe_fell_back` and `fallback_batch_indices` for details.
+
+To repeat the guard sweep, adapt the preceding loop to widths 1024 and 512. Use a new filename prefix such as `guarded-val-784`, keep `--direct`, add `--guarded --no-graphs --sparsity 0.3` and change to `--blocks 12`. The additional paired comparison `vs_unguarded` is available only when the unguarded model passed on every seed.
+
 ## Confirm selected models and time raw images
 
 Freeze the shortlist with validation data before using this test protocol. The three commands below reproduce the five settings in the [confirmation](../results/spark/confirmation.json). Each uses the full training split, evaluates all 10,000 test images and saves final weights for five new seeds. Use a fresh output directory for a new experiment.

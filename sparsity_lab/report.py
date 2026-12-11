@@ -109,6 +109,11 @@ def aggregate_cell(cases, seeds, blocks):
         if "timed_fallbacks" in rows[0]:
             timing["timed_fallbacks"] = [r["timed_fallbacks"] for r in rows]
             timing["reference_fallbacks"] = [check["reference_fallbacks"] for check in checks]
+            if backend == "cuda":
+                timing["warmup_fallbacks"] = [r["warmup_fallbacks"] for r in rows]
+                timing["reference_batches"] = [check["reference_batches"] for check in checks]
+                timing["fallback_batch_indices"] = [check["fallback_batch_indices"] for check in checks]
+                timing["memory_probe_fell_back"] = [check["memory_probe_fell_back"] for check in checks]
         for field in (
             "vs_matched",
             "vs_own_eager",
@@ -119,6 +124,7 @@ def aggregate_cell(cases, seeds, blocks):
             "vs_optimized_dense",
             "vs_fused_dense",
             "vs_compact",
+            "vs_unguarded",
         ):
             if not all(field in r for r in rows):
                 continue
