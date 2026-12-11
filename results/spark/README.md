@@ -151,3 +151,16 @@ The sweep covered 360 seed-level cases, including ReLU controls. In the 88 spars
 | Width 1024 | 512 | 1,541.1 | 1,560.7 | 5,064 → 5,872 KiB |
 
 In eager execution the compact path passed the latency screen against fused dense in **0 of 16** validation combinations at width 256, **10 of 16** at 512 and **6 of 16** at 1024. At width 1024, batch 128 and 10% kept, every one of the 24 paired blocks cleared the noise threshold on each dataset. Peak intermediate memory increased by about 19% for that MNIST case. A faster kernel alone does not satisfy the default-selection criteria. The comparison also says nothing about whether a 10% model is accurate enough. See the separate accuracy screen above.
+
+## Training wall time
+
+The [fused Adam](adam-fused.json) and [CUDA graph](adam-replay.json) comparisons used the same default Adam control. Each configuration ran 20 epochs, scoring the full 5,000-image holdout each epoch. Timings cover that whole loop, including capture. They exclude interpreter startup, data loading, model construction, weight export and CPU latency checks. The three modes rotated first, second and third position across seeds 0–2, with a separate process for each seed and mode. A one-epoch warmup per mode ran separately. Each process trained both datasets with ReLU and 30% kept.
+
+| Validation task | Default Adam (s) | Fused Adam (s) | Fused + graph (s) | Median paired speedup, graph vs default | Mean accuracy change (pp) |
+|---|---:|---:|---:|---:|---:|
+| MNIST ReLU | 17.33 | 14.29 | 5.79 | 2.99× | −0.033 |
+| MNIST top 30% | 20.66 | 17.79 | 7.10 | 2.91× | +0.027 |
+| Fashion-MNIST ReLU | 16.38 | 13.51 | 4.98 | 3.29× | −0.013 |
+| Fashion-MNIST top 30% | 20.64 | 17.73 | 7.05 | 2.93× | +0.060 |
+
+Times are medians of the three seeds. The two fused configurations produced identical accuracy curves in all 12 matched cases. Graph replay raised peak CUDA allocation by about 64 MiB relative to default Adam. Fused mode also changes capturability and learning-rate storage. Use `--train-graph` when training these small networks on CUDA with sufficient memory.
