@@ -37,6 +37,58 @@ def legacy_model(model):
     return result.eval()
 
 
+def triton_model(model):
+    """Keep the original linear and normalization kernels, replacing only top-k."""
+    from sparsity_lab.spark_kernels import positive_topk
+
+    class Activation(torch.nn.Module):
+        def __init__(self, fraction):
+            super().__init__()
+            self.fraction = fraction
+
+        def forward(self, x):
+            return positive_topk(x, keep_count(x.shape[-1], self.fraction))
+
+    result = deepcopy(model)
+    for i, module in enumerate(result.network):
+        if isinstance(module, TopKSparse):
+            result.network[i] = Activation(module.sparsity)
+    return result.eval()
+
+
+def compact_forward(model):
+    """Use the original first layer and BatchNorm, then compact CUDA matrix-vector products."""
+    from sparsity_lab.spark_kernels import compact_topk, indexed_linear
+
+    if model.training:
+        raise ValueError("Compact inference requires eval mode")
+    block = (torch.nn.Linear, torch.nn.BatchNorm1d, TopKSparse, torch.nn.Dropout)
+    expected = block * len(model.config.hidden_dims) + (torch.nn.Linear,)
+    if tuple(type(m) for m in model.network) != expected:
+        raise ValueError("Expected Linear, BatchNorm, TopK and Dropout blocks with a linear head")
+    model = deepcopy(model).eval()
+    linears = [m for m in model.network if isinstance(m, torch.nn.Linear)]
+    norms = [m for m in model.network if isinstance(m, torch.nn.BatchNorm1d)]
+    stages = [
+        (
+            norm,
+            keep_count(layer.in_features, model.config.sparsity),
+            layer.weight.detach().t().contiguous(),
+            layer.bias.detach(),
+        )
+        for norm, layer in zip(norms, linears[1:], strict=True)
+    ]
+
+    def forward(x):
+        x = linears[0](x)
+        for norm, k, wt, bias in stages:
+            values, indices = compact_topk(norm(x), k)
+            x = indexed_linear(values, indices, wt, bias)
+        return x
+
+    return forward
+
+
 def select(h, count, method):
     """Return a dense activation. Only legacy deliberately retains positive ties."""
     h = h.relu()

@@ -14,11 +14,13 @@ from threadpoolctl import threadpool_info, threadpool_limits
 from sparsity_lab.experiment import ExperimentConfig, ResearchNet
 from sparsity_lab.inference import (
     capture,
+    compact_forward,
     dense_forward,
     folded_tensors,
     indexed_forward,
     input_skip,
     legacy_model,
+    triton_model,
 )
 from sparsity_lab.records import case_id, digest, save_json
 from sparsity_lab.study import DATASETS, dataset_hashes, fold, load, numpy_inference, with_columns
@@ -66,6 +68,7 @@ def parity(reference, candidate):
         "examples": len(a),
         "max_abs_error": float(np.max(np.abs(a - b))),
         "agreement": agreement,
+        "prediction_mismatches": int((a.argmax(1) != b.argmax(1)).sum()),
         "passed": bool(agreement == 1 and np.allclose(b, a, rtol=1e-4, atol=1e-5)),
     }
 
@@ -229,7 +232,14 @@ def cuda_benchmark(model, images, batch, args):
     f = model.config.sparsity
     eager = dense_forward(layers, f)
     methods = {"model": model, "folded": eager}
-    if f != 1:
+    if f != 1 and args.direct:
+        methods = {
+            "model": model,
+            "legacy_model": legacy_model(model),
+            "triton_model": triton_model(model),
+            "triton_compact": compact_forward(model),
+        }
+    elif f != 1:
         if args.triton:
             methods["triton"] = dense_forward(layers, f, "triton")
         methods["legacy_model"] = legacy_model(model)
@@ -268,6 +278,9 @@ def cuda_benchmark(model, images, batch, args):
         name: parity(legacy_refs if name.startswith("legacy_") else refs, predictions(fn))
         for name, fn in methods.items()
     }
+    for name in ("triton_model", "triton_model_graph"):
+        if name in checks:
+            checks[name]["passed"] = checks[name]["max_abs_error"] == 0
     names = [k for k in methods if checks[k]["passed"]]
     peaks = {}
     for name in names:
@@ -324,6 +337,9 @@ def parser():
     )
     ap.add_argument("--graphs", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--triton", action="store_true", help="Benchmark the optional fused CUDA activation")
+    ap.add_argument(
+        "--direct", action="store_true", help="Compare unfolded Triton and direct compact CUDA paths"
+    )
     ap.add_argument("--native", action="store_true", help="Benchmark the optional batch-one CPU extension")
     return ap
 
@@ -336,6 +352,10 @@ def run(args):
         raise ValueError("Image, repetition and batch counts must be positive")
     if "cuda" in args.backend and not torch.cuda.is_available():
         raise ValueError("CUDA unavailable. Select --backend cpu explicitly for CPU only")
+    if args.direct:
+        if "cuda" not in args.backend:
+            raise ValueError("--direct requires the CUDA backend")
+        args.triton = True
     if args.triton:
         try:
             import triton
@@ -389,6 +409,9 @@ def run(args):
             "torch_threads": torch.get_num_threads(),
             "native_fallback": "batch-one PyTorch at close cutoffs" if args.native else None,
             "triton": triton.__version__ if args.triton else None,
+            "direct": args.direct,
+            "parity": "Identical predictions and logits within atol=1e-5, rtol=1e-4. "
+            "Unfolded triton_model additionally requires zero maximum absolute error.",
             "kernel_sha256": digest(Path(__file__).with_name("spark_kernels.py")) if args.triton else None,
             "cuda": torch.version.cuda,
             "torch": str(torch.__version__),

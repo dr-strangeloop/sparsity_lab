@@ -73,6 +73,11 @@ def aggregate_cell(cases, seeds, blocks):
         "reference": first["reference"],
         "excluded": excluded,
         "excluded_by_seed": {str(s): r["excluded"] for s, r in zip(seeds, cases, strict=True)},
+        "failed_checks": {
+            str(s): {name: check for name, check in r["checks"].items() if not check["passed"]}
+            for s, r in zip(seeds, cases, strict=True)
+            if r["excluded"]
+        },
         "weights_sha256": [case["weights_sha256"] for case in cases],
         "timings": {},
     }

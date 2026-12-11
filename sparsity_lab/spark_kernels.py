@@ -6,7 +6,16 @@ import triton.language as tl
 
 
 @triton.jit
-def _positive_topk(X, Y, WIDTH: tl.constexpr, K: tl.constexpr, BLOCK: tl.constexpr, TOP: tl.constexpr):
+def _positive_topk(
+    X,
+    Y,
+    INDICES,
+    WIDTH: tl.constexpr,
+    K: tl.constexpr,
+    BLOCK: tl.constexpr,
+    TOP: tl.constexpr,
+    COMPACT: tl.constexpr,
+):
     row = tl.program_id(0).to(tl.int64)
     col = tl.arange(0, BLOCK)
     offset = row * WIDTH + col
@@ -19,21 +28,111 @@ def _positive_topk(X, Y, WIDTH: tl.constexpr, K: tl.constexpr, BLOCK: tl.constex
     remaining = K - tl.sum(above.to(tl.int32), axis=0)
     rank = tl.cumsum(equal.to(tl.int32), axis=0)
     keep = above | (equal & (rank <= remaining))
-    tl.store(Y + offset, tl.where(keep, values, 0.0), mask=col < WIDTH)
+    if COMPACT:
+        selected = keep & (col < WIDTH)
+        slots = tl.cumsum(selected.to(tl.int32), axis=0) - 1
+        write = selected & (slots >= 0) & (slots < K)
+        tl.store(Y + row * K + slots, values, mask=write)
+        tl.store(INDICES + row * K + slots, col, mask=write)
+    else:
+        tl.store(Y + offset, tl.where(keep, values, 0.0), mask=col < WIDTH)
 
 
-def positive_topk(x, k):
-    """Exactly k slots, stable on positive ties, for finite CUDA inference inputs."""
+def _check(x, k):
     if not x.is_cuda or x.ndim != 2 or not x.is_contiguous() or x.requires_grad:
         raise ValueError("Expected contiguous 2-D CUDA inference input")
     width = x.shape[1]
     if not 1 <= k <= width <= 4096 or x.dtype not in (torch.float16, torch.bfloat16, torch.float32):
         raise ValueError("Expected 1 <= k <= width <= 4096 and float16, bfloat16 or float32")
+    return width
+
+
+def positive_topk(x, k):
+    """Exactly k slots, stable on positive ties, for finite CUDA inference inputs."""
+    width = _check(x, k)
     if k == width or x.numel() == 0:
         return x.relu()
     out = torch.empty_like(x)
     block = triton.next_power_of_2(width)
     top = max(2, triton.next_power_of_2(k))
     with torch.cuda.device(x.device):
-        _positive_topk[(len(x),)](x, out, width, k, block, top, num_warps=1 if block <= 256 else 4)
+        _positive_topk[(len(x),)](
+            x, out, None, width, k, block, top, False, num_warps=1 if block <= 256 else 4
+        )
+    return out
+
+
+def compact_topk(x, k):
+    """Pack k slots per finite row in ascending feature order, including zero padding."""
+    width = _check(x, k)
+    values = x.new_empty((len(x), k))
+    indices = torch.empty_like(values, dtype=torch.int32)
+    block = max(2, triton.next_power_of_2(width))
+    top = max(2, triton.next_power_of_2(k))
+    if len(x):
+        with torch.cuda.device(x.device):
+            _positive_topk[(len(x),)](
+                x, values, indices, width, k, block, top, True, num_warps=1 if block <= 256 else 4
+            )
+    return values, indices
+
+
+@triton.jit
+def _indexed_linear(
+    V,
+    INDICES,
+    WT,
+    B,
+    Y,
+    K: tl.constexpr,
+    D: tl.constexpr,
+    N: tl.constexpr,
+    BK: tl.constexpr,
+    BN: tl.constexpr,
+):
+    row = tl.program_id(0).to(tl.int64)
+    col = tl.program_id(1) * BN + tl.arange(0, BN)
+    acc = tl.zeros((BN,), dtype=tl.float32)
+    for start in range(0, K, BK):
+        slot = start + tl.arange(0, BK)
+        value = tl.load(V + row * K + slot, mask=slot < K, other=0.0).to(tl.float32)
+        idx = tl.load(INDICES + row * K + slot, mask=slot < K, other=0)
+        tl.device_assert((idx >= 0) & (idx < D), "compact index out of bounds")
+        valid = (value != 0) & (idx >= 0) & (idx < D)
+        offsets = idx[:, None].to(tl.int64) * N + col[None, :]
+        weights = tl.load(WT + offsets, mask=valid[:, None] & (col[None, :] < N), other=0.0)
+        acc += tl.sum(weights.to(tl.float32) * value[:, None], axis=0)
+    bias = tl.load(B + col, mask=col < N, other=0.0)
+    tl.store(Y + row * N + col, acc + bias, mask=col < N)
+
+
+def indexed_linear(values, indices, wt, bias):
+    """Read selected weight rows directly, without a batch × k × output temporary."""
+    tensors = (values, indices, wt, bias)
+    if not values.is_cuda or any(
+        t.device != values.device or not t.is_contiguous() or t.requires_grad for t in tensors
+    ):
+        raise ValueError("Expected contiguous CUDA inference tensors on the same device")
+    if (
+        values.ndim != 2
+        or indices.shape != values.shape
+        or indices.dtype != torch.int32
+        or wt.ndim != 2
+        or bias.shape != (wt.shape[1],)
+        or not 0 < values.shape[1] <= wt.shape[0]
+        or values.dtype not in (torch.float16, torch.bfloat16, torch.float32)
+        or wt.dtype != values.dtype
+        or bias.dtype != values.dtype
+        or not wt.shape[1]
+    ):
+        raise ValueError("Mismatched shapes or dtypes for indexed linear")
+    batch, k = values.shape
+    d, n = wt.shape
+    out = values.new_empty((batch, n))
+    tile = 16 if n <= 16 else 64
+    if batch:
+        with torch.cuda.device(values.device):
+            _indexed_linear[(batch, triton.cdiv(n, tile))](
+                values, indices, wt, bias, out, k, d, n, 32, tile, num_warps=2 if tile == 16 else 4
+            )
     return out

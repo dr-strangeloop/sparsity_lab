@@ -24,7 +24,7 @@ from sparsity_lab.inference import (
 from sparsity_lab.study import fold, numpy_inference
 
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
-SMOKE = Namespace(warmup=2, blocks=2, samples=3, graphs=True, triton=False, native=False)
+SMOKE = Namespace(warmup=2, blocks=2, samples=3, graphs=True, triton=False, native=False, direct=False)
 
 
 def test_units_and_paired_comparison():
