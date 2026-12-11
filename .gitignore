@@ -2,3 +2,10 @@
 data/
 __pycache__/
 results_run.txt
+.pytest_cache/
+.coverage
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+runs/

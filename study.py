@@ -30,7 +30,7 @@ import torch
 import torch.nn as nn
 from torchvision import datasets
 
-from experiment import ExperimentConfig, ResearchNet, TopKSparse
+from experiment import ExperimentConfig, ResearchNet, TopKSparse, keep_count
 
 DATASETS = {
     "mnist": (datasets.MNIST, 0.1307, 0.3081),
@@ -55,29 +55,39 @@ def activation_layers(model):
 @torch.no_grad()
 def measure(model, x, y, batch=2000):
     """Accuracy and the fraction of neurons that fire in each hidden layer, over the whole test set."""
-    model.eval()
+    if not len(x) or len(x) != len(y) or batch < 1:
+        raise ValueError("Expected equal nonempty inputs and labels, and a positive batch size")
     acts = activation_layers(model)
-    fired = [0.0] * len(acts)
-    seen = 0
-    correct = 0
-    store = {}
-    hooks = [a.register_forward_hook(lambda m, i, o, k=k: store.__setitem__(k, o)) for k, a in enumerate(acts)]
-    for s in range(0, len(x), batch):
-        xb, yb = x[s:s + batch], y[s:s + batch]
-        correct += (model(xb).argmax(1) == yb).sum().item()
-        for k in range(len(acts)):
-            fired[k] += (store[k] > 0).float().mean(1).sum().item()
-        seen += len(xb)
-    for h in hooks:
-        h.remove()
-    return correct / len(x), [f / seen for f in fired]
+    counts = torch.zeros(len(acts) + 1, device=x.device, dtype=torch.long)
+    modes = [(m, m.training) for m in model.modules()]
+    hooks = []
+
+    def count(k, output):
+        counts[k] += (output > 0).sum()
+
+    try:
+        model.eval()
+        for k, act in enumerate(acts):
+            hooks.append(act.register_forward_hook(lambda m, i, o, k=k: count(k, o)))
+        for s in range(0, len(x), batch):
+            logits = model(x[s:s + batch])
+            counts[-1] += (logits.argmax(1) == y[s:s + batch]).sum()
+    finally:
+        for hook in hooks:
+            hook.remove()
+        for module, training in modes:
+            module.training = training
+    *fired, correct = counts.tolist()
+    return correct / len(x), [n / (len(x) * w) for n, w in zip(fired, model.config.hidden_dims, strict=True)]
 
 
 def effective_macs(cfg, layer_active):
     """MACs per sample if zero activations are skipped. The first layer sees pixels, which are dense."""
-    dims = [cfg.input_dim] + cfg.hidden_dims + [cfg.output_dim]
+    if len(layer_active) != len(cfg.hidden_dims) or any(not 0 <= a <= 1 for a in layer_active):
+        raise ValueError("Expected one activity fraction per hidden layer")
+    dims = [cfg.input_dim, *cfg.hidden_dims, cfg.output_dim]
     dense = sum(dims[i] * dims[i + 1] for i in range(len(dims) - 1))
-    active_in = [1.0] + layer_active
+    active_in = [1.0, *layer_active]
     eff = sum(dims[i] * active_in[i] * dims[i + 1] for i in range(len(dims) - 1))
     return dense, eff
 
@@ -103,20 +113,27 @@ def fold(model):
 
 
 def make_act(sparsity):
+    keep_count(1, sparsity)
+
     def relu(h):
         return np.maximum(h, 0)
 
     def topk(h):
         h = np.maximum(h, 0)
-        k = max(1, int(h.shape[0] * sparsity))
-        thr = np.partition(h, -k)[-k]
-        return np.where(h >= thr, h, 0)
+        k = keep_count(h.shape[-1], sparsity)
+        idx = np.argsort(-h, axis=-1, kind="stable")[..., :k]
+        out = np.zeros_like(h)
+        if h.ndim == 1:
+            out[idx] = h[idx]
+            return out
+        np.put_along_axis(out, idx, np.take_along_axis(h, idx, axis=-1), axis=-1)
+        return out
 
     return relu if sparsity >= 1.0 else topk
 
 
-def latency_us(layers, sparsity, xs, sparse_aware, repeats=3):
-    """Median microseconds per sample at batch size 1 on one CPU thread."""
+def numpy_inference(layers, sparsity, sparse_aware):
+    """Build a batch-one folded forward pass, with optional nonzero row gathering."""
     act = make_act(sparsity)
 
     def dense(x):
@@ -128,7 +145,9 @@ def latency_us(layers, sparsity, xs, sparse_aware, repeats=3):
 
     # Sparse-aware: keep each weight matrix transposed so the rows for the neurons that fired are contiguous, and
     # multiply only those rows. The first layer reads pixels, which are dense, so it stays a normal matmul.
-    WT = [np.ascontiguousarray(W.T) for W, _ in layers]
+    if not sparse_aware:
+        return dense
+    WT = [None] + [np.ascontiguousarray(W.T) for W, _ in layers[1:]]
 
     def sparse(x):
         h = act(layers[0][0] @ x + layers[0][1])
@@ -138,7 +157,14 @@ def latency_us(layers, sparsity, xs, sparse_aware, repeats=3):
             h = act(z) if k < len(layers) - 1 else z
         return h
 
-    f = sparse if sparse_aware else dense
+    return sparse
+
+
+def latency_us(layers, sparsity, xs, sparse_aware, repeats=3):
+    """Median microseconds per sample at batch size 1 on one CPU thread."""
+    if not len(xs) or repeats < 1:
+        raise ValueError("Timing needs samples and repeats")
+    f = numpy_inference(layers, sparsity, sparse_aware)
     for x in xs[:50]:
         f(x)
     times = []
@@ -174,6 +200,7 @@ def train_one(name, data, sparsity, seed, epochs, device, log):
         sched.step()
         acc, _ = measure(model, xte, yte)
         curve.append(round(acc, 5))
+    model.eval()
     acc, active = measure(model, xte, yte)
     dense, eff = effective_macs(cfg, active)
     log(f"{name:8s} sparsity={sparsity:<5} seed={seed} acc={acc:.4f} active={[round(a, 3) for a in active]} "

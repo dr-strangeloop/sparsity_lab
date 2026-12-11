@@ -9,11 +9,11 @@ Everything else: identical architecture, dataset, training loop, seed.
 
 import time
 import json
-import random
+import math
 import numpy as np
 from pathlib import Path
 from dataclasses import dataclass, asdict
-from typing import List, Tuple, Optional
+from typing import List, Tuple
 
 import torch
 import torch.nn as nn
@@ -23,11 +23,6 @@ from torchvision import datasets, transforms
 
 # ─── Reproducibility — CRITICAL for controlled experiment ─────────────────────
 SEED = 42
-torch.manual_seed(SEED)
-np.random.seed(SEED)
-random.seed(SEED)
-torch.backends.cudnn.deterministic = True
-torch.backends.cudnn.benchmark = False
 
 
 # ─── Config ───────────────────────────────────────────────────────────────────
@@ -44,44 +39,56 @@ class ExperimentConfig:
     lr: float = 0.001
     weight_decay: float = 1e-4
     # ONE variable that changes
-    sparsity: float = 0.0       # 0.0 = standard, 0.3 = top-30% active
+    sparsity: float = 1.0       # fraction to keep, 0 accepted only as a legacy ReLU alias
     model_name: str = "standard"
     # Energy simulation
     ops_per_multiply: float = 1.0   # relative FLOPs cost
+    dropout: float = 0.2
+    seed: int = SEED
 
     def __post_init__(self):
         if self.hidden_dims is None:
             self.hidden_dims = [256, 256, 128]
+        if self.sparsity == 0:
+            self.sparsity = 1.0
+        keep_count(1, self.sparsity)
+        if not self.hidden_dims or any(
+            type(w) is not int or w < 1 for w in (self.input_dim, *self.hidden_dims, self.output_dim)
+        ):
+            raise ValueError("Layer widths must be positive")
+        if self.batch_size < 2 or self.epochs < 1 or not 0 <= self.dropout < 1:
+            raise ValueError("Invalid batch size, epoch count or dropout")
+        if not math.isfinite(self.lr) or self.lr <= 0:
+            raise ValueError("Learning rate must be positive and finite")
+
+
+def keep_count(width: int, fraction: float) -> int:
+    """Floor the requested count, keeping at least one slot for a positive value."""
+    if type(width) is not int or width < 1 or isinstance(fraction, bool) or not 0 < fraction <= 1:
+        raise ValueError("Expected positive width and keep fraction in (0, 1]")
+    return max(1, math.floor(math.nextafter(width * fraction, math.inf)))
 
 
 # ─── Sparse Activation Layer ──────────────────────────────────────────────────
 
 class TopKSparse(nn.Module):
     """
-    Brain-like sparse activation: only top-k% of neurons fire.
-    Everything else is zeroed out — mimicking neural inhibition.
-
-    At sparsity=0.3, only 30% of neurons are active per forward pass.
-    This is the ONLY difference between Model A and Model B.
+    Keep up to k positive finite inputs on the last axis. Lower indices win ties.
+    Inputs must be finite. Check numerical health outside the timed forward pass.
     """
 
     def __init__(self, sparsity: float = 0.3):
         super().__init__()
+        keep_count(1, sparsity)
         self.sparsity = sparsity  # fraction of neurons ACTIVE (top-k)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        if self.sparsity >= 1.0:
-            return F.relu(x)  # All neurons active = standard ReLU
-
-        # Apply ReLU first (no negative activations)
+        k = keep_count(x.shape[-1], self.sparsity)
         x = F.relu(x)
-
-        # Keep only top-k% of activations per sample
-        k = max(1, int(x.shape[-1] * self.sparsity))
-        topk_vals, _ = torch.topk(x, k, dim=-1)
-        threshold = topk_vals[:, -1:].detach()  # kth largest value
-        mask = (x >= threshold).float()
-        return x * mask
+        if k == x.shape[-1]:
+            return x
+        indices = x.argsort(dim=-1, descending=True, stable=True)[..., :k]
+        return torch.zeros_like(x).scatter_(-1, indices, x.gather(-1, indices))
 
     def extra_repr(self):
         return f"sparsity={self.sparsity} (top {self.sparsity*100:.0f}% active)"
@@ -113,7 +120,7 @@ class ResearchNet(nn.Module):
             else:
                 layers.append(nn.ReLU(inplace=True))
 
-            layers.append(nn.Dropout(0.2))
+            layers.append(nn.Dropout(config.dropout))
             in_dim = hidden_dim
 
         layers.append(nn.Linear(in_dim, config.output_dim))
@@ -126,12 +133,12 @@ class ResearchNet(nn.Module):
                 nn.init.zeros_(m.bias)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = x.view(x.size(0), -1)  # Flatten
+        x = x.flatten(1)
         return self.network(x)
 
     def count_active_neurons(self, x: torch.Tensor) -> float:
         """Measure actual sparsity during a forward pass."""
-        x = x.view(x.size(0), -1)
+        x = x.flatten(1)
         total_neurons = 0
         active_neurons = 0
 
@@ -148,11 +155,16 @@ class ResearchNet(nn.Module):
             if isinstance(module, (TopKSparse, nn.ReLU)):
                 hooks.append(module.register_forward_hook(make_hook(len(hooks))))
 
-        with torch.no_grad():
-            self.network(x)
-
-        for h in hooks:
-            h.remove()
+        modes = [(module, module.training) for module in self.modules()]
+        try:
+            self.eval()
+            with torch.no_grad():
+                self.network(x)
+        finally:
+            for h in hooks:
+                h.remove()
+            for module, training in modes:
+                module.training = training
 
         for out in hook_outputs:
             total_neurons += out.numel()
@@ -206,7 +218,7 @@ class EnergySimulator:
 
 # ─── Data Loading ─────────────────────────────────────────────────────────────
 
-def get_dataloaders(batch_size: int = 128) -> Tuple[DataLoader, DataLoader]:
+def get_dataloaders(batch_size: int = 128, seed: int = SEED) -> Tuple[DataLoader, DataLoader]:
     transform = transforms.Compose([
         transforms.ToTensor(),
         transforms.Normalize((0.1307,), (0.3081,))
@@ -219,9 +231,10 @@ def get_dataloaders(batch_size: int = 128) -> Tuple[DataLoader, DataLoader]:
         root="data", train=False, download=True, transform=transform
     )
 
+    check_training_batch(len(train_ds), batch_size)
     # Fixed seed for identical data order — controlled experiment
     g = torch.Generator()
-    g.manual_seed(SEED)
+    g.manual_seed(seed)
 
     train_loader = DataLoader(
         train_ds, batch_size=batch_size, shuffle=True,
@@ -232,6 +245,12 @@ def get_dataloaders(batch_size: int = 128) -> Tuple[DataLoader, DataLoader]:
         num_workers=0
     )
     return train_loader, test_loader
+
+
+def check_training_batch(size: int, batch_size: int) -> None:
+    """Reject singleton batches instead of silently dropping training examples."""
+    if size < 2 or batch_size < 2 or size % batch_size == 1:
+        raise ValueError("BatchNorm requires at least two samples in every training batch")
 
 
 # ─── Training & Evaluation ────────────────────────────────────────────────────
@@ -318,6 +337,7 @@ def run_experiment(config: ExperimentConfig, device: str = "cpu") -> List[EpochM
     print(f"  Device: {device}")
     print(f"{'='*60}")
 
+    torch.manual_seed(config.seed)
     model = ResearchNet(config).to(device)
     optimizer = torch.optim.Adam(
         model.parameters(), lr=config.lr, weight_decay=config.weight_decay
@@ -328,7 +348,7 @@ def run_experiment(config: ExperimentConfig, device: str = "cpu") -> List[EpochM
     criterion = nn.CrossEntropyLoss(label_smoothing=0.05)
     energy_sim = EnergySimulator()
 
-    train_loader, test_loader = get_dataloaders(config.batch_size)
+    train_loader, test_loader = get_dataloaders(config.batch_size, config.seed)
 
     print(f"  Parameters: {model.count_parameters():,}")
     print(f"  Est. FLOPs/pass: {model.estimate_flops():,}")
@@ -398,6 +418,9 @@ def run_full_study(sparsity_levels: List[float] = None, epochs: int = 50):
 
     results = {}
     for sparsity in sparsity_levels:
+        if sparsity == 0:  # v1 CLI alias
+            sparsity = 1.0
+        keep_count(1, sparsity)
         name = "standard" if sparsity >= 1.0 else f"sparse_{int(sparsity*100)}pct"
         config = ExperimentConfig(
             sparsity=sparsity,
