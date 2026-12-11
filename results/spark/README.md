@@ -86,3 +86,17 @@ Before the follow-up runs, the following rules were fixed for selection.
 - A candidate passes the accuracy screen when its paired **mean** change is at least −0.20 percentage points on each dataset against the full-input width-256 ReLU. For a claim about the activation alone, also check against ReLU at the same width and feature count. Report dispersion and per-seed deltas. This rule is a practical threshold, not a statistical equivalence test.
 - Confirm the lowest mean modeled MAC count among passing candidates (equal dataset weights), the smallest passing hidden keep fraction at full-input width 256 and the highest mean validation accuracy across datasets. Break ties by lower dense MACs, then higher keep fraction. Include the reference and the corresponding same-architecture ReLU controls. Collapse duplicates. Freeze the list before retraining on all 60,000 images with seeds 11–15. Report each final epoch regardless of outcome. The original reproduction has already used the test sets, so this is a follow-up check on familiar benchmarks.
 - Treat timing and memory as independent decisions. Screening by MACs alone never establishes a latency win. Use the measured latency gate above on matched weights and data.
+
+### First holdout results
+
+The [126-case screen](validation.json) includes hashes, paired changes and seed-level dispersion. Each row below averages three seeds. Modeled work is relative to the corresponding full-input, width-256 ReLU with the same seed. The model counts the retained input features as dense.
+
+| Input features | Width | Keep | MNIST | Fashion-MNIST | Modeled work, MNIST / Fashion |
+|---:|---:|---:|---:|---:|---:|
+| 784 | 256 | ReLU | 98.767% | 90.600% | 1.00× / 1.00× |
+| 640 | 256 | ReLU | 98.793% | 90.480% | 0.84× / 0.85× |
+| 784 | 512 | 30% | 99.027% | 90.900% | 2.18× / 2.16× |
+| 784 | 512 | 10% | 98.780% | 90.420% | 1.86× / 1.83× |
+| 784 | 1024 | ReLU | 99.053% | 91.300% | 5.76× / 5.94× |
+
+At width 256, dropping to 512 pixels cost 0.71 percentage points on Fashion-MNIST. At width 512, keeping 10% of hidden activations passed the original width-256 margin but lost 0.57 points on Fashion-MNIST against the same-width ReLU. The larger dense layers explain the higher absolute MAC counts.

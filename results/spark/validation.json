@@ -1,0 +1,941 @@
+{
+  "baseline": "val-784-256.json",
+  "margin_pp": 0.2,
+  "protocol": {
+    "datasets": [
+      "fashion",
+      "mnist"
+    ],
+    "seed_ids": [
+      0,
+      1,
+      2
+    ],
+    "epochs": 20,
+    "batch_size": 128,
+    "train_graph": true,
+    "optimizer": "fused Adam",
+    "lr": 0.001,
+    "dropout": 0.2,
+    "weight_decay": 0.0001,
+    "validation_size": 5000,
+    "split_seed": 2026,
+    "evaluation": "validation",
+    "source_sha256": "bb5326d3ce20a3a1fe66eed2eaac403f82e8fa4c370547b154a8a874d7a5c89f",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.5.4",
+    "python": "3.12.3",
+    "cpu": "aarch64",
+    "device": "cuda",
+    "gpu": "NVIDIA GB10",
+    "cuda": "13.0",
+    "precision": "float32",
+    "selection": "stable-index",
+    "blas": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.34.106.0",
+        "num_threads": 1,
+        "architecture": "neoversev2"
+      }
+    ],
+    "dataset_sha256": {
+      "mnist": "d18cfd466eb143ac1097fde604dba9eec4116885869d04cc648b510949f9e88c",
+      "fashion": "1f243a60b4b748a44c48b9a6f6907be2a08bee3e4e226f0e86fbde8e147b745a"
+    }
+  },
+  "input_sha256": {
+    "val-784-256.json": "f1d0fdf3e72e012f3f7fa04a4f40690e33d156c09e48a4ef9703b62a378f69c2",
+    "val-512-256.json": "e33c8b8e61b341cb0b321c4fa9bbc17474d3370932ae512e514b7e33b2998cbd",
+    "val-784-512.json": "1dccbda01b64dc1ddef7fea6b2d83008f09a8a316bd9d7427d58f40ee8e10631",
+    "val-784-1024.json": "a0521cd1c913803e9e9b86a5dc492d515a699f4504726bdf1df16519ea1dbd27",
+    "val-640-256.json": "01577d0dbe979173374be34b0a2ea9a8a39f161ce647482188cba3f966cf4f31",
+    "val-392-256.json": "2969e13f2ed9fbb0abe618b86c3e0d2b70c083cc9a03f09a0b665d49ee5e2d05",
+    "val-256-256.json": "d5572a48b1e00ffc551ed522b4dfee5cc7d380fd416e21239ffe1b4a2d808285"
+  },
+  "column_sha256": {
+    "val-784-256.json": {},
+    "val-512-256.json": {
+      "mnist": "9d12d5007f584d696417bbbe2665f9ef5d57612d7880b29d8fb3a156993b3214",
+      "fashion": "b1baa6e8b3a9a0430c360fe1d4ad596b57ecdbf7b52bb1a59fe740ebbb48a2fb"
+    },
+    "val-784-512.json": {},
+    "val-784-1024.json": {},
+    "val-640-256.json": {
+      "mnist": "f810056068256d437e421f42826d56d26c15a9066beabf66b985c254c1097d9b",
+      "fashion": "a2dfd4b9e449f63c2b2c7959bcd67e86e7b7d85cc42eeed89b34b6d1fe75e58d"
+    },
+    "val-392-256.json": {
+      "mnist": "f47a5594cfd2bfc765e45d662fbc0351bafe2c63a643b7b400b20395aee4c901",
+      "fashion": "0af68d3e7c97817e04600f06757cb00f1a73386ee9a8f805f1d79677fc4beecb"
+    },
+    "val-256-256.json": {
+      "mnist": "7242878ed802c90f09ef08f6457c0615b3f5a22c6d09bc3bd635283a61287347",
+      "fashion": "4548231bca4830d3f64dd56854f7dc9b029f98312b542865c5d59a3d8fa217d9"
+    }
+  },
+  "settings": [
+    {
+      "study": "val-784-256.json",
+      "features": 784,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.76666666666667,
+          "accuracy_sd_pp": 0.07571877794399672,
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "paired_deltas_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 237205.64333333334,
+          "modeled_ratio_to_control": 1.0
+        },
+        "fashion": {
+          "accuracy_pct": 90.60000000000001,
+          "accuracy_sd_pp": 0.21999999999999886,
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "paired_deltas_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 240552.864,
+          "modeled_ratio_to_control": 1.0
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-784-256.json",
+      "features": 784,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.76666666666667,
+          "accuracy_sd_pp": 0.1331665623695859,
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.2078460969082616,
+          "paired_deltas_pp": [
+            -0.11999999999999789,
+            0.23999999999999577,
+            -0.11999999999999789
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 229838.5188,
+          "modeled_ratio_to_control": 0.968942161986748
+        },
+        "fashion": {
+          "accuracy_pct": 90.29333333333334,
+          "accuracy_sd_pp": 0.15534906930307926,
+          "delta_pp": -0.3066666666666699,
+          "delta_sd_pp": 0.15534906930308037,
+          "paired_deltas_pp": [
+            -0.26000000000000467,
+            -0.48000000000000265,
+            -0.18000000000000238
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 229933.9192,
+          "modeled_ratio_to_control": 0.9558561664105437
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-784-256.json",
+      "features": 784,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.1,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.2,
+          "accuracy_sd_pp": 0.1113552872565987,
+          "delta_pp": -0.5666666666666672,
+          "delta_sd_pp": 0.11547005383792526,
+          "paired_deltas_pp": [
+            -0.5000000000000004,
+            -0.5000000000000004,
+            -0.7000000000000006
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 210418.69226666665,
+          "modeled_ratio_to_control": 0.887072949457404
+        },
+        "fashion": {
+          "accuracy_pct": 89.50666666666666,
+          "accuracy_sd_pp": 0.030550504633032854,
+          "delta_pp": -1.093333333333335,
+          "delta_sd_pp": 0.24110855093366387,
+          "paired_deltas_pp": [
+            -0.8400000000000074,
+            -1.319999999999999,
+            -1.1199999999999988
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 210424.0,
+          "modeled_ratio_to_control": 0.874751841656904
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-512-256.json",
+      "features": 512,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.73333333333333,
+          "accuracy_sd_pp": 0.07023769168568579,
+          "delta_pp": -0.03333333333332966,
+          "delta_sd_pp": 0.11372481406154475,
+          "paired_deltas_pp": [
+            -0.15999999999999348,
+            0.060000000000004494,
+            0.0
+          ],
+          "dense_macs": 230656,
+          "modeled_macs": 167335.37026666666,
+          "modeled_ratio_to_control": 0.7054443959369022
+        },
+        "fashion": {
+          "accuracy_pct": 89.88666666666667,
+          "accuracy_sd_pp": 0.2968725877094958,
+          "delta_pp": -0.7133333333333399,
+          "delta_sd_pp": 0.22030282189144534,
+          "paired_deltas_pp": [
+            -0.8200000000000096,
+            -0.8600000000000052,
+            -0.46000000000000485
+          ],
+          "dense_macs": 230656,
+          "modeled_macs": 170934.43213333332,
+          "modeled_ratio_to_control": 0.7105903648624111
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-512-256.json",
+      "features": 512,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.76666666666667,
+          "accuracy_sd_pp": 0.06110100926607347,
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.03464101615137373,
+          "paired_deltas_pp": [
+            -0.039999999999995595,
+            0.019999999999997797,
+            0.019999999999997797
+          ],
+          "dense_macs": 230656,
+          "modeled_macs": 160202.17293333332,
+          "modeled_ratio_to_control": 0.6753726058143018
+        },
+        "fashion": {
+          "accuracy_pct": 89.68666666666667,
+          "accuracy_sd_pp": 0.18903262505010984,
+          "delta_pp": -0.9133333333333363,
+          "delta_sd_pp": 0.3189566323708188,
+          "paired_deltas_pp": [
+            -0.7600000000000051,
+            -1.2800000000000034,
+            -0.7000000000000006
+          ],
+          "dense_macs": 230656,
+          "modeled_macs": 160344.046,
+          "modeled_ratio_to_control": 0.6665648355043974
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-512-256.json",
+      "features": 512,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.1,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.27333333333334,
+          "accuracy_sd_pp": 0.023094010767580435,
+          "delta_pp": -0.4933333333333308,
+          "delta_sd_pp": 0.09865765724632046,
+          "paired_deltas_pp": [
+            -0.5599999999999938,
+            -0.38000000000000256,
+            -0.539999999999996
+          ],
+          "dense_macs": 230656,
+          "modeled_macs": 140782.45973333332,
+          "modeled_ratio_to_control": 0.59350388485934
+        },
+        "fashion": {
+          "accuracy_pct": 89.07333333333334,
+          "accuracy_sd_pp": 0.2532455988429684,
+          "delta_pp": -1.5266666666666688,
+          "delta_sd_pp": 0.050332229568472005,
+          "paired_deltas_pp": [
+            -1.5800000000000036,
+            -1.5199999999999991,
+            -1.4800000000000035
+          ],
+          "dense_macs": 230656,
+          "modeled_macs": 140791.98293333335,
+          "modeled_ratio_to_control": 0.5852851687864026
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-784-512.json",
+      "features": 784,
+      "hidden_dims": [
+        512,
+        512,
+        256
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 99.05333333333334,
+          "accuracy_sd_pp": 0.09018499505645412,
+          "delta_pp": 0.2866666666666684,
+          "delta_sd_pp": 0.11372481406154475,
+          "paired_deltas_pp": [
+            0.31999999999999806,
+            0.38000000000000256,
+            0.16000000000000458
+          ],
+          "dense_macs": 797184,
+          "modeled_macs": 548568.3753333334,
+          "modeled_ratio_to_control": 2.312628147334304
+        },
+        "fashion": {
+          "accuracy_pct": 90.98666666666666,
+          "accuracy_sd_pp": 0.22744962812309114,
+          "delta_pp": 0.38666666666666477,
+          "delta_sd_pp": 0.4129568177586253,
+          "paired_deltas_pp": [
+            0.8599999999999941,
+            0.10000000000000009,
+            0.20000000000000018
+          ],
+          "dense_macs": 797184,
+          "modeled_macs": 561923.8478666666,
+          "modeled_ratio_to_control": 2.3359698627886933
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-784-512.json",
+      "features": 784,
+      "hidden_dims": [
+        512,
+        512,
+        256
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 99.02666666666667,
+          "accuracy_sd_pp": 0.03055050463304061,
+          "delta_pp": 0.26000000000000095,
+          "delta_sd_pp": 0.10583005244258456,
+          "paired_deltas_pp": [
+            0.18000000000000238,
+            0.38000000000000256,
+            0.21999999999999797
+          ],
+          "dense_macs": 797184,
+          "modeled_macs": 518261.076,
+          "modeled_ratio_to_control": 2.1848599582891204
+        },
+        "fashion": {
+          "accuracy_pct": 90.9,
+          "accuracy_sd_pp": 0.15620499351813932,
+          "delta_pp": 0.30000000000000027,
+          "delta_sd_pp": 0.12489995996796488,
+          "paired_deltas_pp": [
+            0.43999999999999595,
+            0.26000000000000467,
+            0.20000000000000018
+          ],
+          "dense_macs": 797184,
+          "modeled_macs": 519311.4782666667,
+          "modeled_ratio_to_control": 2.1588254918427965
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-784-512.json",
+      "features": 784,
+      "hidden_dims": [
+        512,
+        512,
+        256
+      ],
+      "keep": 0.1,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.78,
+          "accuracy_sd_pp": 0.05291502622128934,
+          "delta_pp": 0.013333333333331865,
+          "delta_sd_pp": 0.10066445913694327,
+          "paired_deltas_pp": [
+            0.0,
+            0.11999999999999789,
+            -0.08000000000000229
+          ],
+          "dense_macs": 797184,
+          "modeled_macs": 440825.45386666665,
+          "modeled_ratio_to_control": 1.8584106361284842
+        },
+        "fashion": {
+          "accuracy_pct": 90.42,
+          "accuracy_sd_pp": 0.06928203230274951,
+          "delta_pp": -0.18000000000000607,
+          "delta_sd_pp": 0.28213471959331454,
+          "paired_deltas_pp": [
+            0.07999999999999119,
+            -0.48000000000000265,
+            -0.14000000000000679
+          ],
+          "dense_macs": 797184,
+          "modeled_macs": 440826.0,
+          "modeled_ratio_to_control": 1.8325540591864349
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-784-1024.json",
+      "features": 784,
+      "hidden_dims": [
+        1024,
+        1024,
+        512
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 99.05333333333333,
+          "accuracy_sd_pp": 0.05033222956846918,
+          "delta_pp": 0.2866666666666684,
+          "delta_sd_pp": 0.09018499505645904,
+          "paired_deltas_pp": [
+            0.28000000000000247,
+            0.38000000000000256,
+            0.20000000000000018
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 1367211.7410666668,
+          "modeled_ratio_to_control": 5.763826324756903
+        },
+        "fashion": {
+          "accuracy_pct": 91.3,
+          "accuracy_sd_pp": 0.19078784028338022,
+          "delta_pp": 0.699999999999997,
+          "delta_sd_pp": 0.34641016151376935,
+          "paired_deltas_pp": [
+            1.0999999999999899,
+            0.5000000000000004,
+            0.5000000000000004
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 1427894.4018666667,
+          "modeled_ratio_to_control": 5.935888801269208
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-784-1024.json",
+      "features": 784,
+      "hidden_dims": [
+        1024,
+        1024,
+        512
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 99.16,
+          "accuracy_sd_pp": 0.020000000000003126,
+          "delta_pp": 0.3933333333333344,
+          "delta_sd_pp": 0.05773502691895622,
+          "paired_deltas_pp": [
+            0.36000000000000476,
+            0.45999999999999375,
+            0.36000000000000476
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 1267115.2730666667,
+          "modeled_ratio_to_control": 5.3418439853085475
+        },
+        "fashion": {
+          "accuracy_pct": 91.04666666666667,
+          "accuracy_sd_pp": 0.08082903768655321,
+          "delta_pp": 0.4466666666666619,
+          "delta_sd_pp": 0.1814754345175483,
+          "paired_deltas_pp": [
+            0.5799999999999916,
+            0.23999999999999577,
+            0.5199999999999982
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 1272327.9569333333,
+          "modeled_ratio_to_control": 5.2891829811234325
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-784-1024.json",
+      "features": 784,
+      "hidden_dims": [
+        1024,
+        1024,
+        512
+      ],
+      "keep": 0.1,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 99.05333333333333,
+          "accuracy_sd_pp": 0.09237604307033816,
+          "delta_pp": 0.2866666666666684,
+          "delta_sd_pp": 0.07571877794400557,
+          "paired_deltas_pp": [
+            0.34000000000000696,
+            0.31999999999999806,
+            0.20000000000000018
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 959998.0,
+          "modeled_ratio_to_control": 4.047113154849892
+        },
+        "fashion": {
+          "accuracy_pct": 90.70666666666666,
+          "accuracy_sd_pp": 0.1858314648635519,
+          "delta_pp": 0.10666666666666602,
+          "delta_sd_pp": 0.30287511177601056,
+          "paired_deltas_pp": [
+            0.23999999999999577,
+            -0.23999999999999577,
+            0.31999999999999806
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 959998.0,
+          "modeled_ratio_to_control": 3.9907996164265698
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-640-256.json",
+      "features": 640,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.79333333333334,
+          "accuracy_sd_pp": 0.030550504633032854,
+          "delta_pp": 0.02666666666666743,
+          "delta_sd_pp": 0.04618802153517138,
+          "paired_deltas_pp": [
+            0.0,
+            0.08000000000000229,
+            0.0
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 200284.48293333335,
+          "modeled_ratio_to_control": 0.8443495995305315
+        },
+        "fashion": {
+          "accuracy_pct": 90.48,
+          "accuracy_sd_pp": 0.09999999999999432,
+          "delta_pp": -0.11999999999999789,
+          "delta_sd_pp": 0.19078784028338733,
+          "paired_deltas_pp": [
+            0.0,
+            -0.33999999999999586,
+            -0.019999999999997797
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 203781.428,
+          "modeled_ratio_to_control": 0.8471381544380108
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "val-640-256.json",
+      "features": 640,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.71333333333334,
+          "accuracy_sd_pp": 0.06429100507328979,
+          "delta_pp": -0.05333333333332746,
+          "delta_sd_pp": 0.12220201853215318,
+          "paired_deltas_pp": [
+            -0.07999999999999119,
+            0.08000000000000229,
+            -0.15999999999999348
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 192944.10199999998,
+          "modeled_ratio_to_control": 0.8134044656327863
+        },
+        "fashion": {
+          "accuracy_pct": 90.23333333333333,
+          "accuracy_sd_pp": 0.1921804707386585,
+          "delta_pp": -0.3666666666666707,
+          "delta_sd_pp": 0.3407834111768558,
+          "paired_deltas_pp": [
+            -0.18000000000000238,
+            -0.7600000000000051,
+            -0.16000000000000458
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 193113.14466666666,
+          "modeled_ratio_to_control": 0.8027889402558346
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-640-256.json",
+      "features": 640,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.1,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.16,
+          "accuracy_sd_pp": 0.07211102550928121,
+          "delta_pp": -0.6066666666666665,
+          "delta_sd_pp": 0.13316656236958402,
+          "paired_deltas_pp": [
+            -0.6399999999999961,
+            -0.46000000000000485,
+            -0.7199999999999984
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 173549.504,
+          "modeled_ratio_to_control": 0.7316416039211708
+        },
+        "fashion": {
+          "accuracy_pct": 89.48,
+          "accuracy_sd_pp": 0.09165151389911252,
+          "delta_pp": -1.1200000000000025,
+          "delta_sd_pp": 0.20880613017821087,
+          "paired_deltas_pp": [
+            -0.880000000000003,
+            -1.2600000000000056,
+            -1.2199999999999989
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 173560.0,
+          "modeled_ratio_to_control": 0.7215048171214893
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-392-256.json",
+      "features": 392,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.74,
+          "accuracy_sd_pp": 0.12489995996796473,
+          "delta_pp": -0.02666666666666373,
+          "delta_sd_pp": 0.10066445913694327,
+          "paired_deltas_pp": [
+            -0.11999999999999789,
+            -0.039999999999995595,
+            0.08000000000000229
+          ],
+          "dense_macs": 199936,
+          "modeled_macs": 136997.08906666667,
+          "modeled_ratio_to_control": 0.5775457761270535
+        },
+        "fashion": {
+          "accuracy_pct": 89.27333333333334,
+          "accuracy_sd_pp": 0.1514375558880147,
+          "delta_pp": -1.3266666666666687,
+          "delta_sd_pp": 0.13613718571108277,
+          "paired_deltas_pp": [
+            -1.2800000000000034,
+            -1.4800000000000035,
+            -1.2199999999999989
+          ],
+          "dense_macs": 199936,
+          "modeled_macs": 140181.90213333335,
+          "modeled_ratio_to_control": 0.5827490253137082
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-392-256.json",
+      "features": 392,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.70666666666666,
+          "accuracy_sd_pp": 0.041633319989328024,
+          "delta_pp": -0.05999999999999709,
+          "delta_sd_pp": 0.11135528725660014,
+          "paired_deltas_pp": [
+            -0.15999999999999348,
+            0.060000000000004494,
+            -0.08000000000000229
+          ],
+          "dense_macs": 199936,
+          "modeled_macs": 129509.56733333333,
+          "modeled_ratio_to_control": 0.5459801409874683
+        },
+        "fashion": {
+          "accuracy_pct": 89.12666666666667,
+          "accuracy_sd_pp": 0.04618802153517728,
+          "delta_pp": -1.4733333333333338,
+          "delta_sd_pp": 0.18147543451754627,
+          "paired_deltas_pp": [
+            -1.2800000000000034,
+            -1.639999999999997,
+            -1.5000000000000013
+          ],
+          "dense_macs": 199936,
+          "modeled_macs": 129715.46226666667,
+          "modeled_ratio_to_control": 0.5392390158460432
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-392-256.json",
+      "features": 392,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.1,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.22666666666666,
+          "accuracy_sd_pp": 0.10066445913694588,
+          "delta_pp": -0.5399999999999997,
+          "delta_sd_pp": 0.14000000000000123,
+          "paired_deltas_pp": [
+            -0.7000000000000006,
+            -0.43999999999999595,
+            -0.48000000000000265
+          ],
+          "dense_macs": 199936,
+          "modeled_macs": 110066.99946666666,
+          "modeled_ratio_to_control": 0.4640151311356119
+        },
+        "fashion": {
+          "accuracy_pct": 88.06666666666668,
+          "accuracy_sd_pp": 0.16772994167212105,
+          "delta_pp": -2.533333333333332,
+          "delta_sd_pp": 0.26857649437978226,
+          "paired_deltas_pp": [
+            -2.42,
+            -2.839999999999998,
+            -2.3399999999999976
+          ],
+          "dense_macs": 199936,
+          "modeled_macs": 110071.8464,
+          "modeled_ratio_to_control": 0.4575787473209753
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-256-256.json",
+      "features": 256,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.49333333333334,
+          "accuracy_sd_pp": 0.08082903768654559,
+          "delta_pp": -0.2733333333333328,
+          "delta_sd_pp": 0.061101009266075985,
+          "paired_deltas_pp": [
+            -0.33999999999999586,
+            -0.26000000000000467,
+            -0.21999999999999797
+          ],
+          "dense_macs": 165120,
+          "modeled_macs": 102228.76626666667,
+          "modeled_ratio_to_control": 0.4309711830538369
+        },
+        "fashion": {
+          "accuracy_pct": 87.76,
+          "accuracy_sd_pp": 0.1969771560359262,
+          "delta_pp": -2.8400000000000016,
+          "delta_sd_pp": 0.15999999999999903,
+          "paired_deltas_pp": [
+            -2.6800000000000046,
+            -2.839999999999998,
+            -3.0000000000000027
+          ],
+          "dense_macs": 165120,
+          "modeled_macs": 105409.7628,
+          "modeled_ratio_to_control": 0.4381982805156878
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-256-256.json",
+      "features": 256,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.46,
+          "accuracy_sd_pp": 0.07211102550928121,
+          "delta_pp": -0.3066666666666662,
+          "delta_sd_pp": 0.12220201853215318,
+          "paired_deltas_pp": [
+            -0.43999999999999595,
+            -0.20000000000000018,
+            -0.28000000000000247
+          ],
+          "dense_macs": 165120,
+          "modeled_macs": 94681.64826666667,
+          "modeled_ratio_to_control": 0.39915429527944774
+        },
+        "fashion": {
+          "accuracy_pct": 87.45333333333333,
+          "accuracy_sd_pp": 0.07571877794399672,
+          "delta_pp": -3.146666666666672,
+          "delta_sd_pp": 0.1527525231651948,
+          "paired_deltas_pp": [
+            -2.980000000000005,
+            -3.280000000000005,
+            -3.180000000000005
+          ],
+          "dense_macs": 165120,
+          "modeled_macs": 94902.0688,
+          "modeled_ratio_to_control": 0.39451660280068346
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "val-256-256.json",
+      "features": 256,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.1,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.04,
+          "accuracy_sd_pp": 0.12165525060596472,
+          "delta_pp": -0.7266666666666644,
+          "delta_sd_pp": 0.19629909152447036,
+          "paired_deltas_pp": [
+            -0.8399999999999963,
+            -0.5000000000000004,
+            -0.8399999999999963
+          ],
+          "dense_macs": 165120,
+          "modeled_macs": 75246.784,
+          "modeled_ratio_to_control": 0.31722175955143045
+        },
+        "fashion": {
+          "accuracy_pct": 86.52,
+          "accuracy_sd_pp": 0.27784887978899453,
+          "delta_pp": -4.080000000000002,
+          "delta_sd_pp": 0.4853864439804628,
+          "paired_deltas_pp": [
+            -3.6800000000000055,
+            -4.620000000000002,
+            -3.939999999999999
+          ],
+          "dense_macs": 165120,
+          "modeled_macs": 75256.0,
+          "modeled_ratio_to_control": 0.31284608502705
+        }
+      },
+      "within_mean_margin": false
+    }
+  ]
+}

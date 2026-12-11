@@ -1,6 +1,6 @@
 # Sparsity Lab night shift
 
-**Awaiting approval.** The eight-hour clock starts when Phase 2 is explicitly approved. The audit and the approval wait are outside that window. No implementation, installation, build, training, test or benchmark has started.
+**Approved.** The eight-hour window runs from 06:35:14 to 14:35:14 UTC on December 11, 2026. The audit and the approval wait were outside that window. See [the handoff](NIGHT_SHIFT_SUMMARY.md) for actual outcomes.
 
 ## Aim and acceptance criteria
 

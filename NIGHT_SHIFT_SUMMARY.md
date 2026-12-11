@@ -14,12 +14,27 @@
 | `e87e644` | Training-set column selection and CUDA graph training. Fused Adam parity checked with dropout disabled. Dropout varied across replays and repeated with the same seed. |
 | `fd3c236` | Results-first dashboard, historical archive, calculator and real training. Two live training cases verified. |
 | `193851d` | Source distribution and wheel built on Spark. Fresh environment ran both CLIs and opened the bundled studies. |
+| `0591bcf`, `0cb5ba0` | Original and corrected reference grids, 36 of 36 cells each. |
+| `f7ef9a4`, `85fc23c` | Optional native CPU extension and per-stage CUDA profiles. |
+| `e2d2ba9`, `5ce0746` | Per-method parity rejection, paired seed reports and 180 measured CPU/GPU cases. Seven bundled views verified. |
+| `da599da` | Unfolded exact Triton selection and compact indexed CUDA path. 140 tests. |
+| `1174d94` | Paired study comparisons with data and protocol checks. 144 tests. |
 
 ## Measurements
 
-The [original full Spark control](results/spark/control-full.json) completed all 36 cases in 50 min 7 s. ReLU averaged 98.70% MNIST and 90.39% Fashion-MNIST. Top 30% averaged 98.69% and 90.30%. Control training overlapped development checks, so its elapsed time is for provenance only. Apples-to-apples inference measurements are pending.
+The original Spark control took 50 min 7 s, overlapping development checks. The [corrected reference](results/spark/reference.json) reproduced ReLU at 98.70% MNIST and 90.39% Fashion-MNIST. Top 30% changed from 98.69% and 90.30% to 98.70% and 90.24%. Use separate matched runs for speed comparisons.
+
+| Metric | Matched baseline | Candidate |
+|---|---:|---:|
+| MNIST CPU, ReLU, batch 1 | Native dense 40.30 µs | Skip input and hidden zeros 20.05 µs |
+| Fashion-MNIST CPU, ReLU, batch 1 | Native dense 41.94 µs | Skip input and hidden zeros 30.10 µs |
+| MNIST CUDA, top 30%, batch 1 | Stable PyTorch 495.2 µs | Folded Triton 208.5 µs |
+
+The optimized CUDA ReLU baseline was faster at 134.5 µs. See [protocols, exclusions and detailed tables](results/spark/README.md). No energy measurements were made.
 
 ## Blocked / Needs Review
 
 - Pip flags the NVIDIA cuSPARSELt wheel's internal SBSA tag. The binary is aarch64 and actual CUDA training passed. No structured sparse acceleration is assumed.
+- Folding changed a top-k cutoff on two GPU cases. Failed candidates are excluded. Native top-k handles close cutoffs by falling back to PyTorch inside the timed call.
+- Three queued commands shared a shell variable that was missing from their environment. They exited before running benchmarks. The corrected queue exports the workspace path and writes new logs.
 - Raw jobs, environment logs, weights and their manifests live in the dedicated Spark workspace under `~/dev/sparsity-night-20261210/`. Only compact, verified evidence is committed.
