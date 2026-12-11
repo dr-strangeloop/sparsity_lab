@@ -221,3 +221,17 @@ The [MNIST](bench-optimized-reference-mnist.json) and [Fashion-MNIST](bench-opti
 | Fashion-MNIST top 30% | 35.75 | 48.54 | 31.92 | 56.90 → 41.25 | 1.52× |
 
 The new dense loop reuses input indices. The skip loop retains ascending row order and combines the ReLU test with collecting the next layer's positive indices. It avoids the separate scan that previously copied all positive values into scratch space. The optimized skip path passed the latency gate against optimized dense in all 12 groups. It also passed against the previous skip loop in 11 of 12. The improvement for Fashion-MNIST at 5% kept was too small to pass consistently. Both skip versions made the same number of guarded fallbacks in every seed and setting.
+
+## Final test with fresh seeds
+
+The [five-setting confirmation](confirmation.json) used the shortlist committed at `3e23d84`, before retraining. All 50 cases completed with seeds 11–15. They used 60,000 training examples and the 10,000-image test split. The 20-epoch protocol still logged evaluation every epoch. The table reports the last epoch regardless of the curve. Accuracy is mean ± sample SD. Paired changes are relative to the full-input width-256 ReLU.
+
+| Pixels | Width | Keep | MNIST accuracy | Fashion-MNIST accuracy | Change (pp), MNIST / Fashion |
+|---:|---:|---|---:|---:|---:|
+| 784 | 256 | ReLU | 98.646 ± 0.053% | 90.346 ± 0.185% | 0 / 0 |
+| 784 | 256 | 30% | 98.620 ± 0.044% | 90.224 ± 0.057% | −0.026 / −0.122 |
+| 640 | 256 | ReLU | 98.664 ± 0.022% | 90.122 ± 0.209% | +0.018 / −0.224 |
+| 640 | 256 | 40% | 98.702 ± 0.044% | 90.258 ± 0.172% | +0.056 / −0.088 |
+| 784 | 1024 | ReLU | 98.910 ± 0.049% | 91.020 ± 0.104% | +0.264 / +0.674 |
+
+The lowest-work selection, 640 pixels and 40% kept, passed both mean accuracy checks at 84.08% and 83.48% of the baseline's modeled work. On Fashion-MNIST its paired SD was 0.272 points, larger than the observed 0.088-point difference. The 640-pixel ReLU missed the margin by 0.024 points on Fashion-MNIST. The wider ReLU achieved the highest mean accuracy while using roughly 5.7–5.9 times the modeled work. The five seeds quantify initialization variability on these benchmarks. They do not establish generalization to other datasets.

@@ -1,0 +1,290 @@
+{
+  "baseline": "confirm-784-256.json",
+  "margin_pp": 0.2,
+  "protocol": {
+    "datasets": [
+      "fashion",
+      "mnist"
+    ],
+    "seed_ids": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "epochs": 20,
+    "batch_size": 128,
+    "train_graph": true,
+    "optimizer": "fused Adam",
+    "lr": 0.001,
+    "dropout": 0.2,
+    "weight_decay": 0.0001,
+    "validation_size": 0,
+    "split_seed": null,
+    "evaluation": "test",
+    "source_sha256": "bb5326d3ce20a3a1fe66eed2eaac403f82e8fa4c370547b154a8a874d7a5c89f",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.5.4",
+    "python": "3.12.3",
+    "cpu": "aarch64",
+    "device": "cuda",
+    "gpu": "NVIDIA GB10",
+    "cuda": "13.0",
+    "precision": "float32",
+    "selection": "stable-index",
+    "blas": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.34.106.0",
+        "num_threads": 1,
+        "architecture": "neoversev2"
+      }
+    ],
+    "dataset_sha256": {
+      "mnist": "1e35582d42a90940c55b956deb61875c020b567ed20e3c5b174f52bf7809ed9b",
+      "fashion": "ece172613115fb18b120bec8f6c02271af90b8b8f0a5af5c51cbd5ceed68e619"
+    }
+  },
+  "input_sha256": {
+    "confirm-784-256.json": "19113e454bdf99cfdd3bbe838b7a1aba2360d41180bdcc5c44e1e284f7dea4c9",
+    "confirm-640-256.json": "a811af5264947b1347576a339f5d7aa4f15a547f3f5b8c157cfa9a7ebe099a85",
+    "confirm-784-1024.json": "5097d1fa9b92a750c65a67b0fbe03de1624bcca2286ba8e4f03a136c79a80255"
+  },
+  "column_sha256": {
+    "confirm-784-256.json": {},
+    "confirm-640-256.json": {
+      "mnist": "f810056068256d437e421f42826d56d26c15a9066beabf66b985c254c1097d9b",
+      "fashion": "a2dfd4b9e449f63c2b2c7959bcd67e86e7b7d85cc42eeed89b34b6d1fe75e58d"
+    },
+    "confirm-784-1024.json": {}
+  },
+  "settings": [
+    {
+      "study": "confirm-784-256.json",
+      "features": 784,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.646,
+          "accuracy_sd_pp": 0.052725705305857774,
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "paired_deltas_pp": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 236373.95236,
+          "modeled_ratio_to_control": 1.0
+        },
+        "fashion": {
+          "accuracy_pct": 90.346,
+          "accuracy_sd_pp": 0.18447222013084472,
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "paired_deltas_pp": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 239731.64892,
+          "modeled_ratio_to_control": 1.0
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "confirm-784-256.json",
+      "features": 784,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.3,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.62,
+          "accuracy_sd_pp": 0.0435889894354054,
+          "delta_pp": -0.026000000000001577,
+          "delta_sd_pp": 0.0817312669668103,
+          "paired_deltas_pp": [
+            -0.029999999999996696,
+            0.10999999999999899,
+            -0.09000000000000119,
+            -0.030000000000007798,
+            -0.09000000000000119
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 229739.26208,
+          "modeled_ratio_to_control": 0.9719316010878802
+        },
+        "fashion": {
+          "accuracy_pct": 90.224,
+          "accuracy_sd_pp": 0.05683308895353223,
+          "delta_pp": -0.12199999999999767,
+          "delta_sd_pp": 0.19331321734429274,
+          "paired_deltas_pp": [
+            0.12000000000000899,
+            -0.21999999999999797,
+            -0.30999999999999917,
+            -0.2500000000000058,
+            0.050000000000005596
+          ],
+          "dense_macs": 300288,
+          "modeled_macs": 229870.17704,
+          "modeled_ratio_to_control": 0.9588652070243985
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "confirm-640-256.json",
+      "features": 640,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.664,
+          "accuracy_sd_pp": 0.021908902300208123,
+          "delta_pp": 0.018000000000000238,
+          "delta_sd_pp": 0.04549725266431173,
+          "paired_deltas_pp": [
+            0.050000000000005596,
+            0.08000000000000229,
+            -0.029999999999996696,
+            -0.010000000000010001,
+            0.0
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 199548.58648,
+          "modeled_ratio_to_control": 0.8442070552105909
+        },
+        "fashion": {
+          "accuracy_pct": 90.122,
+          "accuracy_sd_pp": 0.20897368255356624,
+          "delta_pp": -0.22399999999999975,
+          "delta_sd_pp": 0.23093289068471387,
+          "paired_deltas_pp": [
+            0.0,
+            -0.30000000000000027,
+            -0.5699999999999927,
+            -0.030000000000007798,
+            -0.21999999999999797
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 202926.48056,
+          "modeled_ratio_to_control": 0.846473937564045
+        }
+      },
+      "within_mean_margin": false
+    },
+    {
+      "study": "confirm-640-256.json",
+      "features": 640,
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "keep": 0.4,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.702,
+          "accuracy_sd_pp": 0.04438468204234699,
+          "delta_pp": 0.056000000000002714,
+          "delta_sd_pp": 0.07700649323271348,
+          "paired_deltas_pp": [
+            0.12000000000000899,
+            0.09000000000000119,
+            -0.04999999999999449,
+            0.11999999999999789,
+            0.0
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 198744.33424,
+          "modeled_ratio_to_control": 0.8408046798377427
+        },
+        "fashion": {
+          "accuracy_pct": 90.258,
+          "accuracy_sd_pp": 0.17195929750961364,
+          "delta_pp": -0.08799999999999697,
+          "delta_sd_pp": 0.2716983621592166,
+          "paired_deltas_pp": [
+            0.24000000000000687,
+            0.10999999999999899,
+            -0.36999999999999256,
+            -0.35000000000000586,
+            -0.06999999999999229
+          ],
+          "dense_macs": 263424,
+          "modeled_macs": 200133.92612000002,
+          "modeled_ratio_to_control": 0.8348249627802908
+        }
+      },
+      "within_mean_margin": true
+    },
+    {
+      "study": "confirm-784-1024.json",
+      "features": 784,
+      "hidden_dims": [
+        1024,
+        1024,
+        512
+      ],
+      "keep": 1.0,
+      "datasets": {
+        "mnist": {
+          "accuracy_pct": 98.91,
+          "accuracy_sd_pp": 0.04847679857416098,
+          "delta_pp": 0.2639999999999998,
+          "delta_sd_pp": 0.08443932733033738,
+          "paired_deltas_pp": [
+            0.37000000000000366,
+            0.30999999999999917,
+            0.16000000000000458,
+            0.27999999999999137,
+            0.20000000000000018
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 1347573.36812,
+          "modeled_ratio_to_control": 5.701021950433992
+        },
+        "fashion": {
+          "accuracy_pct": 91.02,
+          "accuracy_sd_pp": 0.10416333327999633,
+          "delta_pp": 0.6740000000000013,
+          "delta_sd_pp": 0.1860913754046651,
+          "paired_deltas_pp": [
+            0.7200000000000095,
+            0.6800000000000028,
+            0.39000000000000146,
+            0.6699999999999928,
+            0.9099999999999997
+          ],
+          "dense_macs": 2380800,
+          "modeled_macs": 1405835.95332,
+          "modeled_ratio_to_control": 5.864203557039332
+        }
+      },
+      "within_mean_margin": true
+    }
+  ]
+}
