@@ -121,6 +121,23 @@ The last command requires the native extension and cached datasets. It verifies 
 
 Each timed call starts with one in-memory `uint8` image and ends when the API returns validated logits. The 20 blocks rotate model order and cover 500 images each. All settings see each test image once in the same order. Open the output in the explorer to switch between raw latency and modeled work. The latency chart uses the accuracy observed through the API, with one sample standard deviation across seeds. Median and p95 each use the median of the corresponding per-seed statistic. Fallback counts exclude verification and warmup.
 
+To reproduce the [normalized-input CPU comparison](../results/spark/final-cpu/README.md) on the same weights, run the following with the same CPU affinity and thread settings.
+
+```sh
+for shape in 784-256 640-256 784-1024; do
+  study="runs/confirm-$shape.json"
+  for ds in mnist fashion; do
+    stem="final-cpu-confirm-$shape-$ds"
+    for seed in 11 12 13 14 15; do
+      taskset -c 19 sparsity-bench --study "$study" --dataset "$ds" --seed "$seed" \
+        --backend cpu --native-optimized --images 10000 --warmup 100 --blocks 20 --samples 500 \
+        --out "runs/$stem-$seed.json"
+    done
+    sparsity-report --study "$study" --out "runs/bench-$stem.json" runs/"$stem"-*.json
+  done
+done
+```
+
 ## Pair training runs
 
 Change one training setting while keeping the split, widths, epochs, seeds and execution environment fixed. Save each run under its own name. For example, compare two 20-epoch graph runs with and without the training mask kernel.

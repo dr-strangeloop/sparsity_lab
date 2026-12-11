@@ -202,3 +202,32 @@ def test_precision_and_optimized_cpu_gates():
     ]
     assert len(cpu) == 12 and all(t["vs_optimized_dense"]["passes_latency_gate"] for t in cpu)
     assert sum(t["vs_unoptimized"]["passes_latency_gate"] for t in cpu) == 11
+
+
+def test_normalized_cpu_finalists():
+    confirmation = read("confirmation.json")
+    seeds = confirmation["protocol"]["seed_ids"]
+    assert seeds == [11, 12, 13, 14, 15]
+    for ds in ("mnist", "fashion"):
+        candidates = {}
+        for shape in ("784-256", "640-256", "784-1024"):
+            doc = read(f"final-cpu/bench-final-cpu-confirm-{shape}-{ds}.json")
+            meta = doc["meta"]
+            assert meta["seed_ids"] == seeds and meta["dataset"] == ds and meta["evaluation"] == "test"
+            assert meta["study_sha256"] == confirmation["input_sha256"][f"confirm-{shape}.json"]
+            assert (meta["images"], meta["warmup"], meta["blocks"], meta["samples"]) == (10000, 100, 20, 500)
+            for c in doc["cases"]:
+                skip = c["timings"]["native_both_opt"]
+                assert skip["examples_per_seed"] == [10000] * 5 and skip["min_agreement"] == 1
+                assert skip["vs_optimized_dense"]["passes_latency_gate"]
+                candidates[(shape, c["sparsity"])] = skip["wall"]
+        assert len(candidates) == 5
+        baseline = candidates.pop(("784-256", 1))
+        for other in candidates.values():
+            assert all(
+                a < b for a, b in zip(baseline["seed_medians_us"], other["seed_medians_us"], strict=True)
+            )
+        compact = candidates["640-256", 0.4]
+        assert round(100 * (compact["median_us"] / baseline["median_us"] - 1)) == (
+            63 if ds == "mnist" else 46
+        )

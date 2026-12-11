@@ -34,6 +34,8 @@ The first layer alone accounts for 200,704 of 300,288 dense MACs. The hidden-onl
 
 [See the full tables, uncertainty, parity exclusions and timing protocol](results/spark/README.md). A [separate validation screen](results/spark/validation.json) compares 21 settings at different widths and input sizes on held-out training images. In [416 follow-up training runs](results/spark/replication.json) the lowest-work model within the accuracy margin kept 640 input pixels and 40% of hidden units. On [five fresh test seeds](results/spark/confirmation.json) it reached 98.702% and 90.258% with about 16% fewer modeled MACs than the reference ReLU. The wider 1024-unit ReLU had the highest accuracy at 98.910% and 91.020%. The explorer lets you switch between shared and same-shape controls.
 
+In the [five-seed CPU comparison](results/spark/README.md#which-finalist-runs-fastest-on-cpu), the full-input 256-unit ReLU was fastest on every seed for both datasets. It took 12.35 µs on MNIST and 21.09 µs on Fashion-MNIST. The 640-pixel top-40% model took 20.14 and 30.86 µs respectively despite its lower modeled work.
+
 ### Faster training on Spark
 
 On the 55,000-image training split, [fused Adam and CUDA graphs](results/spark/adam-replay.json) cut the 20-epoch MNIST top-30% training and validation loop from 20.66 to 7.10 seconds. Graph replay used about 64 MiB more peak allocation. A separate [Triton mask experiment](results/spark/README.md#exact-training-mask-ablation) produced byte-identical checkpoints in all 48 matched pairs, with median speedups from 1.13× to 1.35× over graph training with stable sort. Both options are explicit flags.

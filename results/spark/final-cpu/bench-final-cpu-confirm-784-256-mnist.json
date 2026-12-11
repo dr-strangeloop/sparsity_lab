@@ -1,0 +1,1796 @@
+{
+  "schema_version": 1,
+  "complete": true,
+  "meta": {
+    "study_sha256": "19113e454bdf99cfdd3bbe838b7a1aba2360d41180bdcc5c44e1e284f7dea4c9",
+    "study_source": "bb5326d3ce20a3a1fe66eed2eaac403f82e8fa4c370547b154a8a874d7a5c89f",
+    "benchmark_sha256": "371d4612850c0c8c8a0b02bfdb37c72a074f7ea2bc06848cbdae498acd6f5747",
+    "inference_sha256": "22feb1744b4a7a47508c287a0fb720b8f3032587f964b1f09a5c16557ac71d5a",
+    "dataset": "mnist",
+    "evaluation": "test",
+    "hidden_dims": [
+      256,
+      256,
+      128
+    ],
+    "sparsity": [
+      1.0,
+      0.3
+    ],
+    "images": 10000,
+    "input_features": 784,
+    "input_boundary": "full image, including column selection when pruned",
+    "warmup": 100,
+    "samples": 500,
+    "blocks": 20,
+    "batches": [
+      1,
+      32,
+      128,
+      512
+    ],
+    "backend": [
+      "cpu"
+    ],
+    "graphs": true,
+    "native": true,
+    "native_optimized": true,
+    "torch_threads": 1,
+    "native_fallback": "batch-one PyTorch at close cutoffs",
+    "triton": null,
+    "direct": false,
+    "parity": "Identical predictions and logits within atol=1e-5, rtol=1e-4. Unfolded triton_model additionally requires zero maximum absolute error.",
+    "kernel_sha256": null,
+    "cuda": "13.0",
+    "torch": "2.14.1+cu130",
+    "numpy": "2.5.4",
+    "cpu": "aarch64",
+    "gpu": null,
+    "precision": "float32",
+    "transfer": "pinned host input to host logits for CUDA wall time",
+    "cuda_coverage": "All requested images checked. Only full nonoverlapping batches are timed.",
+    "blas_threads": [
+      1
+    ],
+    "native_build": {
+      "source_sha256": "6f9ce9eacbcc7900dbc7f9512beba9c4f30010f0d541e8c616b9662849eee40d",
+      "compiler": "13.3.0",
+      "kernel_flags": "-O3 -ffp-contract=off",
+      "module": "sparsity_lab_native.cpython-312-aarch64-linux-gnu.so"
+    },
+    "seed_ids": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "raw_sha256": {
+      "final-cpu-confirm-784-256-mnist-11.json": "7196fdcdeb57cea7875ff039e2e6f17a361b7c0e13178fa1fb1a616de122a12d",
+      "final-cpu-confirm-784-256-mnist-12.json": "f38b6ad0fa1a44bd27cec33df4cc298a1cad3e03b20db7825f43e047081e8d70",
+      "final-cpu-confirm-784-256-mnist-13.json": "41e48d37bfb03a18b2c414ed6512091c900990ecbd2436232033b4b981053bfe",
+      "final-cpu-confirm-784-256-mnist-14.json": "e8e0eb473b23a6fb3b48b138524e28e55a5ee554cc451ac91f1b1a5a382d1d76",
+      "final-cpu-confirm-784-256-mnist-15.json": "85edfea8a0d120dab6bb5fa1cd732b6c960b2b3ce64bcedd5f6063f89a1706cb"
+    },
+    "aggregation": "Median of per-seed statistics. Only methods passing all seeds are shown."
+  },
+  "cases": [
+    {
+      "backend": "cpu",
+      "batch": 1,
+      "sparsity": 1.0,
+      "reference": "torch_model",
+      "excluded": [],
+      "excluded_by_seed": {
+        "11": [],
+        "12": [],
+        "13": [],
+        "14": [],
+        "15": []
+      },
+      "failed_checks": {},
+      "weights_sha256": [
+        "60b6a7c0c3f9cb2d7cc9b071e92f4b5ac26daa4e12b93480ca8d54fdcc3190f5",
+        "208624dbed18fbf871869a7958c12cbba513d3dbec4cfc3921b77b7bbeb30e14",
+        "672610a6316020e7802b54db95d403ab9e355ca350f8402578f8e37ba2cb8633",
+        "e678dd7eba2b400f051fe826f3c5e7590b6eb43aa993dbedaae1201777564cf0",
+        "06b832227f7ccc63d45b66e7d11a206a06b9c6a7368cbcda09ab2896e9cf6f59"
+      ],
+      "timings": {
+        "dense": {
+          "wall": {
+            "median_us": 47.168,
+            "p95_us": 50.38479999999999,
+            "images_per_second": 21200.814111261872,
+            "seed_medians_us": [
+              47.328,
+              46.944,
+              47.168,
+              47.009,
+              47.344
+            ],
+            "seed_p95_us": [
+              52.624,
+              49.92005,
+              49.82479999999999,
+              50.38479999999999,
+              50.54479999999999
+            ]
+          },
+          "max_abs_error": 5.0067901611328125e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              90.58936164580624,
+              90.61890528329633,
+              90.58153601274549,
+              90.58416188001394,
+              90.65274939920776
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.09137576930743753,
+              0.09846280232113201,
+              0.09809537684920124,
+              0.09963401139176126,
+              0.09806701761003066
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "indexed": {
+          "wall": {
+            "median_us": 72.592,
+            "p95_us": 77.552,
+            "images_per_second": 13775.622658144148,
+            "seed_medians_us": [
+              73.1765,
+              71.504,
+              72.848,
+              72.512,
+              72.592
+            ],
+            "seed_p95_us": [
+              85.056,
+              76.496,
+              77.552,
+              77.232,
+              77.84
+            ]
+          },
+          "max_abs_error": 5.4836273193359375e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              85.54196924806877,
+              85.65857807327977,
+              85.40521887801359,
+              85.43162491134731,
+              85.62305471433243
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.147690358661702,
+              0.15088146999767255,
+              0.15268486106134407,
+              0.15272332068021519,
+              0.15102516284098044
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "input_skip": {
+          "wall": {
+            "median_us": 46.8645,
+            "p95_us": 53.71374999999999,
+            "images_per_second": 21338.113070661162,
+            "seed_medians_us": [
+              47.408,
+              46.064,
+              46.8645,
+              46.416,
+              47.088
+            ],
+            "seed_p95_us": [
+              57.44,
+              52.848,
+              53.71374999999999,
+              53.264799999999994,
+              54.57679999999999
+            ]
+          },
+          "max_abs_error": 4.827976226806641e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              90.81926024169547,
+              90.88307892310948,
+              90.70822263577,
+              90.77306418187575,
+              90.79770510261557
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.09973822189531795,
+              0.10423791997538431,
+              0.10575196585302465,
+              0.10532910103800919,
+              0.10588990374280087
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_both": {
+          "wall": {
+            "median_us": 20.368,
+            "p95_us": 22.688,
+            "images_per_second": 49096.62215239592,
+            "seed_medians_us": [
+              20.544,
+              20.24,
+              20.368,
+              20.336,
+              20.4085
+            ],
+            "seed_p95_us": [
+              23.056,
+              22.576,
+              22.688,
+              22.576,
+              22.752799999999986
+            ]
+          },
+          "max_abs_error": 5.245208740234375e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              95.90935674284249,
+              95.94196110403013,
+              95.92497621259892,
+              95.91833938243629,
+              95.95918108624923
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.040034199930683335,
+              0.04452912657743484,
+              0.044668275837628606,
+              0.04464317494919901,
+              0.04414498105200742
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              49.479130921355676,
+              50.84243435287767,
+              50.22419331585975,
+              50.17180903496718,
+              51.440815012318524
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.5221014492753624,
+              0.5222051695443543,
+              0.5234403839055002,
+              0.5296546546546547,
+              0.5156085528365741
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_numpy_dense": {
+            "gain_pct_by_seed": [
+              56.736885322574125,
+              56.75892133444509,
+              56.81415908229048,
+              56.647332316535554,
+              56.82283244619069
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.43812709030100333,
+              0.4522431367757043,
+              0.4553555659029239,
+              0.4480716406535305,
+              0.450151153036514
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_both_opt": {
+          "wall": {
+            "median_us": 12.352,
+            "p95_us": 14.528,
+            "images_per_second": 80958.54922279793,
+            "seed_medians_us": [
+              12.416,
+              12.433,
+              12.256499999999999,
+              12.352,
+              12.336
+            ],
+            "seed_p95_us": [
+              14.656,
+              14.528,
+              14.32,
+              14.4,
+              14.576
+            ]
+          },
+          "max_abs_error": 5.245208740234375e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              97.5672270740075,
+              97.51664943059347,
+              97.55632401403253,
+              97.53414180496779,
+              97.56856127007495
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.025448526812287254,
+              0.028655171461595207,
+              0.02819330527128181,
+              0.02847544823123963,
+              0.0282803542339431
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              69.85341714998535,
+              70.06751220607217,
+              70.25379179215307,
+              69.90959195835617,
+              70.69807920923638
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.33188405797101456,
+              0.3360469836614271,
+              0.3303802141011443,
+              0.33783783783783783,
+              0.33031144589439143
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_numpy_dense": {
+            "gain_pct_by_seed": [
+              74.39524348404049,
+              73.6103697905218,
+              74.12573593306757,
+              73.80533340620518,
+              73.91727417430323
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.2785041045910611,
+              0.2910253495339047,
+              0.2874070743886579,
+              0.28580047950969345,
+              0.28837783510865617
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_unoptimized": {
+            "gain_pct_by_seed": [
+              39.722809591078274,
+              39.114744080181865,
+              40.20534632304391,
+              39.84388404653237,
+              40.08109677635579
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.6356696738376127,
+              0.6435152374202693,
+              0.6311706629055007,
+              0.6378454996456414,
+              0.6406244506170673
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_optimized_dense": {
+            "gain_pct_by_seed": [
+              65.45985195401997,
+              66.03002884878595,
+              65.72463332029771,
+              66.93215161091584,
+              66.29753538224998
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.3777319587628866,
+              0.38472131008622373,
+              0.38543528347796135,
+              0.3699041845410876,
+              0.3789517470881864
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_dense": {
+          "wall": {
+            "median_us": 41.008,
+            "p95_us": 43.344,
+            "images_per_second": 24385.485758876315,
+            "seed_medians_us": [
+              40.64,
+              41.232,
+              41.008,
+              40.864,
+              42.048
+            ],
+            "seed_p95_us": [
+              44.16,
+              43.23205,
+              43.344,
+              42.624,
+              44.12805
+            ]
+          },
+          "max_abs_error": 5.4836273193359375e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              91.92773252467804,
+              91.74504017037731,
+              91.81147691797341,
+              91.81562093218983,
+              91.68869494847905
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.07667896725099653,
+              0.08527132470995712,
+              0.08533593740771221,
+              0.0842873267644693,
+              0.0856172396853151
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_numpy_dense": {
+            "gain_pct_by_seed": [
+              14.474430109925379,
+              12.072654318170128,
+              13.125162743338509,
+              13.001758758738852,
+              11.094639828244595
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.8391608391608391,
+              0.866025775214568,
+              0.8699282285127088,
+              0.8459694193486926,
+              0.8730482660926547
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_dense_opt": {
+          "wall": {
+            "median_us": 36.48,
+            "p95_us": 38.464,
+            "images_per_second": 27412.28070175439,
+            "seed_medians_us": [
+              35.456,
+              36.48,
+              35.648,
+              37.168,
+              36.512
+            ],
+            "seed_p95_us": [
+              38.8,
+              37.762399999999964,
+              37.15279999999999,
+              38.929,
+              38.464
+            ]
+          },
+          "max_abs_error": 5.4836273193359375e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              92.94505655116015,
+              92.69985209468457,
+              92.87756002150252,
+              92.55210809106455,
+              92.78315116163513
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.06737191868973426,
+              0.07448293273687649,
+              0.07314666425159767,
+              0.07698060584680051,
+              0.07462785025071263
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              12.886867764598387,
+              11.478924645232052,
+              13.10464813045889,
+              9.083417518979541,
+              13.187708126625967
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.8786231884057971,
+              0.87348159525167,
+              0.8571613141380581,
+              0.9133117492492493,
+              0.8716451327443655
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_numpy_dense": {
+            "gain_pct_by_seed": [
+              25.121744063494795,
+              22.20651456488021,
+              24.467873168586387,
+              20.89271437809101,
+              22.773394337505742
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.7373061720887807,
+              0.7564575756634851,
+              0.7456688235577463,
+              0.7726338101967262,
+              0.7609882717905702
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_unoptimized": {
+            "gain_pct_by_seed": [
+              12.886867764598387,
+              11.478924645232052,
+              13.10464813045889,
+              9.083417518979541,
+              13.187708126625967
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.8786231884057971,
+              0.87348159525167,
+              0.8571613141380581,
+              0.9133117492492493,
+              0.8716451327443655
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_hidden": {
+          "wall": {
+            "median_us": 37.296,
+            "p95_us": 39.792,
+            "images_per_second": 26812.526812526812,
+            "seed_medians_us": [
+              38.32,
+              37.216,
+              37.232,
+              37.84,
+              37.296
+            ],
+            "seed_p95_us": [
+              42.528,
+              39.776,
+              39.712,
+              40.592,
+              39.792
+            ]
+          },
+          "max_abs_error": 5.9604644775390625e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              92.43540468540195,
+              92.5400500058354,
+              92.56737155091703,
+              92.42893711440811,
+              92.60068238235917
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.073845179330851,
+              0.07845457737172432,
+              0.0781852331657223,
+              0.08026912462517215,
+              0.07720443576269648
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              6.072630173969529,
+              9.810133685363848,
+              9.547176785033852,
+              7.285135552530636,
+              11.31428364214117
+            ],
+            "wins_by_seed": [
+              17,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.9630434782608696,
+              0.9200581513021011,
+              0.9162052417866372,
+              0.9523273273273273,
+              0.9017393698565879
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_numpy_dense": {
+            "gain_pct_by_seed": [
+              19.408215845496223,
+              20.28765428895955,
+              20.794117183551453,
+              19.45198668243173,
+              21.165770270499067
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.8081483733657646,
+              0.7967940737238846,
+              0.7970328029415072,
+              0.8056397961289914,
+              0.7872619933207771
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_input": {
+          "wall": {
+            "median_us": 23.984,
+            "p95_us": 26.496,
+            "images_per_second": 41694.46297531688,
+            "seed_medians_us": [
+              24.208,
+              23.984,
+              23.824,
+              23.968,
+              24.336
+            ],
+            "seed_p95_us": [
+              26.768,
+              26.496,
+              26.336799999999986,
+              26.368799999999986,
+              26.768
+            ]
+          },
+          "max_abs_error": 5.0067901611328125e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_fallbacks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              95.19389164703317,
+              95.1928547893564,
+              95.2479301354102,
+              95.19903834982722,
+              95.19723528585823
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.04647967833728884,
+              0.052260973502645,
+              0.05185205602435017,
+              0.052143291619438266,
+              0.05193527182589112
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              40.64545090413356,
+              41.72754854368932,
+              42.00611584753456,
+              41.31224223492265,
+              41.96459449979663
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.6061594202898551,
+              0.6128786398054221,
+              0.6076227390180875,
+              0.618637387387387,
+              0.6065982974547934
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_numpy_dense": {
+            "gain_pct_by_seed": [
+              49.083722158488044,
+              48.898011529840524,
+              49.59708577287144,
+              49.01052875288054,
+              48.497356312638786
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.5086652477956826,
+              0.5307686991499407,
+              0.5285881729580448,
+              0.5233483113955001,
+              0.5295895918076639
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "torch_model": {
+          "wall": {
+            "median_us": 500.7935,
+            "p95_us": 507.922,
+            "images_per_second": 1996.8310291567284,
+            "seed_medians_us": [
+              502.274,
+              499.442,
+              500.7935,
+              499.234,
+              506.354
+            ],
+            "seed_p95_us": [
+              575.9075999999999,
+              506.994,
+              507.922,
+              505.69879999999995,
+              515.4108
+            ]
+          },
+          "max_abs_error": 0.0,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ]
+        }
+      },
+      "raw_pixel_active": 0.1927575255102041
+    },
+    {
+      "backend": "cpu",
+      "batch": 1,
+      "sparsity": 0.3,
+      "reference": "torch_model",
+      "excluded": [
+        "dense",
+        "indexed",
+        "input_skip"
+      ],
+      "excluded_by_seed": {
+        "11": [
+          "dense",
+          "indexed",
+          "input_skip"
+        ],
+        "12": [],
+        "13": [],
+        "14": [
+          "dense",
+          "indexed",
+          "input_skip"
+        ],
+        "15": [
+          "dense",
+          "indexed",
+          "input_skip"
+        ]
+      },
+      "failed_checks": {
+        "11": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.09562063217163086,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.09562057256698608,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          },
+          "input_skip": {
+            "examples": 10000,
+            "max_abs_error": 0.09562039375305176,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          }
+        },
+        "14": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.03521609306335449,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.03521597385406494,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          },
+          "input_skip": {
+            "examples": 10000,
+            "max_abs_error": 0.03521612286567688,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          }
+        },
+        "15": {
+          "dense": {
+            "examples": 10000,
+            "max_abs_error": 0.013199478387832642,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          },
+          "indexed": {
+            "examples": 10000,
+            "max_abs_error": 0.013199537992477417,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          },
+          "input_skip": {
+            "examples": 10000,
+            "max_abs_error": 0.013199180364608765,
+            "agreement": 1.0,
+            "prediction_mismatches": 0,
+            "passed": false
+          }
+        }
+      },
+      "weights_sha256": [
+        "2ca9469018a8b1e423fc01a0c3d5f76b6201d83f98caf85579970eb5bb9b3e10",
+        "14855775f95363476a3cbee0d5b5f873bc655664abb75e501b698d45dba73f0f",
+        "1d40adf1003b4a676f850d5c4f02c4d57c10bb652392965cad988538094ffc28",
+        "da9eeb6aa209a0d0f4414916765cac9db444f79395f156a8e6a51263ebf6b992",
+        "63bf329134d1b9a166178c518991790ae970c27128af191855edb7c61264765d"
+      ],
+      "timings": {
+        "native_both": {
+          "wall": {
+            "median_us": 26.32,
+            "p95_us": 32.75279999999999,
+            "images_per_second": 37993.92097264437,
+            "seed_medians_us": [
+              26.32,
+              26.416,
+              26.24,
+              26.08,
+              26.816
+            ],
+            "seed_p95_us": [
+              32.75279999999999,
+              33.584799999999994,
+              32.73679999999999,
+              31.872,
+              46.784
+            ]
+          },
+          "max_abs_error": 2.86102294921875e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            141,
+            130,
+            148,
+            133,
+            148
+          ],
+          "reference_fallbacks": [
+            141,
+            130,
+            148,
+            133,
+            148
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              95.59344576335684,
+              95.59962141069643,
+              95.61520709021369,
+              95.60941233228382,
+              96.29115120427224
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.053264029338734406,
+              0.054931359925220274,
+              0.05332820741715725,
+              0.052331362013509575,
+              0.06199744027326368
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              45.52951516743633,
+              45.97367479704167,
+              46.23518279619324,
+              46.19363241767286,
+              48.37888704274786
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.5880532165107635,
+              0.5995487068165265,
+              0.5658324115044245,
+              0.567513283286563,
+              0.5242492155983871
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_both_opt": {
+          "wall": {
+            "median_us": 23.392,
+            "p95_us": 29.408,
+            "images_per_second": 42749.65800273598,
+            "seed_medians_us": [
+              23.296,
+              23.296,
+              23.392,
+              23.392,
+              24.096
+            ],
+            "seed_p95_us": [
+              29.408,
+              29.04,
+              29.568,
+              28.864,
+              44.54484999999998
+            ]
+          },
+          "max_abs_error": 2.86102294921875e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            141,
+            130,
+            148,
+            133,
+            148
+          ],
+          "reference_fallbacks": [
+            141,
+            130,
+            148,
+            133,
+            148
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              96.0847919444463,
+              96.09446808554523,
+              96.10016424405316,
+              96.05708203600486,
+              96.6596868496007
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.047824569954126116,
+              0.04749787678439047,
+              0.048166236067987894,
+              0.0473924583696643,
+              0.059030152987271045
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              51.70996084908471,
+              52.35939397305995,
+              52.11159532753987,
+              51.79117639158899,
+              53.65008309917343
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.5279997127313859,
+              0.5184159038002886,
+              0.5110619469026548,
+              0.5139527926952608,
+              0.4991578888390861
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_unoptimized": {
+            "gain_pct_by_seed": [
+              11.507650962057392,
+              11.740714947066266,
+              10.865986560401442,
+              10.50927046732702,
+              9.9039971894602
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.8978774333797418,
+              0.8646768776351208,
+              0.9032037340240956,
+              0.9056224899598394,
+              0.9521385516415866
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_optimized_dense": {
+            "gain_pct_by_seed": [
+              50.61934902103626,
+              50.570547822819165,
+              50.34045624148662,
+              51.021400589052206,
+              56.54315586378142
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.5355477855477856,
+              0.5385756676557863,
+              0.5432098765432098,
+              0.5254802580795503,
+              0.5135394684280822
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_dense": {
+          "wall": {
+            "median_us": 48.976,
+            "p95_us": 56.16079999999999,
+            "images_per_second": 20418.16399869324,
+            "seed_medians_us": [
+              48.384,
+              48.977,
+              48.976,
+              48.512,
+              52.144
+            ],
+            "seed_p95_us": [
+              55.697,
+              56.01679999999999,
+              57.856,
+              56.16079999999999,
+              89.23999999999988
+            ]
+          },
+          "max_abs_error": 3.337860107421875e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            141,
+            130,
+            150,
+            133,
+            147
+          ],
+          "reference_fallbacks": [
+            141,
+            130,
+            150,
+            133,
+            147
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              91.90171904975767,
+              91.785477780055,
+              91.82695495723674,
+              91.82911278814245,
+              92.76654139518692
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.09057688631443696,
+              0.0916211798986172,
+              0.09424735369147415,
+              0.09221169539935704,
+              0.11825948123260183
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_dense_opt": {
+          "wall": {
+            "median_us": 47.28,
+            "p95_us": 54.912,
+            "images_per_second": 21150.592216582063,
+            "seed_medians_us": [
+              47.28,
+              47.248,
+              47.088,
+              47.872,
+              55.7045
+            ],
+            "seed_p95_us": [
+              54.912,
+              53.92,
+              54.432,
+              54.92879999999999,
+              86.74084999999994
+            ]
+          },
+          "max_abs_error": 3.337860107421875e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            141,
+            130,
+            150,
+            133,
+            147
+          ],
+          "reference_fallbacks": [
+            141,
+            130,
+            150,
+            133,
+            147
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              92.05987240058826,
+              92.08647137126724,
+              92.12837426514537,
+              91.96705326695573,
+              92.27906195551981
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.08930028513741067,
+              0.08819165000738065,
+              0.08866966185243226,
+              0.09018884656650553,
+              0.11494764592867476
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              2.2132945052957878,
+              3.4820827460320336,
+              3.8345364818222984,
+              1.437921281568194,
+              -6.87805321256244
+            ],
+            "wins_by_seed": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "p95_ratio_by_seed": [
+              0.9859058836203026,
+              0.9625683723454395,
+              0.9408185840707964,
+              0.9780629905556901,
+              0.9719951815329455
+            ],
+            "passes_latency_gate": false
+          },
+          "vs_unoptimized": {
+            "gain_pct_by_seed": [
+              2.2132945052957878,
+              3.4820827460320336,
+              3.8345364818222984,
+              1.437921281568194,
+              -6.87805321256244
+            ],
+            "wins_by_seed": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "p95_ratio_by_seed": [
+              0.9859058836203026,
+              0.9625683723454395,
+              0.9408185840707964,
+              0.9780629905556901,
+              0.9719951815329455
+            ],
+            "passes_latency_gate": false
+          }
+        },
+        "native_hidden": {
+          "wall": {
+            "median_us": 43.68,
+            "p95_us": 51.664,
+            "images_per_second": 22893.772893772893,
+            "seed_medians_us": [
+              43.392,
+              43.68,
+              44.4,
+              43.5925,
+              46.352
+            ],
+            "seed_p95_us": [
+              51.568,
+              50.784,
+              53.74479999999999,
+              51.664,
+              79.4225499999998
+            ]
+          },
+          "max_abs_error": 2.86102294921875e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            141,
+            130,
+            149,
+            133,
+            148
+          ],
+          "reference_fallbacks": [
+            141,
+            130,
+            149,
+            133,
+            148
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              92.74015376611794,
+              92.68014825344433,
+              92.56153832801027,
+              92.66454206498435,
+              93.5804010980275
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.08386212674763245,
+              0.08306240270724813,
+              0.08755021388754042,
+              0.084828297159449,
+              0.10524954685309691
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              10.274759440498677,
+              10.799229039977027,
+              9.061254853211242,
+              10.257848513152757,
+              11.311949377634338
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.9258667432716303,
+              0.9065851673069509,
+              0.9289408185840706,
+              0.9199299155282691,
+              0.8899882339757946
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "native_input": {
+          "wall": {
+            "median_us": 31.6,
+            "p95_us": 38.016849999999984,
+            "images_per_second": 31645.56962025316,
+            "seed_medians_us": [
+              31.6,
+              31.36,
+              31.248,
+              31.664,
+              31.872
+            ],
+            "seed_p95_us": [
+              38.064849999999986,
+              37.13774999999999,
+              38.016849999999984,
+              37.76079999999999,
+              53.702399999999905
+            ]
+          },
+          "max_abs_error": 2.86102294921875e-06,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ],
+          "timed_fallbacks": [
+            140,
+            130,
+            149,
+            134,
+            149
+          ],
+          "reference_fallbacks": [
+            140,
+            130,
+            149,
+            134,
+            149
+          ],
+          "matched_reference": "torch_model",
+          "vs_matched": {
+            "gain_pct_by_seed": [
+              94.7322787602933,
+              94.75719217746325,
+              94.77615300852244,
+              94.69610830815483,
+              95.60054753631884
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.06190271632271207,
+              0.060742571403219585,
+              0.06192940245066574,
+              0.062000316726899214,
+              0.07116559799356424
+            ],
+            "passes_latency_gate": true
+          },
+          "vs_native_dense": {
+            "gain_pct_by_seed": [
+              34.68683659715434,
+              35.97348649243306,
+              36.1693578807437,
+              34.79337037252556,
+              38.802500982333804
+            ],
+            "wins_by_seed": [
+              20,
+              20,
+              20,
+              20,
+              20
+            ],
+            "p95_ratio_by_seed": [
+              0.6834272941091977,
+              0.6629752145784835,
+              0.657094337665929,
+              0.6723693394680987,
+              0.6017749887942624
+            ],
+            "passes_latency_gate": true
+          }
+        },
+        "torch_model": {
+          "wall": {
+            "median_us": 602.0345,
+            "p95_us": 613.874,
+            "images_per_second": 1661.0343759369273,
+            "seed_medians_us": [
+              602.0345,
+              600.626,
+              603.699,
+              599.746,
+              725.811
+            ],
+            "seed_p95_us": [
+              614.91405,
+              611.39575,
+              613.874,
+              609.04205,
+              754.6118
+            ]
+          },
+          "max_abs_error": 0.0,
+          "min_agreement": 1.0,
+          "examples_per_seed": [
+            10000,
+            10000,
+            10000,
+            10000,
+            10000
+          ]
+        }
+      },
+      "raw_pixel_active": 0.1927575255102041
+    }
+  ]
+}

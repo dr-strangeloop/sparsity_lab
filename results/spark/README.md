@@ -256,3 +256,17 @@ The [five-setting confirmation](confirmation.json) used the shortlist committed 
 | 784 | 1024 | ReLU | 98.910 ± 0.049% | 91.020 ± 0.104% | +0.264 / +0.674 |
 
 The lowest-work selection, 640 pixels and 40% kept, passed both mean accuracy checks at 84.08% and 83.48% of the baseline's modeled work. On Fashion-MNIST its paired SD was 0.272 points, larger than the observed 0.088-point difference. The 640-pixel ReLU missed the margin by 0.024 points on Fashion-MNIST. The wider ReLU achieved the highest mean accuracy while using roughly 5.7–5.9 times the modeled work. The five seeds quantify initialization variability on these benchmarks. They do not establish generalization to other datasets.
+
+### Which finalist runs fastest on CPU?
+
+The [six matched CPU reports](final-cpu/README.md) time the same 50 checkpoints on core 19. Each seed used 100 warmups and 20 rotated blocks of 500 normalized images. Values are median batch-one wall times in µs, including column selection and any PyTorch fallbacks. The dense and skip columns use the optimized native loops. Comparisons across different models are descriptive.
+
+| Pixels | Width | Keep | MNIST dense → skip | Fashion-MNIST dense → skip |
+|---:|---:|---|---:|---:|
+| 784 | 256 | ReLU | 36.48 → 12.35 | 35.89 → 21.09 |
+| 784 | 256 | 30% | 47.28 → 23.39 | 48.90 → 32.26 |
+| 640 | 256 | ReLU | 33.38 → 13.81 | 33.23 → 22.13 |
+| 640 | 256 | 40% | 39.46 → 20.14 | 42.85 → 30.86 |
+| 784 | 1024 | ReLU | 339.15 → 142.16 | 341.12 → 201.01 |
+
+All ten skip paths passed the latency screen against the matched dense loop. Among the skip paths, the 784-pixel width-256 ReLU was fastest on every seed for both datasets. The 640-pixel top-40% model used fewer modeled MACs but cost 63% more time on MNIST and 46% more on Fashion-MNIST. The full-input skip path already avoids black pixels. Selecting 640 columns and ranking hidden activations add work. Three top-k groups excluded unguarded NumPy variants after failed parity checks. The optimized native paths passed throughout.
