@@ -1,5 +1,6 @@
 import json
 import sys
+from importlib.util import find_spec
 
 import pytest
 import torch
@@ -95,6 +96,19 @@ def test_study_to_benchmark(tmp_path, monkeypatch, features):
     doc = json.loads(path.read_text())
     assert doc["complete"] and doc["runs"][0]["evaluation_samples"] == 7
     assert bool(doc["column_sha256"]) == (features != 784)
+    if find_spec("sparsity_lab_native") is not None:
+        from sparsity_lab.native import load_predictor
+
+        images = TinyDigits(tmp_path, train=False, download=False).data
+        for row in doc["runs"]:
+            predict = load_predictor(path, dataset="mnist", keep=row["sparsity"])
+            model = benchmark.restore(path, row, "cpu")
+            inputs = ((images.float() / 255 - 0.1307) / 0.3081).flatten(1)
+            if model.columns is not None:
+                inputs = inputs[:, model.columns]
+            with torch.no_grad():
+                expected = torch.cat([model(x[None]) for x in inputs]).numpy()
+            assert benchmark.parity(expected, [predict(image.numpy()) for image in images])["passed"]
     args = benchmark.parser().parse_args(
         [
             "--study",

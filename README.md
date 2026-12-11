@@ -70,6 +70,22 @@ These short runs check the pipeline. Use the [full reproduction guide](docs/repr
 - A study saves each finished case atomically. Repeat the exact command with `--resume` to continue. Configuration, code, environment and dataset fingerprints must match. Keep the `.json.weights/` directory beside the study. The bundled JSON reports are for analysis and contain no weights.
 - Historical [Apple Silicon v2](results/study.json) and [single-seed v1](experiment_results.json) data remain available in the explorer. Their timing and simulation protocols differ from the Spark measurements.
 
+## Predict one image on CPU
+
+After the smoke run, install the optional extension with `python -m pip install ./native` from the same checkout. Load the model once and pass it raw grayscale pixels. This example uses an all-black image so it works without a dataset reader.
+
+```python
+import numpy as np
+from sparsity_lab.native import load_predictor
+
+predict = load_predictor("runs/smoke.json", dataset="mnist", seed=0, keep=1.0)
+pixels = np.zeros((28, 28), dtype=np.uint8)
+logits = predict(pixels)
+print(int(logits.argmax()), predict.fallbacks)
+```
+
+Each call returns ten float32 logits. Use a trusted v3 study and keep its weights directory beside it. The loader checks the checkpoint hash, folds BatchNorm and builds one optimized network. It normalizes bytes and applies saved pixel selection automatically. For top-k models such as `keep=0.3`, close cutoffs trigger PyTorch recomputation. This guard is a heuristic. Check parity on your own inputs. The table above starts with normalized pixels and excludes raw image conversion and validation.
+
 ## Develop
 
 ```sh
