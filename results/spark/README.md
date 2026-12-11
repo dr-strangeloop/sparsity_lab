@@ -208,3 +208,16 @@ We then held graph replay and fused Adam fixed, varying only the top-k mask used
 | 1024 | 10% | 16.17 → 13.49 | 1.20× | 16.20 → 13.73 | 1.20× |
 
 Every one of the 48 pairs produced byte-identical saved checkpoints, matching accuracy curves and identical measured activity. The mask was faster in all 48 pairs, with no increase in peak allocated bytes. Times are medians. The speedup column takes the median of the paired ratios, which can differ from the ratio of the displayed times. Use `--train-graph --train-triton` on a compatible CUDA installation to run this combination.
+
+## Optimized CPU paths
+
+The [MNIST](bench-optimized-reference-mnist.json) and [Fashion-MNIST](bench-optimized-reference-fashion.json) repeats at `8221db9` include the original and optimized loops in the same rotation on the reference test weights. Every method was checked on 10,000 images per seed. The timing used 100 warmups and 20 blocks of 500 images per path, batch 1, pinned to core 19. Times below are medians of per-seed statistics, in µs/image.
+
+| Activation | Original skip | Optimized dense | Optimized skip | Optimized p95, dense → skip | Optimized dense / skip |
+|---|---:|---:|---:|---:|---:|
+| MNIST ReLU | 20.16 | 35.95 | 12.27 | 37.47 → 14.34 | 2.93× |
+| Fashion-MNIST ReLU | 30.18 | 36.34 | 20.58 | 37.43 → 25.25 | 1.77× |
+| MNIST top 30% | 26.22 | 47.70 | 23.22 | 55.52 → 29.22 | 2.05× |
+| Fashion-MNIST top 30% | 35.75 | 48.54 | 31.92 | 56.90 → 41.25 | 1.52× |
+
+The new dense loop reuses input indices. The skip loop retains ascending row order and combines the ReLU test with collecting the next layer's positive indices. It avoids the separate scan that previously copied all positive values into scratch space. The optimized skip path passed the latency gate against optimized dense in all 12 groups. It also passed against the previous skip loop in 11 of 12. The improvement for Fashion-MNIST at 5% kept was too small to pass consistently. Both skip versions made the same number of guarded fallbacks in every seed and setting.
