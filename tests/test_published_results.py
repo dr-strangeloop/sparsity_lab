@@ -257,3 +257,25 @@ def test_raw_api_uses_the_same_held_out_checkpoints():
                 samples += r["check"]["examples"]
                 fallbacks += r["timed_fallbacks"]
     assert (samples, fallbacks) == (500000, 2164)
+
+
+def test_cutoff_guard_tradeoff():
+    entries = []
+    for width in (512, 1024):
+        for ds in ("mnist", "fashion"):
+            doc = read(f"cutoff-guard/bench-guarded-val-784-{width}-{ds}.json")
+            meta = doc["meta"]
+            assert meta["cuda_guard"]["gap"] == 5e-5 and meta["cuda_guard"]["unit"] == "batches"
+            assert meta["seed_ids"] == [0, 1, 2] and meta["blocks"] == 12 and meta["samples"] == 100
+            assert not meta["graphs"] and meta["evaluation"] == "validation"
+            for c in doc["cases"]:
+                assert c["sparsity"] == 0.3
+                guard = c["timings"]["triton_compact_bn_guarded"]
+                assert guard["examples_per_seed"] == [5000] * 3 and guard["min_agreement"] == 1
+                assert not guard["vs_fused_dense"]["passes_latency_gate"]
+                assert [len(ids) for ids in guard["fallback_batch_indices"]] == guard["reference_fallbacks"]
+                assert ("vs_unguarded" in guard) == ("triton_compact_bn" in c["timings"])
+                entries.append((guard, c["excluded"]))
+    assert len(entries) == 16
+    assert sum("triton_compact_bn" in excluded for _, excluded in entries) == 9
+    assert sum(sum(item["timed_fallbacks"]) for item, _ in entries) == 41996

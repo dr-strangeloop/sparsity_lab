@@ -173,6 +173,19 @@ The new compact loop releases the previous projection before computing the next 
 
 The [width-1024 MNIST run](compact-memory/bench-lean-val-784-1024-mnist.json) at batch 128 passed all 30 paired blocks against both controls. Wall p95 dropped from 1,325.49 to 360.77 µs. At batch 512 the median improved but the latency gate failed. The two paths use different FP32 reduction orders. All nine fused-BN exclusions were at 30% kept. Across their 12 failed seed checks the predicted class always agreed, but logit error reached 0.0793. Keep this path opt-in and check logits on representative data. The unfolded selector matched exactly everywhere.
 
+### What does a close-cutoff guard cost?
+
+The [guard experiment](../../docs/reproduce.md#check-close-top-k-cutoffs) reran the two larger widths at 30% kept on all three validation seeds. It compares eager paths only. Near a top-k tie, the guarded variant reruns the whole batch through the unfolded selector at the original shape. Synchronized wall time includes the host decision and any rerun. Each method has 30 warmups and 12 blocks of 100 timed batches.
+
+| Hidden widths | MNIST report | Fashion-MNIST report | Guarded groups passing parity | Latency wins vs fused dense |
+|---|---|---|---:|---:|
+| 512 × 512 × 256 | [MNIST](cutoff-guard/bench-guarded-val-784-512-mnist.json) | [Fashion](cutoff-guard/bench-guarded-val-784-512-fashion.json) | 8/8 | 0/8 |
+| 1024 × 1024 × 512 | [MNIST](cutoff-guard/bench-guarded-val-784-1024-mnist.json) | [Fashion](cutoff-guard/bench-guarded-val-784-1024-fashion.json) | 8/8 | 0/8 |
+
+The unguarded fused-normalization path failed the logit check in nine groups. The guard recovered all nine, but triggered on **41,996 of 57,600 timed batches**. At width 1024, batch 128 on MNIST, it reran all 3,600 timed batches. Median wall time increased from 905.55 µs for the unfolded selector to 2,003.50 µs with the guard. A single close cutoff can cause every image in the batch to run twice. For this workload, use the unfolded selector when matching reference logits matters.
+
+Verification and timing have different batch distributions. Verification visits every validation image, including an overlapping last batch for incomplete shapes. Timing cycles through full batches for exactly 1,200 calls per seed and setting. The fallback fraction is a property of this timing schedule. It does not estimate how often a single image has an ambiguous cutoff.
+
 ## Training wall time
 
 The [fused Adam](adam-fused.json) and [CUDA graph](adam-replay.json) comparisons used the same default Adam control. Each configuration ran 20 epochs, scoring the full 5,000-image holdout each epoch. Timings cover that whole loop, including capture. They exclude interpreter startup, data loading, model construction, weight export and CPU latency checks. The three modes rotated first, second and third position across seeds 0–2, with a separate process for each seed and mode. A one-epoch warmup per mode ran separately. Each process trained both datasets with ReLU and 30% kept.
