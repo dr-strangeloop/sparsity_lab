@@ -144,3 +144,35 @@ def test_nonfinite_weights(tmp_path):
     path, _ = checkpoint(tmp_path, bad=True)
     with pytest.raises(ValueError, match="non-finite"):
         load_predictor(path, dataset="mnist")
+
+
+def test_bad_predictor_excluded_before_timing(tmp_path, monkeypatch):
+    from sparsity_lab import native
+    from sparsity_lab.predict_check import check_case
+
+    path, _ = checkpoint(tmp_path)
+    row = json.loads(path.read_text())["runs"][0]
+    row["evaluation_samples"] = 3
+    monkeypatch.setattr(native, "load_predictor", lambda *args, **kw: lambda x: np.ones(10))
+    with pytest.raises(ValueError, match="parity failure"):
+        check_case(path, row, np.zeros((3, 28, 28), dtype=np.uint8), torch.zeros(3, 784), np.zeros(3))
+
+
+def test_warmup_and_timing_counters():
+    from sparsity_lab.predict_check import time_predictors
+
+    class Counter:
+        def __init__(self):
+            self.calls = []
+            self.fallbacks = 3
+
+        def __call__(self, x):
+            self.calls.append(x)
+            self.fallbacks += 1
+
+    predictors = {name: Counter() for name in ("0", "1", "2")}
+    values = time_predictors(predictors, list(range(9)), blocks=3, warmup=2)
+    for name, predictor in predictors.items():
+        assert predictor.calls == [0, 1, *range(9)]
+        assert values[name]["timed_fallbacks"] == 9
+        assert len(values[name]["wall"]["block_medians_us"]) == 3

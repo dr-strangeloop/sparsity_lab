@@ -80,6 +80,28 @@ The holdout permutation uses seed 2026. Column selection sees only training imag
 
 Study files can be shared without weights for inspection. For a new benchmark, retain the original JSON and sibling weights directory together. Only load trusted checkpoints.
 
+## Confirm selected models and time raw images
+
+Freeze the shortlist with validation data before using this test protocol. The three commands below reproduce the five settings in the [confirmation](../results/spark/confirmation.json). Each uses the full training split, evaluates all 10,000 test images and saves final weights for five new seeds. Use a fresh output directory for a new experiment.
+
+```sh
+confirm_study() {
+  taskset -c 19 sparsity-study --offline --device cuda --train-graph --checkpoints \
+    --epochs 20 --batch-size 128 --seed-start 11 --seeds 5 --validation-size 0 \
+    --no-cpu-latency "$@"
+}
+confirm_study --input-features 784 --hidden-dims 256 256 128 --sparsity 1 0.3 --out runs/confirm-784-256.json
+confirm_study --input-features 640 --hidden-dims 256 256 128 --sparsity 1 0.4 --out runs/confirm-640-256.json
+confirm_study --input-features 784 --hidden-dims 1024 1024 512 --sparsity 1 --out runs/confirm-784-1024.json
+taskset -c 19 python -m sparsity_lab.predict_check --baseline runs/confirm-784-256.json \
+  --blocks 20 --warmup 100 --out runs/confirmation.json \
+  runs/confirm-640-256.json runs/confirm-784-1024.json
+```
+
+The last command requires the native extension and cached datasets. It verifies data and weight hashes, checks every class and logit against single-image CPU PyTorch, and rejects a change of more than one correct prediction per seed relative to the study's batched score. The reference normalizes the pixels independently of the optimized lookup table. Loading, reference evaluation and warmup occur outside timing.
+
+Each timed call starts with one in-memory `uint8` image and ends when the API returns validated logits. The 20 blocks rotate model order and cover 500 images each. All settings see each test image once in the same order. Open the output in the explorer to switch between raw latency and modeled work. The latency chart uses the accuracy observed through the API, with one sample standard deviation across seeds. Median and p95 each use the median of the corresponding per-seed statistic. Fallback counts exclude verification and warmup.
+
 ## Pair training runs
 
 Change one training setting while keeping the split, widths, epochs, seeds and execution environment fixed. Save each run under its own name. For example, compare two 20-epoch graph runs with and without the training mask kernel.

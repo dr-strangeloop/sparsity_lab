@@ -172,6 +172,60 @@ def test_comparison_explorer():
     assert not app.exception and app.metric[0].value == "98.70%"
 
 
+def test_prediction_chart_and_model_switch():
+    doc = json.loads((ROOT / "results/spark/confirmation.json").read_text())
+    doc["raw_cpu"] = {"method": "load_predictor", "blocks": 1, "arch": "test", "threads": 1}
+    for i, row in enumerate(doc["settings"]):
+        for ds, score in row["datasets"].items():
+            ref = next(r for r in doc["settings"] if r["study"] == doc["baseline"] and r["keep"] == 1)
+            base = ref["datasets"][ds]["accuracy_pct"]
+            score["raw_cpu"] = [
+                {
+                    "seed": seed,
+                    "study_accuracy": (base + delta) / 100,
+                    "correct": round((base + delta) * 100),
+                    "timed_fallbacks": 0,
+                    "check": {
+                        "examples": 10000,
+                        "passed": True,
+                        "agreement": 1,
+                        "prediction_mismatches": 0,
+                        "max_abs_error": 0,
+                    },
+                    "wall": {
+                        "median_us": i + 1 if ds == "fashion" else 5 - i,
+                        "p95_us": 20 - i,
+                        "block_medians_us": [i + 1 if ds == "fashion" else 5 - i],
+                        "block_p95_us": [20 - i],
+                    },
+                }
+                for seed, delta in zip(doc["protocol"]["seed_ids"], score["paired_deltas_pp"], strict=True)
+            ]
+    app = AppTest.from_string(
+        "import streamlit as st\nfrom sparsity_lab.dashboard import display_comparison\n"
+        "display_comparison(st.session_state['report'])",
+        default_timeout=30,
+    )
+    app.session_state["report"] = doc
+    app.run()
+
+    def colors():
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        return {trace["name"]: trace["marker"]["color"] for trace in traces}
+
+    palette = colors()
+    assert not app.exception and app.header[0].value == "Single-image CPU inference"
+    assert list(app.dataframe[0].value["Median (µs)"]) == [1, 2, 3, 4, 5]
+    next(x for x in app.radio if x.label == "Latency per image").set_value("p95 (µs)").run()
+    assert list(app.dataframe[0].value["p95 (µs)"]) == [16, 17, 18, 19, 20]
+    assert colors() == palette
+    app.sidebar.selectbox[0].select("mnist").run()
+    assert colors() == palette
+    assert not app.exception and app.dataframe[0].value["Seed SD (pp)"].notna().all()
+    app.sidebar.radio[0].set_value("Modeled work").run()
+    assert not app.exception and app.header[0].value == "Accuracy and modeled work"
+
+
 @pytest.mark.parametrize("broken", [{"protocol": {}, "settings": []}, {"protocol": None, "settings": "bad"}])
 def test_malformed_comparison(broken):
     with pytest.raises(ValueError):

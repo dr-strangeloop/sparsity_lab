@@ -5,7 +5,7 @@ import io
 import json
 import math
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean, median, stdev
 
 from sparsity_lab.records import summarize
 
@@ -26,6 +26,38 @@ def _invalid_number(value):
     raise ValueError(f"Nonfinite number {value}")
 
 
+def _validate_raw_cpu(score, seeds, blocks):
+    observations = score["raw_cpu"]
+    if [r["seed"] for r in observations] != seeds:
+        raise ValueError("Inconsistent raw CPU seeds")
+    for item in observations:
+        check, wall = item["check"], item["wall"]
+        n = check["examples"]
+        if (
+            type(n) is not int
+            or n <= 0
+            or n % blocks
+            or check["passed"] is not True
+            or check["agreement"] != 1
+            or check["prediction_mismatches"] != 0
+            or check["max_abs_error"] < 0
+            or not 0 <= item["study_accuracy"] <= 1
+            or any(type(item[k]) is not int or not 0 <= item[k] <= n for k in ("correct", "timed_fallbacks"))
+            or abs(item["correct"] - n * item["study_accuracy"]) > 1 + 1e-8
+            or not 0 < wall["median_us"] <= wall["p95_us"]
+            or any(
+                len(wall[k]) != blocks or not all(x > 0 for x in wall[k])
+                for k in ("block_medians_us", "block_p95_us")
+            )
+        ):
+            raise ValueError("Invalid raw CPU measurement")
+    if not math.isclose(
+        100 * mean(r["study_accuracy"] for r in observations), score["accuracy_pct"], abs_tol=1e-8
+    ):
+        raise ValueError("Inconsistent raw CPU study accuracy")
+    return observations[0]["check"]["examples"]
+
+
 def validate_comparison(doc):
     protocol = doc["protocol"]
     datasets, seeds = protocol["datasets"], protocol["seed_ids"]
@@ -44,6 +76,19 @@ def validate_comparison(doc):
     ):
         raise ValueError("Invalid comparison protocol")
     seen, baseline = set(), []
+    raw_counts = {}
+    if "raw_cpu" in doc:
+        raw = doc["raw_cpu"]
+        if (
+            protocol["evaluation"] != "test"
+            or raw["method"] != "load_predictor"
+            or not isinstance(raw["arch"], str)
+            or type(raw["threads"]) is not int
+            or raw["threads"] != 1
+            or type(raw["blocks"]) is not int
+            or raw["blocks"] <= 0
+        ):
+            raise ValueError("Invalid raw CPU protocol")
     for row in doc["settings"]:
         dims = row["hidden_dims"]
         if (
@@ -64,7 +109,13 @@ def validate_comparison(doc):
         seen.add(key)
         if row["study"] == doc["baseline"] and row["keep"] == 1:
             baseline.append(row)
-        for score in row["datasets"].values():
+        for ds, score in row["datasets"].items():
+            if "raw_cpu" in doc:
+                n = _validate_raw_cpu(score, seeds, raw["blocks"])
+                if raw_counts.setdefault(ds, n) != n or any(
+                    r["check"]["examples"] != n for r in score["raw_cpu"]
+                ):
+                    raise ValueError("Mismatched raw CPU test splits")
             changes = score["paired_deltas_pp"]
             if (
                 not isinstance(changes, list)
@@ -126,6 +177,31 @@ def comparison_rows(doc, dataset, margin, same_shape=False):
             }
         )
     return sorted(rows, key=lambda r: r["Modeled MACs"])
+
+
+def prediction_rows(doc, dataset):
+    """One point per model, using accuracy observed through the raw-image API."""
+    validate_comparison(doc)
+    rows = []
+    for setting in doc["settings"]:
+        records = setting["datasets"][dataset]["raw_cpu"]
+        n = records[0]["check"]["examples"]
+        accuracy = [100 * r["correct"] / n for r in records]
+        rows.append(
+            {
+                "Pixels": setting["features"],
+                "Hidden widths": " × ".join(map(str, setting["hidden_dims"])),
+                "Activation": label(setting["keep"]),
+                "API accuracy (%)": mean(accuracy),
+                "Seed SD (pp)": stdev(accuracy) if len(accuracy) > 1 else None,
+                "Median (µs)": median(r["wall"]["median_us"] for r in records),
+                "p95 (µs)": median(r["wall"]["p95_us"] for r in records),
+                "Fallback (%)": 100 * mean(r["timed_fallbacks"] for r in records) / n,
+                "Predictions": len(records) * n,
+            }
+        )
+    # Preserve setting order so the same model keeps its chart color across datasets.
+    return rows
 
 
 def read_document(raw):

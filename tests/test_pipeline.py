@@ -97,7 +97,9 @@ def test_study_to_benchmark(tmp_path, monkeypatch, features):
     assert doc["complete"] and doc["runs"][0]["evaluation_samples"] == 7
     assert bool(doc["column_sha256"]) == (features != 784)
     if find_spec("sparsity_lab_native") is not None:
+        from sparsity_lab.explorer import prediction_rows
         from sparsity_lab.native import load_predictor
+        from sparsity_lab.predict_check import measure
 
         images = TinyDigits(tmp_path, train=False, download=False).data
         for row in doc["runs"]:
@@ -109,6 +111,40 @@ def test_study_to_benchmark(tmp_path, monkeypatch, features):
             with torch.no_grad():
                 expected = torch.cat([model(x[None]) for x in inputs]).numpy()
             assert benchmark.parity(expected, [predict(image.numpy()) for image in images])["passed"]
+        initial_threads = torch.get_num_threads()
+        comparison = measure(path, [], tmp_path, blocks=7, warmup=1)
+        assert comparison["raw_cpu"]["threads"] == 1 and torch.get_num_threads() == initial_threads
+        kind, checked = read_document(json.dumps(comparison))
+        assert kind == "comparison"
+        rows = prediction_rows(checked, "mnist")
+        assert len(rows) == 2
+        assert all(r["Predictions"] == 7 and r["p95 (µs)"] >= r["Median (µs)"] > 0 for r in rows)
+        with pytest.raises(ValueError, match="divide"):
+            measure(path, [], tmp_path, blocks=2)
+        with pytest.raises(ValueError, match="Duplicate"):
+            measure(path, [path], tmp_path)
+        assert torch.get_num_threads() == initial_threads
+        with monkeypatch.context() as m:
+            m.setattr("sparsity_lab.predict_check.dataset_hashes", lambda args: {})
+            with pytest.raises(ValueError, match="fingerprint"):
+                measure(path, [], tmp_path)
+        for change in ({"threads": 0}, {"blocks": 3}, {"arch": None}):
+            with pytest.raises(ValueError):
+                read_document(json.dumps({**checked, "raw_cpu": {**checked["raw_cpu"], **change}}))
+        observation = checked["settings"][0]["datasets"]["mnist"]["raw_cpu"][0]
+        for item in (
+            {"seed": 9},
+            {"correct": 8},
+            {"timed_fallbacks": -1},
+            {"wall": {}},
+            {"wall": {**observation["wall"], "block_p95_us": []}},
+            {"check": {**observation["check"], "passed": False}},
+        ):
+            original = observation.copy()
+            observation.update(item)
+            with pytest.raises(ValueError):
+                read_document(json.dumps(checked))
+            observation.update(original)
     args = benchmark.parser().parse_args(
         [
             "--study",

@@ -17,6 +17,7 @@ from sparsity_lab.explorer import (
     comparison_rows,
     csv_text,
     label,
+    prediction_rows,
     read_document,
     study_rows,
     training_args,
@@ -123,10 +124,56 @@ def display_study(doc):
     export(doc, rows, title)
 
 
+def display_predictions(doc, ds):
+    st.header("Single-image CPU inference")
+    raw = doc["raw_cpu"]
+    seeds = doc["protocol"]["seed_ids"]
+    title = f"{DATASET_LABELS[ds]} · test split · {len(seeds)} seeds · {raw['arch']} · one CPU thread"
+    st.caption(title)
+    rows = prediction_rows(doc, ds)
+    metric = st.radio("Latency per image", ["Median (µs)", "p95 (µs)"], horizontal=True)
+    fig = go.Figure()
+    for i, r in enumerate(rows):
+        name = f"{r['Pixels']} pixels · {r['Hidden widths']} · {r['Activation']}"
+        fig.add_scatter(
+            x=[r[metric]],
+            y=[r["API accuracy (%)"]],
+            mode="markers",
+            name=name,
+            marker=dict(size=12, color=PALETTE[i % len(PALETTE)]),
+            error_y=dict(type="data", array=[r["Seed SD (pp)"] or 0], visible=len(seeds) > 1),
+            hovertemplate=(
+                name
+                + "<br>%{x:.2f} µs · %{y:.3f}% accuracy"
+                + f"<br>{r['Fallback (%)']:.3f}% fallbacks<extra></extra>"
+            ),
+        )
+    fig.update_xaxes(title=metric)
+    fig.update_yaxes(title="Mean API test accuracy (%)")
+    chart(fig, 440)
+    rows.sort(key=lambda row: row[metric])
+    st.caption(
+        "Each point uses the median of seed timings and the mean accuracy measured from raw images. "
+        "Bars show one sample SD across seeds. Timing includes input checks, normalization, pixel selection, "
+        "inference, fallbacks and output validation. Loading the checkpoint is excluded. "
+        "Small timing differences can reflect machine load. Use validation data for model selection."
+    )
+    st.dataframe(rows, hide_index=True, width="stretch")
+    with st.expander("Measurement protocol and provenance"):
+        st.json(raw)
+    export(doc, rows, title)
+
+
 def display_comparison(doc):
     protocol = doc["protocol"]
-    st.header("Accuracy and modeled work")
     ds = st.sidebar.selectbox("Dataset", protocol["datasets"], format_func=DATASET_LABELS.get)
+    if (
+        "raw_cpu" in doc
+        and st.sidebar.radio("Comparison", ["Raw image latency", "Modeled work"]) == "Raw image latency"
+    ):
+        display_predictions(doc, ds)
+        return
+    st.header("Accuracy and modeled work")
     base = validate_comparison(doc)
     reference = f"{base['features']} pixels · {' × '.join(map(str, base['hidden_dims']))} ReLU"
     paired_shapes = {(r["features"], tuple(r["hidden_dims"])) for r in doc["settings"] if r["keep"] == 1}

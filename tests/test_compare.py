@@ -62,6 +62,14 @@ def test_margin_and_control(tmp_path):
         compare(base, [base])
 
 
+def test_validation_studies_cannot_enter_test_timing(tmp_path):
+    from sparsity_lab.predict_check import measure
+
+    base = write(tmp_path, 784, {"mnist": [0.98, 0.99], "fashion": [0.89, 0.90]})
+    with pytest.raises(ValueError, match="final test"):
+        measure(base, [], tmp_path)
+
+
 def test_reject_unmatched_data(tmp_path):
     base = write(tmp_path, 784, {"mnist": [0.98, 0.99], "fashion": [0.89, 0.90]})
     alt = write(tmp_path, 512, {"mnist": [0.98, 0.99], "fashion": [0.88, 0.89]})
