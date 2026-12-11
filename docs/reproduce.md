@@ -79,3 +79,17 @@ The holdout permutation uses seed 2026. Column selection sees only training imag
 - `sparsity-precision --study runs/val-784-256.json --out runs/bf16-256.json` compares native BF16 and FP32 across the full evaluation split. It reports agreement, lost and gained predictions, accuracy and latency. See [precision boundaries](../results/spark/README.md#precision-experiment).
 
 Study files can be shared without weights for inspection. For a new benchmark, retain the original JSON and sibling weights directory together. Only load trusted checkpoints.
+
+## Pair training runs
+
+Change one training setting while keeping the split, widths, epochs, seeds and execution environment fixed. Save each run under its own name. For example, compare two 20-epoch graph runs with and without the training mask kernel.
+
+```sh
+taskset -c 19 sparsity-study --offline --device cuda --train-graph --validation-size 5000 \
+  --sparsity 0.3 0.1 --checkpoints --no-cpu-latency --out runs/sort.json
+taskset -c 19 sparsity-study --offline --device cuda --train-graph --train-triton --validation-size 5000 \
+  --sparsity 0.3 0.1 --checkpoints --no-cpu-latency --out runs/mask.json
+sparsity-training-report --baseline runs/sort.json --candidate runs/mask.json --out runs/training.json
+```
+
+For timing studies, warm each kernel configuration, use a separate process per seed, alternate order and pass each arm's list of JSON files to the report. The reported speedup is the median of paired baseline/candidate time ratios. The timer includes training, evaluation, graph capture and compilation that happens in the loop. It excludes loading data and writing checkpoints. Peak CUDA allocation is a whole-process high-water mark since the start of each case. The report checks any saved weights against their digests. Identical files prove byte equality. Different serialization can produce different hashes even for equal tensors.
