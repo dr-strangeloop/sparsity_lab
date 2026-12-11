@@ -1,24 +1,21 @@
-"""
-Sparse vs Standard Neural Network — Research Experiment
-Hypothesis: Sparse activation improves computational efficiency
-with minimal loss in accuracy in small neural networks.
+"""Shared model and archived v1 experiment.
 
-ONE variable changed: sparsity level (top-k activation)
-Everything else: identical architecture, dataset, training loop, seed.
+The v1 energy figures are simulations based on a historical approximation.
+Use sparsity_lab.study and sparsity_lab.benchmark for current results.
 """
 
-import json
 import math
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
+
+from sparsity_lab.records import run_lock, save_json
 
 # ─── Reproducibility — CRITICAL for controlled experiment ─────────────────────
 SEED = 42
@@ -290,11 +287,13 @@ def train_epoch(
         flops = model.estimate_flops(active_fraction=active_frac)
         energy_sim.log_forward_pass(flops, batch_size=images.size(0))
 
-        total_loss += loss.item()
-        correct += (logits.argmax(1) == labels).sum().item()
+        total_loss += loss.detach() * labels.size(0)
+        correct += (logits.argmax(1) == labels).sum()
         total += labels.size(0)
 
-    return total_loss / len(loader), correct / total
+    if not total:
+        raise ValueError("Empty training data")
+    return total_loss.item() / total, correct.item() / total
 
 
 @torch.no_grad()
@@ -306,22 +305,26 @@ def evaluate(
 ) -> tuple[float, float, float]:
     model.eval()
     total_loss, correct, total = 0.0, 0, 0
-    sparsity_measurements = []
+    fired = torch.zeros((), dtype=torch.long, device=device)
 
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
-        logits = model(images)
-        loss = criterion(logits, labels)
-        total_loss += loss.item()
-        correct += (logits.argmax(1) == labels).sum().item()
-        total += labels.size(0)
+    def count(module, inputs, output):
+        fired.add_((output > 0).sum())
 
-        # Sample sparsity measurement (not every batch — expensive)
-        if len(sparsity_measurements) < 5:
-            sparsity_measurements.append(model.count_active_neurons(images[:16]))
-
-    avg_sparsity = np.mean(sparsity_measurements) if sparsity_measurements else 0.0
-    return total_loss / len(loader), correct / total, avg_sparsity
+    hooks = [m.register_forward_hook(count) for m in model.network if isinstance(m, (TopKSparse, nn.ReLU))]
+    try:
+        for images, labels in loader:
+            images, labels = images.to(device), labels.to(device)
+            logits = model(images)
+            total_loss += criterion(logits, labels) * labels.size(0)
+            correct += (logits.argmax(1) == labels).sum()
+            total += labels.size(0)
+    finally:
+        for hook in hooks:
+            hook.remove()
+    if not total:
+        raise ValueError("Empty evaluation data")
+    active = fired.item() / (total * sum(model.config.hidden_dims))
+    return total_loss.item() / total, correct.item() / total, active
 
 
 # ─── Full Experiment Runner ────────────────────────────────────────────────────
@@ -330,7 +333,7 @@ def evaluate(
 def run_experiment(config: ExperimentConfig, device: str = "cpu") -> list[EpochMetrics]:
     print(f"\n{'=' * 60}")
     print(f"  Running: {config.model_name.upper()}")
-    print(f"  Sparsity: {config.sparsity} ({config.sparsity * 100:.0f}% neurons active)")
+    print(f"  Keep fraction: {config.sparsity} (1.0 uses ReLU)")
     print(f"  Device: {device}")
     print(f"{'=' * 60}")
 
@@ -383,13 +386,13 @@ def run_experiment(config: ExperimentConfig, device: str = "cpu") -> list[EpochM
             f"  Epoch {epoch:03d}/{config.epochs} | "
             f"Val Acc={val_acc:.4f} | "
             f"Active={actual_sparsity:.2%} | "
-            f"Energy={energy_sim.total_energy_uj:.1f}μJ | "
+            f"Simulated energy={energy_sim.total_energy_uj:.1f}μJ | "
             f"{epoch_time:.1f}s"
         )
 
     print(f"\n  Final Val Accuracy: {metrics_history[-1].val_acc:.4f}")
     print(f"  Epochs to 90%: {epochs_to_90 or 'Not reached'}")
-    print(f"  Total Energy: {sum(m.energy_uj for m in metrics_history):.1f}μJ")
+    print(f"  Total simulated energy: {sum(m.energy_uj for m in metrics_history):.1f}μJ")
 
     return metrics_history
 
@@ -397,34 +400,37 @@ def run_experiment(config: ExperimentConfig, device: str = "cpu") -> list[EpochM
 # ─── Main ─────────────────────────────────────────────────────────────────────
 
 
-def run_full_study(sparsity_levels: list[float] | None = None, epochs: int = 50):
-    """Run experiments across multiple sparsity levels."""
+def run_full_study(
+    sparsity_levels: list[float] | None = None,
+    epochs: int = 50,
+    out: Path = Path("results/experiment_results.json"),
+):
+    """Write the legacy schema only when every key can represent its requested fraction."""
     if sparsity_levels is None:
         sparsity_levels = [1.0, 0.5, 0.3, 0.2, 0.1]
-
+    settings = {}
+    for fraction in sparsity_levels:
+        if fraction == 0:
+            fraction = 1.0
+        keep_count(1, fraction)
+        percent = round(fraction * 100)
+        if not math.isclose(percent / 100, fraction) or percent == 0:
+            raise ValueError("Legacy files support only whole percentages. Use sparsity-study instead")
+        name = "standard" if percent == 100 else f"sparse_{percent}pct"
+        if name in settings:
+            raise ValueError("Duplicate legacy setting")
+        settings[name] = ExperimentConfig(sparsity=fraction, model_name=name, epochs=epochs)
+    if not settings:
+        raise ValueError("No settings supplied")
     device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"Device: {device}")
-
     results = {}
-    for sparsity in sparsity_levels:
-        if sparsity == 0:  # v1 CLI alias
-            sparsity = 1.0
-        keep_count(1, sparsity)
-        name = "standard" if sparsity >= 1.0 else f"sparse_{int(sparsity * 100)}pct"
-        config = ExperimentConfig(
-            sparsity=sparsity,
-            model_name=name,
-            epochs=epochs,
-        )
-        metrics = run_experiment(config, device=device)
-        results[name] = [asdict(m) for m in metrics]
-
-    # Save results
-    Path("results").mkdir(exist_ok=True)
-    with open("results/experiment_results.json", "w") as f:
-        json.dump(results, f, indent=2)
-
-    print("\n✓ Results saved to results/experiment_results.json")
+    with run_lock(out):
+        if out.exists():
+            raise FileExistsError(f"{out} exists. Choose a new --out path")
+        for name, config in settings.items():
+            results[name] = [asdict(m) for m in run_experiment(config, device=device)]
+        save_json(out, results)
+    print(f"Saved legacy results to {out}")
     return results
 
 
@@ -440,8 +446,9 @@ def main():
         default=[1.0, 0.5, 0.3, 0.2, 0.1],
         help="Sparsity levels to test (1.0=standard, 0.3=top30%% active)",
     )
+    parser.add_argument("--out", type=Path, default=Path("results/experiment_results.json"))
     args = parser.parse_args()
-    run_full_study(sparsity_levels=args.sparsity, epochs=args.epochs)
+    run_full_study(sparsity_levels=args.sparsity, epochs=args.epochs, out=args.out)
 
 
 if __name__ == "__main__":

@@ -16,3 +16,7 @@ The package inventory is in [spark-freeze.txt](../../environments/spark-freeze.t
 ## Exact selection checks
 
 On two repeats using the corrected stable sort, all four one-epoch study accuracies matched the original. Per-layer activity and modeled MACs matched between repeats. In the separate legacy `experiment.py` path, reinitializing at the same seed for each setting kept one-epoch MNIST ReLU at 96.68% and moved top 10% from 94.91% to 95.01%. The old comparison initialized its second model from a different RNG state. The v1 configuration and CLI still accept zero as a ReLU alias. New study fractions must be in (0, 1]. Only finite activation inputs are supported.
+
+## Full control
+
+The unmodified study at `f158fe6` wrote [control-full.json](control-full.json) using `python baseline/study.py --out runs/control-full.json` with the same thread environment. All 36 cases completed in 3,006.73 seconds on a shared Spark. Other smoke checks overlapped this run. Use it to compare final accuracy, activity and modeled MACs. For speed comparisons, use the separate matched benchmark with identical weights, input ordering, thread affinity and timing boundaries.
