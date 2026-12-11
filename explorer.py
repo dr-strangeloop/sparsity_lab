@@ -1,0 +1,138 @@
+"""Format observed results without importing PyTorch or starting a training job."""
+
+import csv
+import io
+import json
+import math
+from pathlib import Path
+
+from records import summarize
+
+
+ROOT = Path(__file__).resolve().parent
+if (ROOT / "examples").is_dir():
+    ROOT = ROOT / "examples"
+elif not (ROOT / "results").is_dir():
+    ROOT = ROOT.parent
+
+DATASET_LABELS = {"mnist": "MNIST", "fashion": "Fashion-MNIST"}
+
+
+def label(fraction):
+    return "ReLU" if float(fraction) == 1 else f"Top {float(fraction) * 100:g}%"
+
+
+def _invalid_number(value):
+    raise ValueError(f"Nonfinite number {value}")
+
+
+def read_document(raw):
+    """Reject malformed uploads. Recompute study aggregates from the per-seed evidence."""
+    try:
+        doc = json.loads(raw, parse_constant=_invalid_number)
+        json.dumps(doc, allow_nan=False)
+        if not isinstance(doc, dict):
+            raise ValueError("Expected a JSON object")
+        if "standard" in doc:
+            for key, rows in doc.items():
+                if key != "standard" and not (key.startswith("sparse_") and key.endswith("pct")
+                                              and key[7:-3].isdigit()):
+                    raise ValueError("Unknown legacy setting")
+                if not rows or any(not 0 <= r["val_acc"] <= 1 or not isinstance(r["epoch"], int)
+                                   for r in rows):
+                    raise ValueError("Invalid legacy curve")
+                if [r["epoch"] for r in rows] != list(range(1, len(rows) + 1)):
+                    raise ValueError("Expected consecutive legacy epochs")
+            return "legacy", doc
+        meta = doc["meta"]
+        if type(doc.get("complete", True)) is not bool or not isinstance(doc.get("missing", []), list):
+            raise ValueError("Invalid coverage metadata")
+        if "cases" in doc:
+            if not doc["cases"] or meta["dataset"] not in DATASET_LABELS:
+                raise ValueError("Expected a nonempty benchmark")
+            for case in doc["cases"]:
+                if case["backend"] not in ("cpu", "cuda") or case["batch"] < 1:
+                    raise ValueError("Invalid benchmark backend or batch")
+                if isinstance(case["sparsity"], bool) or not 0 < case["sparsity"] <= 1:
+                    raise ValueError("Invalid keep fraction")
+                if not all(isinstance(name, str) for name in case.get("excluded", [])):
+                    raise ValueError("Invalid method exclusions")
+                for name, measurement in case["timings"].items():
+                    if not name.replace("_", "").isalnum():
+                        raise ValueError("Invalid method")
+                    if "device" in measurement:
+                        us = measurement["device"]["median_us"]
+                        if not math.isfinite(us) or us <= 0:
+                            raise ValueError("Invalid device latency")
+                    for field in ("median_us", "p95_us", "images_per_second"):
+                        value = measurement["wall"][field]
+                        if not math.isfinite(value) or value <= 0:
+                            raise ValueError("Invalid latency")
+            return "benchmark", doc
+        if (not doc["runs"] or not isinstance(meta["hidden_dims"], list) or not meta["hidden_dims"]
+                or any(type(w) is not int or w < 1 for w in meta["hidden_dims"])
+                or type(meta["epochs"]) is not int or meta["epochs"] < 1):
+            raise ValueError("No completed runs in this file")
+        for row in doc["runs"]:
+            if (row["dataset"] not in DATASET_LABELS or isinstance(row["sparsity"], bool)
+                    or not 0 < row["sparsity"] <= 1
+                    or type(row["seed"]) is not int or len(row["curve"]) != meta["epochs"]
+                    or len(row["layer_active"]) != len(meta["hidden_dims"])
+                    or not 0 < row["effective_macs"] <= row["dense_macs"]
+                    or not 0 <= row["final_acc"] <= 1
+                    or not all(0 <= n <= 1 for n in row["curve"] + row["layer_active"])):
+                raise ValueError("Invalid study case")
+            if row.get("latency_us") is not None:
+                for key in ("dense", "sparse_aware"):
+                    n = row["latency_us"][key]
+                    if not math.isfinite(n) or n <= 0:
+                        raise ValueError("Invalid CPU latency")
+        summary = summarize(doc["runs"])
+        return "study", {**doc, "summary": summary}
+    except (TypeError, KeyError, IndexError, AttributeError, OverflowError, RecursionError) as error:
+        raise ValueError("Unrecognized or incomplete Sparsity Lab results") from error
+
+
+def study_rows(doc, ds):
+    records = []
+    for fraction, stats in sorted(doc["summary"][ds].items(), key=lambda item: -float(item[0])):
+        latency = stats.get("latency_us") or {}
+        records.append({
+            "Activation": label(fraction), "Seeds": stats["seeds"],
+            "Accuracy (%)": round(stats["acc_mean"] * 100, 3),
+            "SD (pp)": None if stats["acc_std"] is None else round(stats["acc_std"] * 100, 3),
+            "Paired Δ (pp)": None if stats["delta_pp"] is None else round(stats["delta_pp"], 3),
+            "Pairs": stats["paired_seeds"],
+            "Modeled MACs (%)": round(stats["effective_mac_fraction"] * 100, 2),
+            "Dense CPU (µs)": latency.get("dense"), "Indexed CPU (µs)": latency.get("sparse_aware"),
+            "Timed seeds": stats["latency_seeds"],
+        })
+    return records
+
+
+def benchmark_rows(doc, backend, batch):
+    return [{"Activation": label(case["sparsity"]), "Path": name,
+             "Median (µs)": timing["wall"]["median_us"], "p95 (µs)": timing["wall"]["p95_us"],
+             "Images/s": timing["wall"]["images_per_second"],
+             "GPU median (µs)": timing.get("device", {}).get("median_us")}
+            for case in doc["cases"] if case["backend"] == backend and case["batch"] == batch
+            for name, timing in case["timings"].items()]
+
+
+def csv_text(rows):
+    stream = io.StringIO()
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue()
+
+
+def training_args(settings, out):
+    """Every visible training control is represented on the command line."""
+    return ["--datasets", settings["dataset"], "--device", settings["device"],
+            "--epochs", str(settings["epochs"]), "--seeds", str(settings["seeds"]),
+            "--seed-start", str(settings["seed"]), "--sparsity", "1", str(settings["keep"] / 100),
+            "--hidden-dims", *map(str, settings["widths"]), "--batch-size", str(settings["batch"]),
+            "--lr", str(settings["lr"]), "--dropout", str(settings["dropout"]),
+            "--validation-size", str(settings["holdout"]), "--input-features", str(settings["features"]),
+            "--out", str(out), "--checkpoints"]

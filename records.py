@@ -58,7 +58,7 @@ def case_id(dataset, fraction, seed):
 def summarize(runs):
     groups = {}
     for run in runs:
-        by_seed = groups.setdefault(run["dataset"], {}).setdefault(str(run["sparsity"]), {})
+        by_seed = groups.setdefault(run["dataset"], {}).setdefault(str(float(run["sparsity"])), {})
         if run["seed"] in by_seed:
             raise ValueError("Duplicate seed within one setting")
         by_seed[run["seed"]] = run
