@@ -189,11 +189,18 @@ def numpy_inference(layers, sparsity, sparse_aware):
     return sparse
 
 
-def latency_us(layers, sparsity, xs, sparse_aware, repeats=3):
+def with_columns(fn, columns):
+    if columns is None:
+        return fn
+    indices = np.asarray(columns, dtype=np.intp)
+    return lambda x: fn(x[indices])
+
+
+def latency_us(layers, sparsity, xs, sparse_aware, repeats=3, columns=None):
     """Median microseconds per sample at batch size 1 on one CPU thread."""
     if not len(xs) or repeats < 1:
         raise ValueError("Timing needs samples and repeats")
-    f = numpy_inference(layers, sparsity, sparse_aware)
+    f = with_columns(numpy_inference(layers, sparsity, sparse_aware), columns)
     for x in xs[:50]:
         f(x)
     times = []
@@ -205,6 +212,52 @@ def latency_us(layers, sparsity, xs, sparse_aware, repeats=3):
     return float(np.median(times))
 
 
+def compact_inputs(data, count):
+    """Physically remove low-variance input columns using only the training split."""
+    x, y, evaluation, labels = data
+    if count == x.shape[1]:
+        return data, None
+    if not 1 <= count < x.shape[1]:
+        raise ValueError("Invalid number of input features")
+    rank = x.var(dim=0, correction=0).argsort(descending=True, stable=True)
+    indices = rank[:count].sort().values
+    return (x.index_select(1, indices), y, evaluation.index_select(1, indices), labels), indices.tolist()
+
+
+def training_step(model, opt, crit, x, y, cfg):
+    """Capture after three real updates. Partial batches always use the eager path."""
+    graph = None
+    static_idx = None
+    captured_loss = None
+    warmups = 0
+
+    def eager(idx):
+        opt.zero_grad(set_to_none=True)
+        loss = crit(model(x[idx]), y[idx])
+        loss.backward()
+        opt.step()
+        return loss.detach()
+
+    def step(idx):
+        nonlocal graph, static_idx, captured_loss, warmups
+        if len(idx) != cfg.batch_size:
+            return eager(idx)
+        if warmups < 3:
+            warmups += 1
+            return eager(idx)
+        if graph is None:
+            static_idx = idx.clone()
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph):
+                captured_loss = eager(static_idx)
+        else:
+            static_idx.copy_(idx)
+        graph.replay()
+        return captured_loss.clone()
+
+    return step if cfg.train_graph else eager
+
+
 def train_one(name, data, cfg, device):
     torch.manual_seed(cfg.seed)
     xtr, ytr, xte, yte = data
@@ -213,9 +266,16 @@ def train_one(name, data, cfg, device):
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
     model = ResearchNet(cfg).to(device)
-    opt = torch.optim.Adam(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    fused = cfg.train_graph or cfg.fused_adam
+    if fused and device != "cuda":
+        raise ValueError("Fused training requires CUDA")
+    # Tensor learning rate keeps scheduler updates visible to captured optimizer kernels.
+    lr = torch.tensor(cfg.lr, device=device) if fused else cfg.lr
+    opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=cfg.weight_decay,
+                           capturable=fused, fused=True if fused else None)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=cfg.epochs)
     crit = nn.CrossEntropyLoss(label_smoothing=0.05)
+    step = training_step(model, opt, crit, xtr, ytr, cfg)
     g = torch.Generator(device="cpu").manual_seed(cfg.seed)
     curve = []
     start = time.perf_counter()
@@ -224,12 +284,10 @@ def train_one(name, data, cfg, device):
         losses = []
         perm = torch.randperm(len(xtr), generator=g).to(device)
         for idx in perm.split(cfg.batch_size):
-            opt.zero_grad(set_to_none=True)
-            loss = crit(model(xtr[idx]), ytr[idx])
-            losses.append(loss.detach())
-            loss.backward()
-            opt.step()
+            losses.append(step(idx))
         sched.step()
+        if cfg.train_graph and opt.param_groups[0]["lr"] is not lr:
+            raise RuntimeError("Scheduler replaced the captured learning-rate tensor")
         model.eval()
         if epoch == cfg.epochs - 1:
             acc, active = measure(model, xte, yte)
@@ -262,6 +320,10 @@ def parser():
     ap.add_argument("--datasets", nargs="+", choices=DATASETS, default=list(DATASETS))
     ap.add_argument("--hidden-dims", nargs="+", type=int, default=[256, 256, 128])
     ap.add_argument("--batch-size", type=int, default=128)
+    ap.add_argument("--input-features", type=int, default=784,
+                    help="Keep the highest-variance training pixels in the first layer")
+    ap.add_argument("--train-graph", action="store_true", help="Use a captured CUDA step with fused Adam")
+    ap.add_argument("--fused-adam", action="store_true", help="Use fused Adam without requiring graph replay")
     ap.add_argument("--lr", type=float, default=0.001)
     ap.add_argument("--dropout", type=float, default=0.2)
     ap.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
@@ -292,6 +354,10 @@ def configuration(args):
     device = next(k for k, v in available.items() if v) if args.device == "auto" else args.device
     if not available[device]:
         raise ValueError(f"Requested {device} is unavailable")
+    if not 1 <= args.input_features <= 784:
+        raise ValueError("Expected 1 to 784 input features")
+    if (args.train_graph or args.fused_adam) and device != "cuda":
+        raise ValueError("Fused training requires CUDA")
     source = hashlib.sha256()
     for name in ("study.py", "experiment.py", "records.py"):
         source.update(Path(__file__).with_name(name).read_bytes())
@@ -299,6 +365,8 @@ def configuration(args):
         "datasets": args.datasets, "sparsity": args.sparsity,
         "seed_ids": list(range(args.seed_start, args.seed_start + args.seeds)),
         "epochs": cfg.epochs, "batch_size": cfg.batch_size, "hidden_dims": cfg.hidden_dims,
+        "input_features": args.input_features, "train_graph": args.train_graph,
+        "optimizer": "fused Adam" if args.train_graph or args.fused_adam else "Adam",
         "lr": cfg.lr, "dropout": cfg.dropout, "weight_decay": cfg.weight_decay,
         "validation_size": args.validation_size, "split_seed": 2026 if args.validation_size else None,
         "evaluation": "validation" if args.validation_size else "test",
@@ -332,15 +400,20 @@ def run(args):
             if not cases:
                 continue
             data = load(name, device, args.data, args.validation_size, not args.offline)
+            compact, columns = compact_inputs(data, args.input_features)
             for fraction, seed in cases:
                 key = case_id(name, fraction, seed)
-                cfg = ExperimentConfig(hidden_dims=args.hidden_dims, epochs=args.epochs,
+                cfg = ExperimentConfig(input_dim=args.input_features, train_graph=args.train_graph,
+                                       fused_adam=args.fused_adam or args.train_graph,
+                                       hidden_dims=args.hidden_dims, epochs=args.epochs,
                                        batch_size=args.batch_size, lr=args.lr, dropout=args.dropout,
                                        sparsity=fraction, seed=seed, model_name=key)
-                model, row = train_one(name, data, cfg, device)
+                model, row = train_one(name, compact, cfg, device)
+                row["columns"] = columns
+                row["full_input_dense_macs"] = row["dense_macs"] + (784 - cfg.input_dim) * cfg.hidden_dims[0]
                 if args.checkpoints:
                     path = out.parent / (out.name + ".weights") / (key + ".pt")
-                    payload = {"config": asdict(cfg), "state": model.state_dict()}
+                    payload = {"config": asdict(cfg), "state": model.state_dict(), "columns": columns}
                     atomic_write(path, lambda file: torch.save(payload, file))
                     row["weights_sha256"] = digest(path)
                     del payload
@@ -348,8 +421,8 @@ def run(args):
                     layers = fold(model)
                     xs = data[2][:2000].cpu().numpy()
                     row["latency_us"] = {
-                        "dense": latency_us(layers, fraction, xs, False),
-                        "sparse_aware": latency_us(layers, fraction, xs, True),
+                        "dense": latency_us(layers, fraction, xs, False, columns=columns),
+                        "sparse_aware": latency_us(layers, fraction, xs, True, columns=columns),
                     }
                 del model
                 runs.append(row)
@@ -357,7 +430,7 @@ def run(args):
                 print(f"{key} accuracy={row['final_acc']:.4f} "
                       f"modeled_MACs={row['effective_macs']/row['dense_macs']:.3f} "
                       f"train+eval={row['train_eval_seconds']:.2f}s", flush=True)
-            del data
+            del data, compact
         return manifest(meta, runs)
 
 

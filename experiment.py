@@ -45,6 +45,8 @@ class ExperimentConfig:
     ops_per_multiply: float = 1.0   # relative FLOPs cost
     dropout: float = 0.2
     seed: int = SEED
+    train_graph: bool = False
+    fused_adam: bool = False
 
     def __post_init__(self):
         if self.hidden_dims is None:

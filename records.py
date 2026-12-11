@@ -90,10 +90,22 @@ def summarize(runs):
 
 
 def manifest(meta, runs):
+    selected = {}
+    for r in runs:
+        columns = r.get("columns")
+        if columns is not None:
+            if (len(columns) != meta["input_features"] or sorted(set(columns)) != columns
+                    or not all(type(c) is int and 0 <= c < 784 for c in columns)):
+                raise ValueError("Invalid input columns")
+            signature = hashlib.sha256(json.dumps(columns).encode()).hexdigest()
+            if selected.setdefault(r["dataset"], signature) != signature:
+                raise ValueError("Input columns changed between cases")
+        elif meta.get("input_features", 784) != 784:
+            raise ValueError("Missing input columns")
     done = {case_id(r["dataset"], r["sparsity"], r["seed"]) for r in runs}
     missing = [case_id(ds, f, s) for ds in meta["datasets"] for f in meta["sparsity"]
                for s in meta["seed_ids"] if case_id(ds, f, s) not in done]
-    return {"schema_version": 3, "meta": meta, "summary": summarize(runs),
+    return {"schema_version": 3, "meta": meta, "summary": summarize(runs), "column_sha256": selected,
             "runs": runs, "missing": missing, "complete": not missing}
 
 

@@ -14,7 +14,7 @@ from threadpoolctl import threadpool_info, threadpool_limits
 from experiment import ExperimentConfig, ResearchNet
 from inference import capture, dense_forward, folded_tensors, indexed_forward, input_skip, legacy_model
 from records import case_id, digest, save_json
-from study import DATASETS, dataset_hashes, fold, load, numpy_inference
+from study import DATASETS, dataset_hashes, fold, load, numpy_inference, with_columns
 
 
 def distribution(samples, batch):
@@ -71,6 +71,11 @@ def restore(path, row, device):
         raise ValueError("Mismatched model configuration")
     model = ResearchNet(cfg)
     model.load_state_dict(payload["state"])
+    if payload.get("columns") != row.get("columns"):
+        raise ValueError("Input column mismatch")
+    model.columns = payload.get("columns")
+    if model.columns is not None and len(model.columns) != cfg.input_dim:
+        raise ValueError("Incorrect number of checkpoint columns")
     return model.eval().to(device)
 
 
@@ -135,13 +140,16 @@ def cpu_benchmark(model, images, dataset, args):
     methods = {"dense": numpy_inference(layers, f, False),
                "indexed": numpy_inference(layers, f, True),
                "input_skip": input_skip(layers, f, background)}
+    columns = getattr(model, "columns", None)
+    methods = {name: with_columns(fn, columns) for name, fn in methods.items()}
     xs = images.numpy()
+    active = float(np.mean((xs if columns is None else xs[:, columns]) != background))
     refs = np.stack([methods["dense"](x) for x in xs])
     checks = {name: parity(refs, np.stack([fn(x) for x in xs])) for name, fn in methods.items()}
-    checks["dense_vs_model"] = parity(model(images).numpy(), refs)
+    checks["dense_vs_model"] = parity(model(images if columns is None else images[:, columns]).numpy(), refs)
     if not checks["dense_vs_model"]["passed"]:
         return {"backend": "cpu", "batch": 1, "reference": "dense", "checks": checks,
-                "raw_pixel_active": float(np.mean(xs != background)), "timings": {}}
+                "raw_pixel_active": active, "timings": {}}
     names = [k for k in methods if checks[k]["passed"]]
 
     def sample(name, i):
@@ -153,7 +161,7 @@ def cpu_benchmark(model, images, dataset, args):
 
     timing, _ = run_blocks(names, sample, args, 1, False)
     return {"backend": "cpu", "batch": 1, "reference": "dense", "checks": checks,
-            "raw_pixel_active": float(np.mean(xs != background)), "timings": timing}
+            "raw_pixel_active": active, "timings": timing}
 
 
 def cuda_benchmark(model, images, batch, args):
@@ -173,6 +181,10 @@ def cuda_benchmark(model, images, batch, args):
         methods["legacy_threshold"] = dense_forward(layers, f, "legacy")
         methods["exact_threshold"] = dense_forward(layers, f, "threshold")
         methods["indexed"] = indexed_forward(layers, f)
+    if getattr(model, "columns", None) is not None:
+        indices = torch.tensor(model.columns, device="cuda")
+        methods = {name: (lambda batch, fn=fn: fn(batch.index_select(1, indices)))
+                   for name, fn in methods.items()}
     setup, persistent, reserved = {}, {}, {}
     if args.graphs:
         for name in list(methods):
@@ -194,7 +206,7 @@ def cuda_benchmark(model, images, batch, args):
             output.append(fn(x).cpu())
         return torch.cat(output).numpy()
 
-    refs = predictions(model)
+    refs = predictions(methods["model"])
     legacy_refs = predictions(methods["legacy_model"]) if f != 1 else refs
     checks = {name: parity(legacy_refs if name.startswith("legacy_") else refs, predictions(fn))
               for name, fn in methods.items()}
@@ -285,6 +297,8 @@ def run(args):
         "inference_sha256": digest(Path(__file__).with_name("inference.py")),
         "dataset": args.dataset, "seed": args.seed, "evaluation": meta["evaluation"],
         "hidden_dims": meta["hidden_dims"], "sparsity": fractions, "images": len(images),
+        "input_features": meta.get("input_features", 784),
+        "input_boundary": "full image, including column selection when pruned",
         "warmup": args.warmup, "samples": args.samples, "blocks": args.blocks,
         "batches": args.batches, "backend": args.backend, "graphs": args.graphs,
         "triton": triton.__version__ if args.triton else None,
