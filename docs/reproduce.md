@@ -121,11 +121,13 @@ confirm_study --input-features 784 --hidden-dims 256 256 128 --sparsity 1 0.3 --
 confirm_study --input-features 640 --hidden-dims 256 256 128 --sparsity 1 0.4 --out runs/confirm-640-256.json
 confirm_study --input-features 784 --hidden-dims 1024 1024 512 --sparsity 1 --out runs/confirm-784-1024.json
 taskset -c 19 python -m sparsity_lab.predict_check --baseline runs/confirm-784-256.json \
-  --blocks 20 --warmup 100 --out runs/confirmation.json \
+  --blocks 20 --warmup 100 --compare-lookup --out runs/confirmation.json \
   runs/confirm-640-256.json runs/confirm-784-1024.json
 ```
 
 The last command requires the native extension and cached datasets. It verifies data and weight hashes, checks every class and logit against single-image CPU PyTorch, and rejects a change of more than one correct prediction per seed relative to the study's batched score. The reference normalizes the pixels independently of the optimized lookup table. Loading, reference evaluation and warmup occur outside timing.
+
+`--compare-lookup` also loads a separate copy of each network with the original NumPy array indexing and extra output copy. It requires byte-identical logits and matching fallback counts. The comparison isolates the Python wrapper changes. The native implementation is identical. Omit the flag to time just the current API. Ten networks are resident with the flag and five without it, so compare versions within the same run.
 
 Each timed call starts with one in-memory `uint8` image and ends when the API returns validated logits. The 20 blocks rotate model order and cover 500 images each. All settings see each test image once in the same order. Open the output in the explorer to switch between raw latency and modeled work. The latency chart uses the accuracy observed through the API, with one sample standard deviation across seeds. Median and p95 each use the median of the corresponding per-seed statistic. Fallback counts exclude verification and warmup.
 

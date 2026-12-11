@@ -18,6 +18,12 @@ Inference rows are median batch-one wall times over three seeds. CPU starts with
 
 [Five fresh test seeds](results/spark/confirmation.json) gave **98.702% MNIST and 90.258% Fashion-MNIST** at 640 pixels and 40% kept, versus 98.646% and 90.346% for full-input ReLU. This saves about 16% in the hidden-zero MAC model. The Fashion-MNIST difference of −0.088 points is smaller than its paired SD of 0.272 points. Width-1024 ReLU reached 98.910% and 91.020% at roughly 5.7–5.9× the modeled work.
 
+The [normalized-input CPU comparison](results/spark/final-cpu/README.md) on the five finalists confirmed the full-input, width-256 ReLU was fastest on every seed. Its MNIST and Fashion-MNIST medians were 12.35 and 21.09 µs. The 640-pixel top-40% network took 20.14 and 30.86 µs despite using fewer modeled MACs.
+
+The [compact CUDA sweep](results/spark/compact-memory/README.md) found a useful crossover. At width 1024, batch 128 and 10% kept, MNIST median time dropped from 904 to 344 µs and extra forward allocation from 1,032 to 614 KiB. Fused normalization passed 37/48 latency screens. Nine groups failed logit tolerance. The [eager guard](results/spark/README.md#what-does-a-close-cutoff-guard-cost) recovered all nine but repeated 41,996 of 57,600 timed batches and won 0/16 latency comparisons. Use the unfolded selector when logit agreement matters.
+
+For the [raw-image API](results/spark/README.md#raw-image-api), the final paired run reduced ReLU latency from 21.44 to **17.94 µs** on MNIST and 30.34 to **26.54 µs** on Fashion-MNIST. The wrappers returned identical bytes in all 500,000 comparisons. All eight width-256 groups passed the latency gate. The two width-1024 groups did not.
+
 ## Verified milestones
 
 | Commits | Outcome |
@@ -32,6 +38,8 @@ Inference rows are median batch-one wall times over three seeds. CPU starts with
 | `f7ef9a4`, `8221db9`, `c03456c`, `069bbfc` | Native CPU baselines, 90 architecture cases and optimized comparison on 360,000 timed images per method. |
 | `fd3c236`, `193851d`, `2b31deb`, `8dd0a3b`, `ad1503a` | Explorer, packaging, matched controls, reproduction guide, native build verification and loopback-only default. |
 | `0fe0936`, `94b6d07` | Single-image native API, end-to-end timing and an accuracy/latency explorer. Raw image smoke tests matched PyTorch on 2,570 predictions. |
+| `a3ae97e`, `4e06f04`, `ad54e3e` | 216 CUDA cases plus 48 matched cutoff-guard cases with counts for each fallback stage. |
+| `c1c2e31`, `f5462ea` | Five-seed CPU timing and 500,000 raw-image predictions with no class mismatches. The installed API reproduced the correct-image count for all 50 checkpoints. |
 
 ## Blocked / Needs Review
 

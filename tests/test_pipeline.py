@@ -112,7 +112,7 @@ def test_study_to_benchmark(tmp_path, monkeypatch, features):
                 expected = torch.cat([model(x[None]) for x in inputs]).numpy()
             assert benchmark.parity(expected, [predict(image.numpy()) for image in images])["passed"]
         initial_threads = torch.get_num_threads()
-        comparison = measure(path, [], tmp_path, blocks=7, warmup=1)
+        comparison = measure(path, [], tmp_path, blocks=7, warmup=1, compare_lookup=features == 32)
         assert comparison["raw_cpu"]["threads"] == 1 and torch.get_num_threads() == initial_threads
         kind, checked = read_document(json.dumps(comparison))
         assert kind == "comparison"
@@ -132,6 +132,11 @@ def test_study_to_benchmark(tmp_path, monkeypatch, features):
             with pytest.raises(ValueError):
                 read_document(json.dumps({**checked, "raw_cpu": {**checked["raw_cpu"], **change}}))
         observation = checked["settings"][0]["datasets"]["mnist"]["raw_cpu"][0]
+        if features == 32:
+            assert observation["identical_logits"] and "vs_indexed_lookup" in observation
+            assert observation["indexed_lookup"]["timed_fallbacks"] == observation["timed_fallbacks"]
+        else:
+            assert "indexed_lookup" not in observation
         for item in (
             {"seed": 9},
             {"correct": 8},

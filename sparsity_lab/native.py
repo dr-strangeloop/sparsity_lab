@@ -110,10 +110,12 @@ class NativePredictor:
         values = pixels.reshape(-1)
         if self._columns is not None:
             values = values[self._columns]
-        normalized = self._table[values]
+        # Both the full image and a column selection are flat uint8 indices.
+        normalized = self._table.take(values)
         # The native network owns mutable scratch buffers and a cutoff flag.
+        # Its return array and the PyTorch fallback output each own fresh storage.
         with self._lock:
-            logits = self._forward(normalized).copy()
+            logits = self._forward(normalized)
         if not np.isfinite(logits).all():
             raise FloatingPointError("Non-finite prediction")
         return logits

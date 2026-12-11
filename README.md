@@ -76,6 +76,8 @@ These short runs check the pipeline. Use the [full reproduction guide](docs/repr
 
 ## Predict one image on CPU
 
+For raw 28×28 images, the installed API took **17.94 µs on MNIST and 26.54 µs on Fashion-MNIST** with the full-input width-256 ReLU. This includes input validation, normalization and output checks. See [the paired measurements](results/spark/README.md#raw-image-api) or choose **DGX Spark · confirmation** in the explorer to compare median and p95 latency against accuracy.
+
 After the smoke run, install the optional extension with `python -m pip install ./native` from the same checkout. Load the model once and pass it raw grayscale pixels. This example uses an all-black image so it works without a dataset reader.
 
 ```python

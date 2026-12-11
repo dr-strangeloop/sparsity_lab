@@ -82,7 +82,9 @@ def test_predict_raw_pixels(tmp_path, dataset, keep, columns):
         np.testing.assert_allclose(actual, expected, atol=1e-5, rtol=1e-4)
     assert predict.fallbacks < len(inputs)
     prior = actual.copy()
-    predict(inputs[0])
+    other = predict(inputs[0])
+    assert not np.shares_memory(actual, other)
+    other.fill(0)
     np.testing.assert_array_equal(actual, prior)
 
 
@@ -102,6 +104,10 @@ def test_predict_tie_and_input_errors(tmp_path):
         for result in pool.map(predict, [pixels] * 12):
             np.testing.assert_array_equal(result, expected)
     assert predict.fallbacks == 12
+    first, second = predict(pixels), predict(pixels)
+    assert not np.shares_memory(first, second)
+    first.fill(0)
+    np.testing.assert_array_equal(second, expected)
 
 
 @pytest.mark.parametrize("columns", [[0, 0], [1, 0], [-1], [784], [True]])

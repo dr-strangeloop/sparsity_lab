@@ -283,3 +283,17 @@ The [six matched CPU reports](final-cpu/README.md) time the same 50 checkpoints 
 | 784 | 1024 | ReLU | 339.15 → 142.16 | 341.12 → 201.01 |
 
 All ten skip paths passed the latency screen against the matched dense loop. Among the skip paths, the 784-pixel width-256 ReLU was fastest on every seed for both datasets. The 640-pixel top-40% model used fewer modeled MACs but cost 63% more time on MNIST and 46% more on Fashion-MNIST. The full-input skip path already avoids black pixels. Selecting 640 columns and ranking hidden activations add work. Three top-k groups excluded unguarded NumPy variants after failed parity checks. The optimized native paths passed throughout.
+
+### Raw-image API
+
+The [installed predictor comparison](confirmation.json) starts with one in-memory 28×28 byte image. Timing includes shape and type validation, normalization, saved pixel selection, the native network, guarded fallbacks and finite-output checks. Each cell below shows the original wrapper → revised wrapper, in µs per call. Both use the same optimized C++ loop. The revision uses a one-dimensional lookup and returns the independent output directly, saving a second copy.
+
+| Pixels | Width | Keep | MNIST median | Fashion-MNIST median | Revised p95, MNIST / Fashion |
+|---:|---:|---|---:|---:|---:|
+| 784 | 256 | ReLU | 21.44 → 17.94 | 30.34 → 26.54 | 20.19 / 31.65 |
+| 784 | 256 | 30% | 32.46 → 28.96 | 42.05 → 37.86 | 36.56 / 48.63 |
+| 640 | 256 | ReLU | 21.97 → 18.85 | 30.30 → 27.17 | 21.07 / 31.68 |
+| 640 | 256 | 40% | 28.32 → 25.14 | 39.34 → 36.13 | 31.39 / 45.39 |
+| 784 | 1024 | ReLU | 154.05 → 147.79 | 210.16 → 204.31 | 163.91 / 229.60 |
+
+The two wrappers returned byte-identical logits on all 500,000 checks and made the same 2,164 timed fallbacks per wrapper. Every predicted class matched single-image CPU PyTorch. Maximum absolute logit error was 0.00000644. All 50 checkpoints reproduced the study's correct-image counts. Both versions saw the same data in 20 rotated blocks of 500 calls per seed on core 19. The revised path passed the latency screen in all eight width-256 groups. Neither width-1024 group cleared it. The table reports the median of the five seed statistics for each metric. See the [commands and timing boundaries](../../docs/reproduce.md#confirm-selected-models-and-time-raw-images).

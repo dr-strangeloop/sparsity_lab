@@ -235,11 +235,13 @@ def test_normalized_cpu_finalists():
 
 def test_raw_api_uses_the_same_held_out_checkpoints():
     from sparsity_lab.explorer import prediction_rows, read_document
+    from sparsity_lab.report import paired_evidence
 
     kind, doc = read_document((SPARK / "confirmation.json").read_bytes())
     assert kind == "comparison" and doc["raw_cpu"]["threads"] == 1
     assert doc["raw_cpu"]["affinity"] == [19]
     assert doc["raw_cpu"]["blocks"] == 20 and doc["raw_cpu"]["warmup"] == 100
+    assert doc["raw_cpu"]["compare_lookup"]
     samples = fallbacks = 0
     for ds in ("mnist", "fashion"):
         assert len(prediction_rows(doc, ds)) == 5
@@ -248,12 +250,17 @@ def test_raw_api_uses_the_same_held_out_checkpoints():
             source = read(f"final-cpu/bench-final-cpu-{stem}-{ds}.json")
             case = next(c for c in source["cases"] if c["sparsity"] == setting["keep"])
             records = setting["datasets"][ds]["raw_cpu"]
+            passed = paired_evidence(records, "vs_indexed_lookup", 20)["passes_latency_gate"]
+            assert passed == (setting["hidden_dims"][0] == 256)
             assert [r["weights_sha256"] for r in records] == case["weights_sha256"]
             timed = case["timings"]["native_both_opt"]["timed_fallbacks"]
             assert [r["timed_fallbacks"] for r in records] == timed
             for r in records:
                 assert r["check"]["examples"] == 10000 and r["check"]["max_abs_error"] < 6.5e-6
                 assert r["correct"] == round(r["study_accuracy"] * 10000)
+                assert (
+                    r["identical_logits"] and r["indexed_lookup"]["timed_fallbacks"] == r["timed_fallbacks"]
+                )
                 samples += r["check"]["examples"]
                 fallbacks += r["timed_fallbacks"]
     assert (samples, fallbacks) == (500000, 2164)

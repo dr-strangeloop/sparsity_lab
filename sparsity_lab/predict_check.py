@@ -11,14 +11,32 @@ import torch
 from threadpoolctl import threadpool_info, threadpool_limits
 
 from sparsity_lab import native
-from sparsity_lab.benchmark import parity, restore, run_blocks
+from sparsity_lab.benchmark import comparison, parity, restore, run_blocks
 from sparsity_lab.compare import compare, read_cases
 from sparsity_lab.records import digest, save_json
 from sparsity_lab.study import DATASETS, dataset, dataset_hashes
 
 
+class _IndexedLookup(native.NativePredictor):
+    """Original f5462ea input lookup and output copy, retained only as a timing control."""
+
+    def __call__(self, pixels):
+        pixels = np.asarray(pixels)
+        if pixels.dtype != np.uint8 or pixels.shape != (28, 28):
+            raise ValueError("Expected one 28×28 uint8 image")
+        values = pixels.reshape(-1)
+        if self._columns is not None:
+            values = values[self._columns]
+        normalized = self._table[values]
+        with self._lock:
+            logits = self._forward(normalized).copy()
+        if not np.isfinite(logits).all():
+            raise FloatingPointError("Non-finite prediction")
+        return logits
+
+
 @torch.inference_mode()
-def check_case(path, row, images, normalized, labels):
+def check_case(path, row, images, normalized, labels, *, control=None):
     if row["evaluation_samples"] != len(images):
         raise ValueError("Wrong test split size")
     model = restore(path, row, "cpu")
@@ -26,6 +44,10 @@ def check_case(path, row, images, normalized, labels):
     inputs = normalized if model.columns is None else normalized[:, model.columns]
     expected = torch.cat([model(x[None]) for x in inputs]).numpy()
     actual = np.stack([predict(pixels) for pixels in images])
+    if control is not None:
+        previous = np.stack([control(pixels) for pixels in images])
+        if previous.tobytes() != actual.tobytes() or predict.fallbacks != control.fallbacks:
+            raise ValueError("Lookup changed logits or fallback counts")
     check = parity(expected, actual)
     if not check["passed"]:
         raise ValueError(f"Raw predictor parity failure for {model.config.model_name}: {check}")
@@ -63,16 +85,16 @@ def time_predictors(predictors, images, blocks, warmup):
     }
 
 
-def measure(baseline, alternatives, data, blocks=20, warmup=100):
+def measure(baseline, alternatives, data, blocks=20, warmup=100, *, compare_lookup=False):
     threads = torch.get_num_threads()
     try:
         torch.set_num_threads(1)
-        return _measure(baseline, alternatives, data, blocks, warmup)
+        return _measure(baseline, alternatives, data, blocks, warmup, compare_lookup)
     finally:
         torch.set_num_threads(threads)
 
 
-def _measure(baseline, alternatives, data, blocks, warmup):
+def _measure(baseline, alternatives, data, blocks, warmup, compare_lookup):
     result = compare(baseline, alternatives)
     protocol = result["protocol"]
     if protocol["evaluation"] != "test" or protocol["validation_size"] != 0:
@@ -93,6 +115,7 @@ def _measure(baseline, alternatives, data, blocks, warmup):
     with threadpool_limits(limits=1):
         result["raw_cpu"] = {
             "method": "load_predictor",
+            "compare_lookup": compare_lookup,
             "warmup": warmup,
             "blocks": blocks,
             "arch": platform.machine(),
@@ -123,8 +146,13 @@ def _measure(baseline, alternatives, data, blocks, warmup):
                 for i, setting in enumerate(result["settings"]):
                     name = setting["study"]
                     row = cases[name][ds, setting["keep"], seed]
+                    control = None
+                    if compare_lookup:
+                        base = native.load_predictor(paths[name], dataset=ds, seed=seed, keep=setting["keep"])
+                        control = _IndexedLookup(base._forward, base._table, base._columns)
+                        predictors[f"control-{i}"] = control
                     predictors[str(i)], checks[str(i)] = check_case(
-                        paths[name], row, images, normalized, labels
+                        paths[name], row, images, normalized, labels, control=control
                     )
                 load = {"dataset": ds, "seed": seed}
                 if hasattr(os, "getloadavg"):
@@ -135,9 +163,17 @@ def _measure(baseline, alternatives, data, blocks, warmup):
                 result["raw_cpu"]["load_average"].append(load)
                 for i, setting in enumerate(result["settings"]):
                     score = setting["datasets"][ds]
+                    if compare_lookup:
+                        old = timings[f"control-{i}"]
+                        new = timings[str(i)]
+                        if new["timed_fallbacks"] != old["timed_fallbacks"]:
+                            raise ValueError("Lookup changed timed fallbacks")
+                        new["indexed_lookup"] = old
+                        new["vs_indexed_lookup"] = comparison(old["wall"], new["wall"])
+                        new["identical_logits"] = True
                     score.setdefault("raw_cpu", []).append({**checks[str(i)], **timings[str(i)]})
                 print(
-                    f"{ds} seed={seed} verified and timed {len(predictors)} settings × {len(images)} images",
+                    f"{ds} seed={seed} verified and timed {len(predictors)} paths × {len(images)} images",
                     flush=True,
                 )
     if any(digest(path) != result["input_sha256"][name] for name, path in paths.items()):
@@ -152,11 +188,24 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--blocks", type=int, default=20)
     parser.add_argument("--warmup", type=int, default=100)
+    parser.add_argument(
+        "--compare-lookup", action="store_true", help="Pair with the original NumPy lookup and copy"
+    )
     parser.add_argument("studies", nargs="*", type=Path)
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Choose a new output path")
-    save_json(args.out, measure(args.baseline, args.studies, args.data, args.blocks, args.warmup))
+    save_json(
+        args.out,
+        measure(
+            args.baseline,
+            args.studies,
+            args.data,
+            args.blocks,
+            args.warmup,
+            compare_lookup=args.compare_lookup,
+        ),
+    )
 
 
 if __name__ == "__main__":
