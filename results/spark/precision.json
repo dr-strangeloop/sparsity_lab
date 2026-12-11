@@ -1,0 +1,4061 @@
+{
+  "description": "Three seeds per cell. Accuracy uses all 5,000 validation examples at each shape. Wall time from pinned FP32 host input to host FP32 logits with casts. Weights and BatchNorm state cast once. Medians over seed medians. Counts refer to predictions, not independent images across models.",
+  "studies": [
+    {
+      "precision_schema": 1,
+      "complete": true,
+      "study_sha256": "f1d0fdf3e72e012f3f7fa04a4f40690e33d156c09e48a4ef9703b62a378f69c2",
+      "source_sha256": "ff2fcede7acadf9467560f8066c1dfef5196a1dffd33379f8d54dafa021d1c4e",
+      "benchmark_sha256": "d191a023522824acc5d7cba09ab9268bdae9fe7e3cc424d17e6fb61cbe5b24ef",
+      "device": "NVIDIA GB10",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "bf16_reduced_precision_reduction": true,
+      "evaluation": "validation",
+      "hidden_dims": [
+        256,
+        256,
+        128
+      ],
+      "input_features": 784,
+      "blocks": 8,
+      "samples": 100,
+      "warmup": 30,
+      "batches": [
+        1,
+        32,
+        128,
+        512
+      ],
+      "margin_pp": 0.2,
+      "protocol": "FP32 pinned host input to FP32 host logits. Casts included. Full split per batch size. Extra forward bytes exclude resident weights and input buffers. FP32 checked at study batch 2000.",
+      "raw_sha256": "284c88a1afe48df2ba24e262920faa44048868027b3f64f41012329b5431c18c",
+      "cells": [
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 3,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 271.129,
+            "bf16": 277.169
+          },
+          "lost": 2,
+          "gained": 1,
+          "max_logit_error": 0.03869938850402832,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            1.010986727358797,
+            1.018500665818344,
+            1.0201552745600846
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "597a774e66228b1286adcf21de3f7d4ed9f9326a2db4169fd028aad4c53e2713",
+            "67ca7cb96a7f6ac7c2d99fef00c61a20af4ccbe6f84752d31df7b3d50c89a545",
+            "7273ee16ecd8f35097a9d44a5d63f8e603bea2622750584efb2dda26809dc058"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 4096,
+            "median_wall_p95_us": 284.0114,
+            "median_device_us": 237.92000114917755,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 5120,
+            "median_wall_p95_us": 289.2658,
+            "median_device_us": 244.07999962568283,
+            "mean_accuracy_pct": 98.76
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 3,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 339.625,
+            "bf16": 282.561
+          },
+          "lost": 2,
+          "gained": 1,
+          "max_logit_error": 0.038698673248291016,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.843657125114368,
+            0.8352291970436063,
+            0.8438171718495134
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "597a774e66228b1286adcf21de3f7d4ed9f9326a2db4169fd028aad4c53e2713",
+            "67ca7cb96a7f6ac7c2d99fef00c61a20af4ccbe6f84752d31df7b3d50c89a545",
+            "7273ee16ecd8f35097a9d44a5d63f8e603bea2622750584efb2dda26809dc058"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 67584,
+            "median_wall_p95_us": 350.1834,
+            "median_device_us": 297.5359857082367,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 84992,
+            "median_wall_p95_us": 294.973,
+            "median_device_us": 249.439999461174,
+            "mean_accuracy_pct": 98.76
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 3,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 326.121,
+            "bf16": 283.241
+          },
+          "lost": 2,
+          "gained": 1,
+          "max_logit_error": 0.03869915008544922,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.8784249979621613,
+            0.8710165130570631,
+            0.8733184769447594
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "597a774e66228b1286adcf21de3f7d4ed9f9326a2db4169fd028aad4c53e2713",
+            "67ca7cb96a7f6ac7c2d99fef00c61a20af4ccbe6f84752d31df7b3d50c89a545",
+            "7273ee16ecd8f35097a9d44a5d63f8e603bea2622750584efb2dda26809dc058"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 264192,
+            "median_wall_p95_us": 336.75385,
+            "median_device_us": 281.71199560165405,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 333824,
+            "median_wall_p95_us": 294.0442,
+            "median_device_us": 246.97600305080414,
+            "mean_accuracy_pct": 98.76
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 3,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 678.9780000000001,
+            "bf16": 284.945
+          },
+          "lost": 2,
+          "gained": 1,
+          "max_logit_error": 0.038697004318237305,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.28586652479484626,
+            0.28617876036729717,
+            0.2910436124077213
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "597a774e66228b1286adcf21de3f7d4ed9f9326a2db4169fd028aad4c53e2713",
+            "67ca7cb96a7f6ac7c2d99fef00c61a20af4ccbe6f84752d31df7b3d50c89a545",
+            "7273ee16ecd8f35097a9d44a5d63f8e603bea2622750584efb2dda26809dc058"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1050624,
+            "median_wall_p95_us": 1039.81185,
+            "median_device_us": 300.9440004825592,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1329152,
+            "median_wall_p95_us": 297.41299999999995,
+            "median_device_us": 212.68799901008606,
+            "mean_accuracy_pct": 98.76
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 6,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 495.658,
+            "bf16": 502.97
+          },
+          "lost": 4,
+          "gained": 2,
+          "max_logit_error": 0.5265864133834839,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.02,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            1.016083234528014,
+            1.013772929591998,
+            1.0190811125020152
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "31049f5b73142b7ac790ca6d3fba7e9d9c2c207403af570161a1e64c2790f843",
+            "fb60478364c23bff5eca5b9ffc17f95335faae65e431953d993d6d7bc6b632d1",
+            "596d35bec8739163b9d5ac7070b43073f49f854fdecafeb6664013ee6a0e4738"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 7168,
+            "median_wall_p95_us": 507.06425,
+            "median_device_us": 460.6720060110092,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 7680,
+            "median_wall_p95_us": 515.17,
+            "median_device_us": 467.8399860858917,
+            "mean_accuracy_pct": 98.75333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 6,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 563.7539999999999,
+            "bf16": 513.9939999999999
+          },
+          "lost": 4,
+          "gained": 2,
+          "max_logit_error": 0.5265863537788391,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.02,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.8995516179838159,
+            0.904771064176326,
+            0.9013528918202357
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "31049f5b73142b7ac790ca6d3fba7e9d9c2c207403af570161a1e64c2790f843",
+            "fb60478364c23bff5eca5b9ffc17f95335faae65e431953d993d6d7bc6b632d1",
+            "596d35bec8739163b9d5ac7070b43073f49f854fdecafeb6664013ee6a0e4738"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 173568,
+            "median_wall_p95_us": 581.8475999999999,
+            "median_device_us": 520.4799771308899,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 169984,
+            "median_wall_p95_us": 524.23225,
+            "median_device_us": 478.91199588775635,
+            "mean_accuracy_pct": 98.75333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 6,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 548.906,
+            "bf16": 517.37
+          },
+          "lost": 4,
+          "gained": 2,
+          "max_logit_error": 0.5265862345695496,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.02,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.9463462802143312,
+            0.9437201554062337,
+            0.9288323056274879
+          ],
+          "wins_by_seed": [
+            7,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "31049f5b73142b7ac790ca6d3fba7e9d9c2c207403af570161a1e64c2790f843",
+            "fb60478364c23bff5eca5b9ffc17f95335faae65e431953d993d6d7bc6b632d1",
+            "596d35bec8739163b9d5ac7070b43073f49f854fdecafeb6664013ee6a0e4738"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 694272,
+            "median_wall_p95_us": 564.5076,
+            "median_device_us": 505.47200441360474,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 678912,
+            "median_wall_p95_us": 532.7372,
+            "median_device_us": 479.42399978637695,
+            "mean_accuracy_pct": 98.75333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 4,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1012.3555,
+            "bf16": 516.4975
+          },
+          "lost": 3,
+          "gained": 1,
+          "max_logit_error": 0.46625763177871704,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.02,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.4011108065050447,
+            0.3865743458710092,
+            0.36049332754328905
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "31049f5b73142b7ac790ca6d3fba7e9d9c2c207403af570161a1e64c2790f843",
+            "fb60478364c23bff5eca5b9ffc17f95335faae65e431953d993d6d7bc6b632d1",
+            "596d35bec8739163b9d5ac7070b43073f49f854fdecafeb6664013ee6a0e4738"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2777088,
+            "median_wall_p95_us": 1372.2641999999998,
+            "median_device_us": 636.0159814357758,
+            "mean_accuracy_pct": 98.76666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2715648,
+            "median_wall_p95_us": 548.726,
+            "median_device_us": 441.71199202537537,
+            "mean_accuracy_pct": 98.75333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.06,
+          "delta_sd_pp": 0.034641016151377546,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 18,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 495.698,
+            "bf16": 503.37
+          },
+          "lost": 13,
+          "gained": 4,
+          "max_logit_error": 2.097092866897583,
+          "accuracy_delta_pp_by_seed": [
+            -0.08,
+            -0.08,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            1.0039132908663009,
+            1.0143798251275258,
+            1.0153795303454827
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "279bba47274ca1179d89b2a86eddcbceaf17bd9ae9763a6c454c68931667da29",
+            "dd0b6710855703551b8fca1a0d1be6153bac7d7ae4eda0cde59c12710abd9493",
+            "83cab934c45cc63f8456a2d529221d0576c886f0b24aebb987501d59f25d9167"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 7168,
+            "median_wall_p95_us": 507.522,
+            "median_device_us": 459.9040001630783,
+            "mean_accuracy_pct": 98.2
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 7680,
+            "median_wall_p95_us": 514.5148,
+            "median_device_us": 467.50399470329285,
+            "mean_accuracy_pct": 98.14
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.06,
+          "delta_sd_pp": 0.034641016151377546,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 18,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 564.8015,
+            "bf16": 514.9214999999999
+          },
+          "lost": 13,
+          "gained": 4,
+          "max_logit_error": 2.097092628479004,
+          "accuracy_delta_pp_by_seed": [
+            -0.08,
+            -0.08,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.9070486447365093,
+            0.9062612424431793,
+            0.9081975162715281
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "279bba47274ca1179d89b2a86eddcbceaf17bd9ae9763a6c454c68931667da29",
+            "dd0b6710855703551b8fca1a0d1be6153bac7d7ae4eda0cde59c12710abd9493",
+            "83cab934c45cc63f8456a2d529221d0576c886f0b24aebb987501d59f25d9167"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 167424,
+            "median_wall_p95_us": 580.7076,
+            "median_device_us": 522.0319926738739,
+            "mean_accuracy_pct": 98.2
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 166912,
+            "median_wall_p95_us": 527.3972,
+            "median_device_us": 479.15199398994446,
+            "mean_accuracy_pct": 98.14
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.06,
+          "delta_sd_pp": 0.034641016151377546,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 18,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 548.594,
+            "bf16": 516.4580000000001
+          },
+          "lost": 13,
+          "gained": 4,
+          "max_logit_error": 2.097092628479004,
+          "accuracy_delta_pp_by_seed": [
+            -0.08,
+            -0.08,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.9523138788737611,
+            0.9281958029941187,
+            0.9412780974091941
+          ],
+          "wins_by_seed": [
+            6,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "279bba47274ca1179d89b2a86eddcbceaf17bd9ae9763a6c454c68931667da29",
+            "dd0b6710855703551b8fca1a0d1be6153bac7d7ae4eda0cde59c12710abd9493",
+            "83cab934c45cc63f8456a2d529221d0576c886f0b24aebb987501d59f25d9167"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 668160,
+            "median_wall_p95_us": 567.93715,
+            "median_device_us": 505.5999755859375,
+            "mean_accuracy_pct": 98.2
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 666112,
+            "median_wall_p95_us": 534.5868,
+            "median_device_us": 478.4959852695465,
+            "mean_accuracy_pct": 98.14
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.06,
+          "delta_sd_pp": 0.04,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 16,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1010.6915,
+            "bf16": 516.482
+          },
+          "lost": 12,
+          "gained": 3,
+          "max_logit_error": 2.097092628479004,
+          "accuracy_delta_pp_by_seed": [
+            -0.1,
+            -0.06,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.3546717617567105,
+            0.38026429410437745,
+            0.39002666292741806
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "279bba47274ca1179d89b2a86eddcbceaf17bd9ae9763a6c454c68931667da29",
+            "dd0b6710855703551b8fca1a0d1be6153bac7d7ae4eda0cde59c12710abd9493",
+            "83cab934c45cc63f8456a2d529221d0576c886f0b24aebb987501d59f25d9167"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2672640,
+            "median_wall_p95_us": 1447.7961999999995,
+            "median_device_us": 634.799987077713,
+            "mean_accuracy_pct": 98.2
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2663424,
+            "median_wall_p95_us": 534.8819999999998,
+            "median_device_us": 441.66399538517,
+            "mean_accuracy_pct": 98.14
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333334,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 7,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 271.393,
+            "bf16": 278.009
+          },
+          "lost": 1,
+          "gained": 3,
+          "max_logit_error": 0.04927349090576172,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.02,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            1.0253115756964246,
+            1.0242252472321536,
+            1.0299231926800028
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "324cfb9118b2868537bf02e0b33b2b01e00e3e4bde46dffd93f9bc22817ff4f7",
+            "5328f9c64ef762076e96c17350f03f80d2bc021a5478aaf287a2193db6e51a2c",
+            "13072e95267b2eefe1f23fedc5120c5688e2e1e04afa044647b53d02f75bb11f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 4096,
+            "median_wall_p95_us": 282.5482,
+            "median_device_us": 238.24000358581543,
+            "mean_accuracy_pct": 90.6
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 5120,
+            "median_wall_p95_us": 289.50419999999997,
+            "median_device_us": 244.84799802303314,
+            "mean_accuracy_pct": 90.61333333333333
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333334,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 7,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 339.201,
+            "bf16": 283.185
+          },
+          "lost": 1,
+          "gained": 3,
+          "max_logit_error": 0.049272775650024414,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.02,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.8342349218897752,
+            0.8406394579405106,
+            0.843530180003487
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "324cfb9118b2868537bf02e0b33b2b01e00e3e4bde46dffd93f9bc22817ff4f7",
+            "5328f9c64ef762076e96c17350f03f80d2bc021a5478aaf287a2193db6e51a2c",
+            "13072e95267b2eefe1f23fedc5120c5688e2e1e04afa044647b53d02f75bb11f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 67584,
+            "median_wall_p95_us": 350.15155,
+            "median_device_us": 292.57600009441376,
+            "mean_accuracy_pct": 90.6
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 84992,
+            "median_wall_p95_us": 293.781,
+            "median_device_us": 249.95200335979462,
+            "mean_accuracy_pct": 90.61333333333333
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333334,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 7,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 321.80899999999997,
+            "bf16": 283.56100000000004
+          },
+          "lost": 1,
+          "gained": 3,
+          "max_logit_error": 0.04927384853363037,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.02,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.8776529709292686,
+            0.8771700008220713,
+            0.8793045033651239
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "324cfb9118b2868537bf02e0b33b2b01e00e3e4bde46dffd93f9bc22817ff4f7",
+            "5328f9c64ef762076e96c17350f03f80d2bc021a5478aaf287a2193db6e51a2c",
+            "13072e95267b2eefe1f23fedc5120c5688e2e1e04afa044647b53d02f75bb11f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 264192,
+            "median_wall_p95_us": 335.8866,
+            "median_device_us": 275.519996881485,
+            "mean_accuracy_pct": 90.6
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 333824,
+            "median_wall_p95_us": 295.3466,
+            "median_device_us": 247.23200500011444,
+            "mean_accuracy_pct": 90.61333333333333
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 5,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 746.3465,
+            "bf16": 286.001
+          },
+          "lost": 1,
+          "gained": 2,
+          "max_logit_error": 0.04794144630432129,
+          "accuracy_delta_pp_by_seed": [
+            -0.02,
+            0.02,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.2510888514542608,
+            0.2503060919703573,
+            0.2499127169559412
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "324cfb9118b2868537bf02e0b33b2b01e00e3e4bde46dffd93f9bc22817ff4f7",
+            "5328f9c64ef762076e96c17350f03f80d2bc021a5478aaf287a2193db6e51a2c",
+            "13072e95267b2eefe1f23fedc5120c5688e2e1e04afa044647b53d02f75bb11f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1050624,
+            "median_wall_p95_us": 1199.39455,
+            "median_device_us": 301.31199955940247,
+            "mean_accuracy_pct": 90.6
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1329152,
+            "median_wall_p95_us": 301.15459999999996,
+            "median_device_us": 212.96000480651855,
+            "mean_accuracy_pct": 90.60666666666667
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 26,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 496.06550000000004,
+            "bf16": 503.9855
+          },
+          "lost": 10,
+          "gained": 9,
+          "max_logit_error": 0.6344729065895081,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            -0.02,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            1.0301995581047356,
+            1.0192247047414458,
+            1.011181157752429
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "bc425568c2468e81e85902ca06b818f3ab82d40e8a2dce9e5f77c455f611ffe0",
+            "2509db5fc8f177a1d1a6e30a81b18fbba6586395a47c301f96902caf636276cb",
+            "149052034b8ac806d25d394dd440e88a2c37abd5b88caeb00d1bb586bdd48c12"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 7168,
+            "median_wall_p95_us": 507.6316,
+            "median_device_us": 460.9120041131973,
+            "mean_accuracy_pct": 90.29333333333334
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 7680,
+            "median_wall_p95_us": 515.8284,
+            "median_device_us": 468.3679938316345,
+            "mean_accuracy_pct": 90.28666666666666
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 26,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 564.306,
+            "bf16": 515.594
+          },
+          "lost": 10,
+          "gained": 9,
+          "max_logit_error": 0.6344724893569946,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            -0.02,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.9062510107888593,
+            0.9141235272677288,
+            0.9035570869947851
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "bc425568c2468e81e85902ca06b818f3ab82d40e8a2dce9e5f77c455f611ffe0",
+            "2509db5fc8f177a1d1a6e30a81b18fbba6586395a47c301f96902caf636276cb",
+            "149052034b8ac806d25d394dd440e88a2c37abd5b88caeb00d1bb586bdd48c12"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 173568,
+            "median_wall_p95_us": 581.3267999999999,
+            "median_device_us": 521.8240022659302,
+            "mean_accuracy_pct": 90.29333333333334
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 169984,
+            "median_wall_p95_us": 526.73955,
+            "median_device_us": 480.3680032491684,
+            "mean_accuracy_pct": 90.28666666666666
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 26,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 548.0495,
+            "bf16": 517.8895
+          },
+          "lost": 10,
+          "gained": 9,
+          "max_logit_error": 0.6344727873802185,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            -0.02,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.9395013999385998,
+            0.9361187329393978,
+            0.9318733003511577
+          ],
+          "wins_by_seed": [
+            7,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "bc425568c2468e81e85902ca06b818f3ab82d40e8a2dce9e5f77c455f611ffe0",
+            "2509db5fc8f177a1d1a6e30a81b18fbba6586395a47c301f96902caf636276cb",
+            "149052034b8ac806d25d394dd440e88a2c37abd5b88caeb00d1bb586bdd48c12"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 694272,
+            "median_wall_p95_us": 564.8979999999999,
+            "median_device_us": 505.18399477005005,
+            "mean_accuracy_pct": 90.29333333333334
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 678912,
+            "median_wall_p95_us": 528.8115999999999,
+            "median_device_us": 480.01599311828613,
+            "mean_accuracy_pct": 90.28666666666666
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.04,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 25,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1028.3075,
+            "bf16": 517.098
+          },
+          "lost": 9,
+          "gained": 9,
+          "max_logit_error": 0.6703066825866699,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            -0.04,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.35479576764744425,
+            0.3735457911755596,
+            0.35496651132781876
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "bc425568c2468e81e85902ca06b818f3ab82d40e8a2dce9e5f77c455f611ffe0",
+            "2509db5fc8f177a1d1a6e30a81b18fbba6586395a47c301f96902caf636276cb",
+            "149052034b8ac806d25d394dd440e88a2c37abd5b88caeb00d1bb586bdd48c12"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2777088,
+            "median_wall_p95_us": 1505.9121999999988,
+            "median_device_us": 635.6320083141327,
+            "mean_accuracy_pct": 90.29333333333334
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2715648,
+            "median_wall_p95_us": 540.3804,
+            "median_device_us": 443.03999841213226,
+            "mean_accuracy_pct": 90.29333333333334
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 46,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 495.77750000000003,
+            "bf16": 503.49
+          },
+          "lost": 19,
+          "gained": 17,
+          "max_logit_error": 1.825852632522583,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            -0.04,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            1.0160352522610057,
+            1.01045638090674,
+            1.0149662466964153
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "4b3e9d69930278a8e4875703076599cf61a0cda1a6d5723253ee2d5eec6762f5",
+            "bcc3383d899b14db015fe82c29165464fc25559e15122fecfc408f072779f7c6",
+            "3b3c1a6185a6444716df888c582d585fc868806b68ea49bafa93f706121d8283"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 7168,
+            "median_wall_p95_us": 507.23555,
+            "median_device_us": 460.4319930076599,
+            "mean_accuracy_pct": 89.50666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 7680,
+            "median_wall_p95_us": 514.0563999999999,
+            "median_device_us": 468.06401014328003,
+            "mean_accuracy_pct": 89.49333333333334
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 46,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 563.538,
+            "bf16": 515.2255
+          },
+          "lost": 19,
+          "gained": 17,
+          "max_logit_error": 1.825852394104004,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            -0.04,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.9130714652260306,
+            0.9041630839874433,
+            0.9104234673221414
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "4b3e9d69930278a8e4875703076599cf61a0cda1a6d5723253ee2d5eec6762f5",
+            "bcc3383d899b14db015fe82c29165464fc25559e15122fecfc408f072779f7c6",
+            "3b3c1a6185a6444716df888c582d585fc868806b68ea49bafa93f706121d8283"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 167424,
+            "median_wall_p95_us": 581.9292,
+            "median_device_us": 519.6160078048706,
+            "mean_accuracy_pct": 89.50666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 166912,
+            "median_wall_p95_us": 528.8068,
+            "median_device_us": 480.25600612163544,
+            "mean_accuracy_pct": 89.49333333333334
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 46,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 548.906,
+            "bf16": 517.426
+          },
+          "lost": 19,
+          "gained": 17,
+          "max_logit_error": 1.825852632522583,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            -0.04,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.9326344581924341,
+            0.9502692108325361,
+            0.9313174893689548
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "4b3e9d69930278a8e4875703076599cf61a0cda1a6d5723253ee2d5eec6762f5",
+            "bcc3383d899b14db015fe82c29165464fc25559e15122fecfc408f072779f7c6",
+            "3b3c1a6185a6444716df888c582d585fc868806b68ea49bafa93f706121d8283"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 668160,
+            "median_wall_p95_us": 565.0604,
+            "median_device_us": 504.89598512649536,
+            "mean_accuracy_pct": 89.50666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 666112,
+            "median_wall_p95_us": 526.9948,
+            "median_device_us": 479.39200699329376,
+            "mean_accuracy_pct": 89.49333333333334
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.034641016151377546,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 47,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1025.5235,
+            "bf16": 517.986
+          },
+          "lost": 18,
+          "gained": 18,
+          "max_logit_error": 1.818040132522583,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.04,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.35401841867776945,
+            0.3397597603377726,
+            0.36218858427759354
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "4b3e9d69930278a8e4875703076599cf61a0cda1a6d5723253ee2d5eec6762f5",
+            "bcc3383d899b14db015fe82c29165464fc25559e15122fecfc408f072779f7c6",
+            "3b3c1a6185a6444716df888c582d585fc868806b68ea49bafa93f706121d8283"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2672640,
+            "median_wall_p95_us": 1513.8274499999998,
+            "median_device_us": 636.5920007228851,
+            "mean_accuracy_pct": 89.50666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2663424,
+            "median_wall_p95_us": 535.3148,
+            "median_device_us": 443.6799883842468,
+            "mean_accuracy_pct": 89.50666666666666
+          }
+        }
+      ]
+    },
+    {
+      "precision_schema": 1,
+      "complete": true,
+      "study_sha256": "1dccbda01b64dc1ddef7fea6b2d83008f09a8a316bd9d7427d58f40ee8e10631",
+      "source_sha256": "ff2fcede7acadf9467560f8066c1dfef5196a1dffd33379f8d54dafa021d1c4e",
+      "benchmark_sha256": "d191a023522824acc5d7cba09ab9268bdae9fe7e3cc424d17e6fb61cbe5b24ef",
+      "device": "NVIDIA GB10",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "bf16_reduced_precision_reduction": true,
+      "evaluation": "validation",
+      "hidden_dims": [
+        512,
+        512,
+        256
+      ],
+      "input_features": 784,
+      "blocks": 8,
+      "samples": 100,
+      "warmup": 30,
+      "batches": [
+        1,
+        32,
+        128,
+        512
+      ],
+      "margin_pp": 0.2,
+      "protocol": "FP32 pinned host input to FP32 host logits. Casts included. Full split per batch size. Extra forward bytes exclude resident weights and input buffers. FP32 checked at study batch 2000.",
+      "raw_sha256": "98ebbb9d93a2e92bb571ec3e580d974f2ef26f3545d1f16753d70b0c63114b8c",
+      "cells": [
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 1,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 284.929,
+            "bf16": 276.673
+          },
+          "lost": 0,
+          "gained": 1,
+          "max_logit_error": 0.028998851776123047,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.9700229878831172,
+            0.9688198010503017,
+            0.1238120684561279
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            1
+          ],
+          "weights_sha256": [
+            "331b730b4662259b24bd4d81ed03345153db1924bc82be8f8d690664db85d049",
+            "0bd19332495572c7200e2ec9e774e4cd9a547fca2ee88b49a99069f209210d4e",
+            "c77eda943f6491dfa8302892e98fb2797ad65d1ce65e7591efcb32ed93f7a945"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 8192,
+            "median_wall_p95_us": 295.5722,
+            "median_device_us": 251.64800882339478,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 8192,
+            "median_wall_p95_us": 286.5186,
+            "median_device_us": 243.15200001001358,
+            "mean_accuracy_pct": 99.06
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 1,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 480.68100000000004,
+            "bf16": 281.78499999999997
+          },
+          "lost": 0,
+          "gained": 1,
+          "max_logit_error": 0.02899777889251709,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.32809035309574763,
+            0.32466926011592134,
+            0.28657398387632105
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "331b730b4662259b24bd4d81ed03345153db1924bc82be8f8d690664db85d049",
+            "0bd19332495572c7200e2ec9e774e4cd9a547fca2ee88b49a99069f209210d4e",
+            "c77eda943f6491dfa8302892e98fb2797ad65d1ce65e7591efcb32ed93f7a945"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 135168,
+            "median_wall_p95_us": 905.4093999999991,
+            "median_device_us": 299.8879998922348,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 119808,
+            "median_wall_p95_us": 294.4658,
+            "median_device_us": 248.25599789619446,
+            "mean_accuracy_pct": 99.06
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 1,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 484.842,
+            "bf16": 288.889
+          },
+          "lost": 0,
+          "gained": 1,
+          "max_logit_error": 0.03470289707183838,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.26744220811059694,
+            0.3231731614240886,
+            0.33194518538645157
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "331b730b4662259b24bd4d81ed03345153db1924bc82be8f8d690664db85d049",
+            "0bd19332495572c7200e2ec9e774e4cd9a547fca2ee88b49a99069f209210d4e",
+            "c77eda943f6491dfa8302892e98fb2797ad65d1ce65e7591efcb32ed93f7a945"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 528384,
+            "median_wall_p95_us": 931.42945,
+            "median_device_us": 300.6719946861267,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 466944,
+            "median_wall_p95_us": 301.01300000000003,
+            "median_device_us": 252.128005027771,
+            "mean_accuracy_pct": 99.06
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 1,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 805.3705,
+            "bf16": 288.001
+          },
+          "lost": 0,
+          "gained": 1,
+          "max_logit_error": 0.036812424659729004,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.22944313363136618,
+            0.22736235152583983,
+            0.2300757614589093
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "331b730b4662259b24bd4d81ed03345153db1924bc82be8f8d690664db85d049",
+            "0bd19332495572c7200e2ec9e774e4cd9a547fca2ee88b49a99069f209210d4e",
+            "c77eda943f6491dfa8302892e98fb2797ad65d1ce65e7591efcb32ed93f7a945"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2101248,
+            "median_wall_p95_us": 1322.7305999999999,
+            "median_device_us": 438.3839964866638,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1855488,
+            "median_wall_p95_us": 304.3282499999999,
+            "median_device_us": 213.98399770259857,
+            "mean_accuracy_pct": 99.06
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 5,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 507.058,
+            "bf16": 496.73
+          },
+          "lost": 3,
+          "gained": 2,
+          "max_logit_error": 0.46881794929504395,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            -0.02,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.9916987868369768,
+            0.9727124164245993,
+            0.9773746806380668
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "c0f1732f7bd9439afe8a7eaa52710f1cd9f86cfdb28fefa842d2f0c2a0b5bf43",
+            "14224b48499285792a0439dcaed1170003647812f7271a1049baaa2b701db33d",
+            "4b3a209bc058229b41ac3d04fe818213dec8aa06c49d7300fb18deb590c6d097"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 14336,
+            "median_wall_p95_us": 518.6772,
+            "median_device_us": 471.5839922428131,
+            "mean_accuracy_pct": 99.02666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 13312,
+            "median_wall_p95_us": 508.32199999999995,
+            "median_device_us": 461.69599890708923,
+            "mean_accuracy_pct": 99.02000000000001
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 5,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 610.37,
+            "bf16": 510.178
+          },
+          "lost": 3,
+          "gained": 2,
+          "max_logit_error": 0.46881771087646484,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            -0.02,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.5101675423279,
+            0.49071391230743977,
+            0.49362641389235
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "c0f1732f7bd9439afe8a7eaa52710f1cd9f86cfdb28fefa842d2f0c2a0b5bf43",
+            "14224b48499285792a0439dcaed1170003647812f7271a1049baaa2b701db33d",
+            "4b3a209bc058229b41ac3d04fe818213dec8aa06c49d7300fb18deb590c6d097"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 347648,
+            "median_wall_p95_us": 1052.3431999999998,
+            "median_device_us": 542.000025510788,
+            "mean_accuracy_pct": 99.02666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 289792,
+            "median_wall_p95_us": 526.83475,
+            "median_device_us": 475.2640128135681,
+            "mean_accuracy_pct": 99.02000000000001
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 3,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 783.7864999999999,
+            "bf16": 518.1375
+          },
+          "lost": 2,
+          "gained": 1,
+          "max_logit_error": 0.43024325370788574,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.02,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.4578700270973481,
+            0.45019532100509757,
+            0.4374818530536132
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "c0f1732f7bd9439afe8a7eaa52710f1cd9f86cfdb28fefa842d2f0c2a0b5bf43",
+            "14224b48499285792a0439dcaed1170003647812f7271a1049baaa2b701db33d",
+            "4b3a209bc058229b41ac3d04fe818213dec8aa06c49d7300fb18deb590c6d097"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1389056,
+            "median_wall_p95_us": 1194.1368,
+            "median_device_us": 551.503986120224,
+            "mean_accuracy_pct": 99.02666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1157632,
+            "median_wall_p95_us": 537.5948,
+            "median_device_us": 480.0800085067749,
+            "mean_accuracy_pct": 99.02
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 5,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1551.3415,
+            "bf16": 984.5395
+          },
+          "lost": 3,
+          "gained": 2,
+          "max_logit_error": 0.46881818771362305,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.02,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.6244263279663628,
+            0.655645819115557,
+            0.6352065315249039
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "c0f1732f7bd9439afe8a7eaa52710f1cd9f86cfdb28fefa842d2f0c2a0b5bf43",
+            "14224b48499285792a0439dcaed1170003647812f7271a1049baaa2b701db33d",
+            "4b3a209bc058229b41ac3d04fe818213dec8aa06c49d7300fb18deb590c6d097"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 5556224,
+            "median_wall_p95_us": 1977.8046,
+            "median_device_us": 977.9359996318817,
+            "mean_accuracy_pct": 99.02666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 4629504,
+            "median_wall_p95_us": 1256.3144,
+            "median_device_us": 520.8960175514221,
+            "mean_accuracy_pct": 99.02
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 1.1564823173178713e-18,
+          "delta_sd_pp": 0.05291502622129181,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 11,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 508.6415,
+            "bf16": 497.674
+          },
+          "lost": 5,
+          "gained": 5,
+          "max_logit_error": 1.2151670455932617,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            -0.06,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.9856308570085108,
+            0.9847057727548075,
+            4.929862569493058
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "bc89a04bc4c6a52dcb34537ab57f8a927b74813bb281a204808d33d406d8dd6b",
+            "6cf30798995bb28ce2a199f75ed017c253e055fa55625f30830e7b2653f0237b",
+            "6bf57c5ad9d88fce37048928bfe39e359a4eb407848b6829861c2aa7f4c399e8"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 14336,
+            "median_wall_p95_us": 520.6156,
+            "median_device_us": 472.8640019893646,
+            "mean_accuracy_pct": 98.78
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 13312,
+            "median_wall_p95_us": 513.1348,
+            "median_device_us": 462.48000860214233,
+            "mean_accuracy_pct": 98.78
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 1.1564823173178713e-18,
+          "delta_sd_pp": 0.05291502622129181,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 11,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 605.0505,
+            "bf16": 508.23350000000005
+          },
+          "lost": 5,
+          "gained": 5,
+          "max_logit_error": 1.2151669263839722,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            -0.06,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.48232168690479316,
+            0.4498778349503071,
+            0.4788429341247054
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "bc89a04bc4c6a52dcb34537ab57f8a927b74813bb281a204808d33d406d8dd6b",
+            "6cf30798995bb28ce2a199f75ed017c253e055fa55625f30830e7b2653f0237b",
+            "6bf57c5ad9d88fce37048928bfe39e359a4eb407848b6829861c2aa7f4c399e8"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 334336,
+            "median_wall_p95_us": 1090.54465,
+            "median_device_us": 543.9520180225372,
+            "mean_accuracy_pct": 98.78
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 283648,
+            "median_wall_p95_us": 522.1995999999999,
+            "median_device_us": 473.2320010662079,
+            "mean_accuracy_pct": 98.78
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -1.1564823173178713e-18,
+          "delta_sd_pp": 0.05291502622129181,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 12,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 839.2755,
+            "bf16": 519.466
+          },
+          "lost": 5,
+          "gained": 5,
+          "max_logit_error": 1.2151670455932617,
+          "accuracy_delta_pp_by_seed": [
+            0.06,
+            -0.04,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.4454047938007609,
+            0.43268097291077007,
+            0.4267241042279056
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "bc89a04bc4c6a52dcb34537ab57f8a927b74813bb281a204808d33d406d8dd6b",
+            "6cf30798995bb28ce2a199f75ed017c253e055fa55625f30830e7b2653f0237b",
+            "6bf57c5ad9d88fce37048928bfe39e359a4eb407848b6829861c2aa7f4c399e8"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1336832,
+            "median_wall_p95_us": 1234.7545499999997,
+            "median_device_us": 551.03999376297,
+            "mean_accuracy_pct": 98.78
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1131520,
+            "median_wall_p95_us": 532.1003999999999,
+            "median_device_us": 481.4879894256592,
+            "mean_accuracy_pct": 98.78
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 11,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1537.4615,
+            "bf16": 971.9315
+          },
+          "lost": 6,
+          "gained": 4,
+          "max_logit_error": 1.2151669263839722,
+          "accuracy_delta_pp_by_seed": [
+            -0.02,
+            -0.04,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.6309285247411642,
+            0.6546926795809661,
+            0.6314286459459686
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "bc89a04bc4c6a52dcb34537ab57f8a927b74813bb281a204808d33d406d8dd6b",
+            "6cf30798995bb28ce2a199f75ed017c253e055fa55625f30830e7b2653f0237b",
+            "6bf57c5ad9d88fce37048928bfe39e359a4eb407848b6829861c2aa7f4c399e8"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 5347328,
+            "median_wall_p95_us": 1983.7102,
+            "median_device_us": 974.2880165576935,
+            "mean_accuracy_pct": 98.78
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 4525056,
+            "median_wall_p95_us": 1251.5793499999997,
+            "median_device_us": 515.5519843101501,
+            "mean_accuracy_pct": 98.76666666666667
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 6,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 285.905,
+            "bf16": 277.361
+          },
+          "lost": 2,
+          "gained": 3,
+          "max_logit_error": 0.043056488037109375,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.04,
+            0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.9653789889651557,
+            0.966522871719559,
+            0.9663820154276386
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "87e9170ec7c16a03835dcbff63b2b94a7333d907780bddf951d93696211214c9",
+            "a58a1df109ea31c1ae111c4f6e8df7724554517e7e8e3898f1f5af74052fd459",
+            "4211e4587d3b6096f1d8e58597c817fe0d57c42b2a31c4c7a0f211a36376396f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 8192,
+            "median_wall_p95_us": 297.9706,
+            "median_device_us": 252.31999158859253,
+            "mean_accuracy_pct": 90.98666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 8192,
+            "median_wall_p95_us": 287.9954,
+            "median_device_us": 243.53600293397903,
+            "mean_accuracy_pct": 90.99333333333334
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 6,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 452.85749999999996,
+            "bf16": 283.697
+          },
+          "lost": 2,
+          "gained": 3,
+          "max_logit_error": 0.04305601119995117,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.04,
+            0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.31633853974064746,
+            0.30285680103756296,
+            0.30180145037525624
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "87e9170ec7c16a03835dcbff63b2b94a7333d907780bddf951d93696211214c9",
+            "a58a1df109ea31c1ae111c4f6e8df7724554517e7e8e3898f1f5af74052fd459",
+            "4211e4587d3b6096f1d8e58597c817fe0d57c42b2a31c4c7a0f211a36376396f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 135168,
+            "median_wall_p95_us": 976.2878,
+            "median_device_us": 298.911988735199,
+            "mean_accuracy_pct": 90.98666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 119808,
+            "median_wall_p95_us": 295.6754,
+            "median_device_us": 249.90399926900864,
+            "mean_accuracy_pct": 90.99333333333334
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.034641016151377546,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 9,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 486.698,
+            "bf16": 289.59299999999996
+          },
+          "lost": 4,
+          "gained": 4,
+          "max_logit_error": 0.048323869705200195,
+          "accuracy_delta_pp_by_seed": [
+            -0.02,
+            -0.02,
+            0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.34610327635803045,
+            0.31443722822584697,
+            0.3117224138524498
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "87e9170ec7c16a03835dcbff63b2b94a7333d907780bddf951d93696211214c9",
+            "a58a1df109ea31c1ae111c4f6e8df7724554517e7e8e3898f1f5af74052fd459",
+            "4211e4587d3b6096f1d8e58597c817fe0d57c42b2a31c4c7a0f211a36376396f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 528384,
+            "median_wall_p95_us": 958.6199499999999,
+            "median_device_us": 299.5520085096359,
+            "mean_accuracy_pct": 90.98666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 466944,
+            "median_wall_p95_us": 301.4258,
+            "median_device_us": 252.3680031299591,
+            "mean_accuracy_pct": 90.98666666666666
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333334,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 7,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 787.123,
+            "bf16": 287.817
+          },
+          "lost": 2,
+          "gained": 4,
+          "max_logit_error": 0.04305744171142578,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.22848119607226947,
+            0.230606606309167,
+            0.25582181819463606
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "87e9170ec7c16a03835dcbff63b2b94a7333d907780bddf951d93696211214c9",
+            "a58a1df109ea31c1ae111c4f6e8df7724554517e7e8e3898f1f5af74052fd459",
+            "4211e4587d3b6096f1d8e58597c817fe0d57c42b2a31c4c7a0f211a36376396f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2101248,
+            "median_wall_p95_us": 1324.3881999999999,
+            "median_device_us": 438.4799897670746,
+            "mean_accuracy_pct": 90.98666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1855488,
+            "median_wall_p95_us": 302.5978,
+            "median_device_us": 213.4079933166504,
+            "mean_accuracy_pct": 91.0
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 1.1564823173178713e-18,
+          "delta_sd_pp": 0.05291502622129181,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 25,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 507.618,
+            "bf16": 496.922
+          },
+          "lost": 10,
+          "gained": 10,
+          "max_logit_error": 0.4937319755554199,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.04,
+            -0.06
+          ],
+          "p95_ratio_by_seed": [
+            0.9769623772634394,
+            0.9822657832382775,
+            0.983015935564268
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "a9a11ba387fc8f0a61014503a5741cef95e44e74b0607064c560dee5cdadd67a",
+            "c4011222f759a3e3588c07c36288691aa949b029e1c652bb80302e6cc44d3719",
+            "fa5561d1bb5f8a48693cf89a14cb80175fb10cad8e087214a939dec1b6535933"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 14336,
+            "median_wall_p95_us": 518.8363499999999,
+            "median_device_us": 472.1919894218445,
+            "mean_accuracy_pct": 90.89999999999999
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 13312,
+            "median_wall_p95_us": 507.97319999999996,
+            "median_device_us": 462.17599511146545,
+            "mean_accuracy_pct": 90.9
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 1.1564823173178713e-18,
+          "delta_sd_pp": 0.05291502622129181,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 25,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 605.434,
+            "bf16": 510.1615
+          },
+          "lost": 10,
+          "gained": 10,
+          "max_logit_error": 0.4937317371368408,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.04,
+            -0.06
+          ],
+          "p95_ratio_by_seed": [
+            0.4333735168248466,
+            0.44266152940648734,
+            0.45206144709071266
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "a9a11ba387fc8f0a61014503a5741cef95e44e74b0607064c560dee5cdadd67a",
+            "c4011222f759a3e3588c07c36288691aa949b029e1c652bb80302e6cc44d3719",
+            "fa5561d1bb5f8a48693cf89a14cb80175fb10cad8e087214a939dec1b6535933"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 347648,
+            "median_wall_p95_us": 1177.0736,
+            "median_device_us": 541.3599908351898,
+            "mean_accuracy_pct": 90.89999999999999
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 289792,
+            "median_wall_p95_us": 523.8748,
+            "median_device_us": 475.0079959630966,
+            "mean_accuracy_pct": 90.9
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -1.1564823173178713e-18,
+          "delta_sd_pp": 0.07211102550927978,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 37,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 900.1555000000001,
+            "bf16": 519.1220000000001
+          },
+          "lost": 16,
+          "gained": 16,
+          "max_logit_error": 0.5093567371368408,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.06,
+            -0.08
+          ],
+          "p95_ratio_by_seed": [
+            0.4285158517846228,
+            2.2181591974203743,
+            0.4294875569766979
+          ],
+          "wins_by_seed": [
+            8,
+            7,
+            8
+          ],
+          "weights_sha256": [
+            "a9a11ba387fc8f0a61014503a5741cef95e44e74b0607064c560dee5cdadd67a",
+            "c4011222f759a3e3588c07c36288691aa949b029e1c652bb80302e6cc44d3719",
+            "fa5561d1bb5f8a48693cf89a14cb80175fb10cad8e087214a939dec1b6535933"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1389056,
+            "median_wall_p95_us": 1247.27525,
+            "median_device_us": 550.927996635437,
+            "mean_accuracy_pct": 90.89999999999999
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1157632,
+            "median_wall_p95_us": 535.6892,
+            "median_device_us": 481.27999901771545,
+            "mean_accuracy_pct": 90.9
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666668,
+          "delta_sd_pp": 0.07023769168568493,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 30,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1588.7579999999998,
+            "bf16": 988.1320000000001
+          },
+          "lost": 14,
+          "gained": 13,
+          "max_logit_error": 0.47810840606689453,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.06,
+            -0.08
+          ],
+          "p95_ratio_by_seed": [
+            0.6494808880337563,
+            0.6317439712152813,
+            0.6376506475441555
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "a9a11ba387fc8f0a61014503a5741cef95e44e74b0607064c560dee5cdadd67a",
+            "c4011222f759a3e3588c07c36288691aa949b029e1c652bb80302e6cc44d3719",
+            "fa5561d1bb5f8a48693cf89a14cb80175fb10cad8e087214a939dec1b6535933"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 5556224,
+            "median_wall_p95_us": 1982.027,
+            "median_device_us": 979.2959988117218,
+            "mean_accuracy_pct": 90.89999999999999
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 4629504,
+            "median_wall_p95_us": 1263.8408,
+            "median_device_us": 521.0720002651215,
+            "mean_accuracy_pct": 90.89333333333333
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.026666666666666665,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 67,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 507.802,
+            "bf16": 497.06600000000003
+          },
+          "lost": 30,
+          "gained": 26,
+          "max_logit_error": 1.4328827857971191,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.06,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.9844912362974196,
+            0.9847097540263519,
+            0.9841700005628238
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "8433623bd9f5f9e28662418f8e995b9ec81bd3f02a58d91b44ff8baca1912683",
+            "f23fbaf91b52a0720ff1c4d8a9c71a92c17c2b90cc530846c951e273736d65d0",
+            "ca622360ad06927237d226d0fb50afd57f6e3050c7da926225fb14b1a8cd4bbe"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 14336,
+            "median_wall_p95_us": 518.6084000000001,
+            "median_device_us": 472.6080000400543,
+            "mean_accuracy_pct": 90.42
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 13312,
+            "median_wall_p95_us": 510.59959999999995,
+            "median_device_us": 462.3999893665314,
+            "mean_accuracy_pct": 90.39333333333333
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.026666666666666665,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 67,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 602.0985000000001,
+            "bf16": 507.842
+          },
+          "lost": 30,
+          "gained": 26,
+          "max_logit_error": 1.4328827857971191,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.06,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.4631514836656643,
+            0.4451112943017889,
+            0.4452250080254998
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "8433623bd9f5f9e28662418f8e995b9ec81bd3f02a58d91b44ff8baca1912683",
+            "f23fbaf91b52a0720ff1c4d8a9c71a92c17c2b90cc530846c951e273736d65d0",
+            "ca622360ad06927237d226d0fb50afd57f6e3050c7da926225fb14b1a8cd4bbe"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 334336,
+            "median_wall_p95_us": 1170.79935,
+            "median_device_us": 542.6239967346191,
+            "mean_accuracy_pct": 90.42
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 283648,
+            "median_wall_p95_us": 522.3466499999998,
+            "median_device_us": 472.896009683609,
+            "mean_accuracy_pct": 90.39333333333333
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.026666666666666665,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 67,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 856.563,
+            "bf16": 519.6735
+          },
+          "lost": 31,
+          "gained": 27,
+          "max_logit_error": 1.313056468963623,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            -0.06,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.43552152917839665,
+            0.43363489596993054,
+            0.4268883063395179
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "8433623bd9f5f9e28662418f8e995b9ec81bd3f02a58d91b44ff8baca1912683",
+            "f23fbaf91b52a0720ff1c4d8a9c71a92c17c2b90cc530846c951e273736d65d0",
+            "ca622360ad06927237d226d0fb50afd57f6e3050c7da926225fb14b1a8cd4bbe"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1336832,
+            "median_wall_p95_us": 1250.6376,
+            "median_device_us": 551.4719784259796,
+            "mean_accuracy_pct": 90.42
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 1131520,
+            "median_wall_p95_us": 534.0028,
+            "median_device_us": 481.82401061058044,
+            "mean_accuracy_pct": 90.39333333333333
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.03333333333333333,
+          "delta_sd_pp": 0.0808290376865476,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 80,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1539.886,
+            "bf16": 935.2755
+          },
+          "lost": 31,
+          "gained": 36,
+          "max_logit_error": 1.4328829050064087,
+          "accuracy_delta_pp_by_seed": [
+            0.12,
+            0.02,
+            -0.04
+          ],
+          "p95_ratio_by_seed": [
+            0.6305710340032255,
+            0.6384011048623195,
+            0.6275470637096013
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "8433623bd9f5f9e28662418f8e995b9ec81bd3f02a58d91b44ff8baca1912683",
+            "f23fbaf91b52a0720ff1c4d8a9c71a92c17c2b90cc530846c951e273736d65d0",
+            "ca622360ad06927237d226d0fb50afd57f6e3050c7da926225fb14b1a8cd4bbe"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 5347328,
+            "median_wall_p95_us": 1964.82865,
+            "median_device_us": 975.7919907569885,
+            "mean_accuracy_pct": 90.42
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 4525056,
+            "median_wall_p95_us": 1240.6049999999998,
+            "median_device_us": 516.2239968776703,
+            "mean_accuracy_pct": 90.45333333333333
+          }
+        }
+      ]
+    },
+    {
+      "precision_schema": 1,
+      "complete": true,
+      "study_sha256": "a0521cd1c913803e9e9b86a5dc492d515a699f4504726bdf1df16519ea1dbd27",
+      "source_sha256": "ff2fcede7acadf9467560f8066c1dfef5196a1dffd33379f8d54dafa021d1c4e",
+      "benchmark_sha256": "d191a023522824acc5d7cba09ab9268bdae9fe7e3cc424d17e6fb61cbe5b24ef",
+      "device": "NVIDIA GB10",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "bf16_reduced_precision_reduction": true,
+      "evaluation": "validation",
+      "hidden_dims": [
+        1024,
+        1024,
+        512
+      ],
+      "input_features": 784,
+      "blocks": 8,
+      "samples": 100,
+      "warmup": 30,
+      "batches": [
+        1,
+        32,
+        128,
+        512
+      ],
+      "margin_pp": 0.2,
+      "protocol": "FP32 pinned host input to FP32 host logits. Casts included. Full split per batch size. Extra forward bytes exclude resident weights and input buffers. FP32 checked at study batch 2000.",
+      "raw_sha256": "77e0d882ca82f3191e04e5ac8d07288a43e909893b8f76be38c98c1f5924c2b0",
+      "cells": [
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 0,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 273.289,
+            "bf16": 275.649
+          },
+          "lost": 0,
+          "gained": 0,
+          "max_logit_error": 0.02751779556274414,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            1.0080711127422093,
+            1.008993759296362,
+            0.9994019410366961
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "ac6f16781fb9476e9fc8c08e9425b0234596c72f3292e9d218fe9f4145b78d4e",
+            "8d289570d73a3663ef0249e7d2f8ae281900cb979a7d4d081ea3269aec0d3f22",
+            "58cdaaed228a1d8562f8ecafe1eaf2b59d9743f93e9d8a4954f16d2eaaef11aa"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 16384,
+            "median_wall_p95_us": 285.1922,
+            "median_device_us": 239.84000086784363,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 14336,
+            "median_wall_p95_us": 286.08820000000003,
+            "median_device_us": 242.2720044851303,
+            "mean_accuracy_pct": 99.05333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 0,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 478.194,
+            "bf16": 278.977
+          },
+          "lost": 0,
+          "gained": 0,
+          "max_logit_error": 0.030429363250732422,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.3454670026343464,
+            0.34245816916464733,
+            0.1111287357359925
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "ac6f16781fb9476e9fc8c08e9425b0234596c72f3292e9d218fe9f4145b78d4e",
+            "8d289570d73a3663ef0249e7d2f8ae281900cb979a7d4d081ea3269aec0d3f22",
+            "58cdaaed228a1d8562f8ecafe1eaf2b59d9743f93e9d8a4954f16d2eaaef11aa"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 270336,
+            "median_wall_p95_us": 849.7230499999997,
+            "median_device_us": 301.1679947376251,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 189440,
+            "median_wall_p95_us": 290.885,
+            "median_device_us": 245.87199836969376,
+            "mean_accuracy_pct": 99.05333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 0,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1095.452,
+            "bf16": 283.433
+          },
+          "lost": 0,
+          "gained": 0,
+          "max_logit_error": 0.030429363250732422,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.1893126393468363,
+            0.19368306194179827,
+            0.18818430727032187
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "ac6f16781fb9476e9fc8c08e9425b0234596c72f3292e9d218fe9f4145b78d4e",
+            "8d289570d73a3663ef0249e7d2f8ae281900cb979a7d4d081ea3269aec0d3f22",
+            "58cdaaed228a1d8562f8ecafe1eaf2b59d9743f93e9d8a4954f16d2eaaef11aa"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1056768,
+            "median_wall_p95_us": 1578.2155499999997,
+            "median_device_us": 636.896014213562,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 733184,
+            "median_wall_p95_us": 297.21059999999994,
+            "median_device_us": 246.95999920368195,
+            "mean_accuracy_pct": 99.05333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 1.0,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 0,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1291.069,
+            "bf16": 325.777
+          },
+          "lost": 0,
+          "gained": 0,
+          "max_logit_error": 0.027516841888427734,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.4426839004799873,
+            0.41999506183911467,
+            0.5004483116631251
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "ac6f16781fb9476e9fc8c08e9425b0234596c72f3292e9d218fe9f4145b78d4e",
+            "8d289570d73a3663ef0249e7d2f8ae281900cb979a7d4d081ea3269aec0d3f22",
+            "58cdaaed228a1d8562f8ecafe1eaf2b59d9743f93e9d8a4954f16d2eaaef11aa"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 4202496,
+            "median_wall_p95_us": 1787.339,
+            "median_device_us": 795.5040037631989,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2908160,
+            "median_wall_p95_us": 791.2262,
+            "median_device_us": 236.23999953269958,
+            "mean_accuracy_pct": 99.05333333333333
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 2,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 492.674,
+            "bf16": 496.226
+          },
+          "lost": 1,
+          "gained": 1,
+          "max_logit_error": 0.2111128866672516,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            1.0062970864054137,
+            1.0012345357015553,
+            1.0044032522441846
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "f57831157321ae03b8384a117eeac784ebb79a072b39fde515575a87578ff997",
+            "5477c836934dac4d8907aefd766e179537f41ced22b1f6d0a528a8285d3dd40e",
+            "ec13c1e6f2d96cbf6070fde1d91331531b6f50944d7af8d78e061c0e61981608"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 28672,
+            "median_wall_p95_us": 505.47865,
+            "median_device_us": 457.61600136756897,
+            "mean_accuracy_pct": 99.16
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 24576,
+            "median_wall_p95_us": 507.70439999999996,
+            "median_device_us": 461.69599890708923,
+            "mean_accuracy_pct": 99.16
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 2,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 724.483,
+            "bf16": 506.49800000000005
+          },
+          "lost": 1,
+          "gained": 1,
+          "max_logit_error": 0.21111291646957397,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.43114376019525935,
+            0.4220767725169601,
+            0.4314212986260213
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "f57831157321ae03b8384a117eeac784ebb79a072b39fde515575a87578ff997",
+            "5477c836934dac4d8907aefd766e179537f41ced22b1f6d0a528a8285d3dd40e",
+            "ec13c1e6f2d96cbf6070fde1d91331531b6f50944d7af8d78e061c0e61981608"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 694784,
+            "median_wall_p95_us": 1211.7946,
+            "median_device_us": 542.5919890403748,
+            "mean_accuracy_pct": 99.16
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 528896,
+            "median_wall_p95_us": 519.45,
+            "median_device_us": 472.04799950122833,
+            "mean_accuracy_pct": 99.16
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.0,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 2,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1517.206,
+            "bf16": 509.762
+          },
+          "lost": 1,
+          "gained": 1,
+          "max_logit_error": 0.2111128568649292,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95_ratio_by_seed": [
+            0.26845793037779575,
+            0.27158196057217837,
+            0.26926529432348956
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "f57831157321ae03b8384a117eeac784ebb79a072b39fde515575a87578ff997",
+            "5477c836934dac4d8907aefd766e179537f41ced22b1f6d0a528a8285d3dd40e",
+            "ec13c1e6f2d96cbf6070fde1d91331531b6f50944d7af8d78e061c0e61981608"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2778624,
+            "median_wall_p95_us": 1961.7518,
+            "median_device_us": 958.079993724823,
+            "mean_accuracy_pct": 99.16
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2114560,
+            "median_wall_p95_us": 527.4004,
+            "median_device_us": 472.22399711608887,
+            "mean_accuracy_pct": 99.16
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.3,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 1,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1909.551,
+            "bf16": 1035.9075
+          },
+          "lost": 1,
+          "gained": 0,
+          "max_logit_error": 0.24236300587654114,
+          "accuracy_delta_pp_by_seed": [
+            0.0,
+            0.0,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.6492564767598689,
+            0.65798265223957,
+            0.6076571297431366
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "f57831157321ae03b8384a117eeac784ebb79a072b39fde515575a87578ff997",
+            "5477c836934dac4d8907aefd766e179537f41ced22b1f6d0a528a8285d3dd40e",
+            "ec13c1e6f2d96cbf6070fde1d91331531b6f50944d7af8d78e061c0e61981608"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 11114496,
+            "median_wall_p95_us": 2321.78015,
+            "median_device_us": 1333.728015422821,
+            "mean_accuracy_pct": 99.16
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 8457216,
+            "median_wall_p95_us": 1507.4307999999999,
+            "median_device_us": 640.9119963645935,
+            "mean_accuracy_pct": 99.15333333333334
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 9,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 492.786,
+            "bf16": 496.081
+          },
+          "lost": 3,
+          "gained": 4,
+          "max_logit_error": 0.7928376197814941,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.02,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            1.0050849941499285,
+            0.9961392300013608,
+            0.9992831727561534
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "da1bcf0f4d04e6d6e519968ab48d1f3ca5a6b12cb93e0c7ebaa0ee3dd4ce30ad",
+            "57022b19a86e02ebc4c12d4b990fa0fc3ead26f64c84f7978989d1dfce54efc7",
+            "1d0f1c20f3bad5cad7bc689e04889262e7e9fae33981382b3b802b4c950d90a4"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 28672,
+            "median_wall_p95_us": 507.7932,
+            "median_device_us": 457.5840085744858,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 24576,
+            "median_wall_p95_us": 507.4292,
+            "median_device_us": 461.34400367736816,
+            "mean_accuracy_pct": 99.06
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 9,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 730.2185,
+            "bf16": 507.002
+          },
+          "lost": 3,
+          "gained": 4,
+          "max_logit_error": 0.7928378582000732,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.02,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.42088914180216574,
+            0.43416315458609694,
+            0.42434874786577254
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "da1bcf0f4d04e6d6e519968ab48d1f3ca5a6b12cb93e0c7ebaa0ee3dd4ce30ad",
+            "57022b19a86e02ebc4c12d4b990fa0fc3ead26f64c84f7978989d1dfce54efc7",
+            "1d0f1c20f3bad5cad7bc689e04889262e7e9fae33981382b3b802b4c950d90a4"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 668672,
+            "median_wall_p95_us": 1230.8904,
+            "median_device_us": 542.8639948368073,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 517120,
+            "median_wall_p95_us": 523.0651999999998,
+            "median_device_us": 472.46401011943817,
+            "mean_accuracy_pct": 99.06
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 10,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1546.7095,
+            "bf16": 510.522
+          },
+          "lost": 3,
+          "gained": 5,
+          "max_logit_error": 0.7928378582000732,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.04,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.2685851440515768,
+            0.2683553687279669,
+            0.2720476716520858
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "da1bcf0f4d04e6d6e519968ab48d1f3ca5a6b12cb93e0c7ebaa0ee3dd4ce30ad",
+            "57022b19a86e02ebc4c12d4b990fa0fc3ead26f64c84f7978989d1dfce54efc7",
+            "1d0f1c20f3bad5cad7bc689e04889262e7e9fae33981382b3b802b4c950d90a4"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2673664,
+            "median_wall_p95_us": 1955.7663499999999,
+            "median_device_us": 960.1120054721832,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2061824,
+            "median_wall_p95_us": 529.6179999999999,
+            "median_device_us": 472.9599952697754,
+            "mean_accuracy_pct": 99.06666666666668
+          }
+        },
+        {
+          "dataset": "mnist",
+          "sparsity": 0.1,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.006666666666666667,
+          "delta_sd_pp": 0.023094010767585032,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 9,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1931.3829999999998,
+            "bf16": 1023.7155
+          },
+          "lost": 3,
+          "gained": 4,
+          "max_logit_error": 0.7928376197814941,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.02,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.5816287039330112,
+            0.5918789448604761,
+            0.6586842245217143
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "da1bcf0f4d04e6d6e519968ab48d1f3ca5a6b12cb93e0c7ebaa0ee3dd4ce30ad",
+            "57022b19a86e02ebc4c12d4b990fa0fc3ead26f64c84f7978989d1dfce54efc7",
+            "1d0f1c20f3bad5cad7bc689e04889262e7e9fae33981382b3b802b4c950d90a4"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 10694656,
+            "median_wall_p95_us": 2362.185,
+            "median_device_us": 1306.7839741706848,
+            "mean_accuracy_pct": 99.05333333333333
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 8247296,
+            "median_wall_p95_us": 1373.9146,
+            "median_device_us": 624.4800090789795,
+            "mean_accuracy_pct": 99.06
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.02,
+          "delta_sd_pp": 0.02,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 9,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 273.44899999999996,
+            "bf16": 275.817
+          },
+          "lost": 2,
+          "gained": 5,
+          "max_logit_error": 0.035313040018081665,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.0,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            1.004580697895239,
+            1.0118069758385166,
+            1.0104862944767636
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "32bc7f56799350ae919a2974286d71ef3e243f11e2a15c6f391393daf0602a98",
+            "32fa9cc685c2d1d318086c75d0ededdcc63804b96b0be664da7e10beb358a424",
+            "4579e0988d56efc4d3d59c8d013fb0e36e9c3af3ffd7b02b8c6e7a463d76940f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 16384,
+            "median_wall_p95_us": 285.17699999999996,
+            "median_device_us": 239.87199366092682,
+            "mean_accuracy_pct": 91.3
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 14336,
+            "median_wall_p95_us": 288.0018,
+            "median_device_us": 242.36799776554108,
+            "mean_accuracy_pct": 91.32
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.02,
+          "delta_sd_pp": 0.02,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 9,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 500.514,
+            "bf16": 280.153
+          },
+          "lost": 2,
+          "gained": 5,
+          "max_logit_error": 0.03531345725059509,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.0,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.3023959133950825,
+            0.3029711886702028,
+            0.3165329417164036
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "32bc7f56799350ae919a2974286d71ef3e243f11e2a15c6f391393daf0602a98",
+            "32fa9cc685c2d1d318086c75d0ededdcc63804b96b0be664da7e10beb358a424",
+            "4579e0988d56efc4d3d59c8d013fb0e36e9c3af3ffd7b02b8c6e7a463d76940f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 270336,
+            "median_wall_p95_us": 962.84865,
+            "median_device_us": 303.9039969444275,
+            "mean_accuracy_pct": 91.3
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 189440,
+            "median_wall_p95_us": 291.5706,
+            "median_device_us": 246.8319982290268,
+            "mean_accuracy_pct": 91.32
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.02,
+          "delta_sd_pp": 0.0,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 11,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1109.3319999999999,
+            "bf16": 282.513
+          },
+          "lost": 3,
+          "gained": 6,
+          "max_logit_error": 0.04034566879272461,
+          "accuracy_delta_pp_by_seed": [
+            0.02,
+            0.02,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.18270408214878145,
+            0.18125742754208443,
+            0.18633115340582776
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "32bc7f56799350ae919a2974286d71ef3e243f11e2a15c6f391393daf0602a98",
+            "32fa9cc685c2d1d318086c75d0ededdcc63804b96b0be664da7e10beb358a424",
+            "4579e0988d56efc4d3d59c8d013fb0e36e9c3af3ffd7b02b8c6e7a463d76940f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 1056768,
+            "median_wall_p95_us": 1621.1755999999998,
+            "median_device_us": 638.3520066738129,
+            "mean_accuracy_pct": 91.3
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 733184,
+            "median_wall_p95_us": 294.4586,
+            "median_device_us": 245.92000246047974,
+            "mean_accuracy_pct": 91.32000000000001
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 1.0,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.02666666666666667,
+          "delta_sd_pp": 0.011547005383792516,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 10,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1350.7649999999999,
+            "bf16": 325.185
+          },
+          "lost": 2,
+          "gained": 6,
+          "max_logit_error": 0.04034614562988281,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.02,
+            0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.43877589062259437,
+            0.47277213258095646,
+            0.5004041038150016
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "32bc7f56799350ae919a2974286d71ef3e243f11e2a15c6f391393daf0602a98",
+            "32fa9cc685c2d1d318086c75d0ededdcc63804b96b0be664da7e10beb358a424",
+            "4579e0988d56efc4d3d59c8d013fb0e36e9c3af3ffd7b02b8c6e7a463d76940f"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 4202496,
+            "median_wall_p95_us": 1804.4868,
+            "median_device_us": 799.1999983787537,
+            "mean_accuracy_pct": 91.3
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2908160,
+            "median_wall_p95_us": 902.9725999999999,
+            "median_device_us": 236.09599471092224,
+            "mean_accuracy_pct": 91.32666666666667
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 16,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 493.25800000000004,
+            "bf16": 496.874
+          },
+          "lost": 5,
+          "gained": 7,
+          "max_logit_error": 0.26686227321624756,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.02,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            1.0112939721375582,
+            1.0058158512880873,
+            1.0013353921489205
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "6a877b05bbd749434b64a0fe79bd92b6509ca224add335e4821f11f637b94d92",
+            "e618cfeb4287590bc13ca587e15ba37bb9e1730e8a4802a19532826e1192fd75",
+            "8328901f4ef22599730845c201d607985f7e3071957ae3d071e3a27481416c2d"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 28672,
+            "median_wall_p95_us": 504.71545,
+            "median_device_us": 458.73600244522095,
+            "mean_accuracy_pct": 91.04666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 24576,
+            "median_wall_p95_us": 509.25635,
+            "median_device_us": 462.336003780365,
+            "mean_accuracy_pct": 91.06
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333334,
+          "delta_sd_pp": 0.030550504633038933,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 16,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 720.123,
+            "bf16": 506.97749999999996
+          },
+          "lost": 5,
+          "gained": 7,
+          "max_logit_error": 0.266862154006958,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.02,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.4223017978431789,
+            0.4314366731595619,
+            0.4324933507303841
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "6a877b05bbd749434b64a0fe79bd92b6509ca224add335e4821f11f637b94d92",
+            "e618cfeb4287590bc13ca587e15ba37bb9e1730e8a4802a19532826e1192fd75",
+            "8328901f4ef22599730845c201d607985f7e3071957ae3d071e3a27481416c2d"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 694784,
+            "median_wall_p95_us": 1203.38405,
+            "median_device_us": 545.1039969921112,
+            "mean_accuracy_pct": 91.04666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 528896,
+            "median_wall_p95_us": 520.4556,
+            "median_device_us": 472.3840057849884,
+            "mean_accuracy_pct": 91.06
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333332,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 19,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1464.7649999999999,
+            "bf16": 510.7135
+          },
+          "lost": 6,
+          "gained": 8,
+          "max_logit_error": 0.26686203479766846,
+          "accuracy_delta_pp_by_seed": [
+            0.06,
+            0.0,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.2722846967318026,
+            0.2744180486705555,
+            0.2813287091460068
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "6a877b05bbd749434b64a0fe79bd92b6509ca224add335e4821f11f637b94d92",
+            "e618cfeb4287590bc13ca587e15ba37bb9e1730e8a4802a19532826e1192fd75",
+            "8328901f4ef22599730845c201d607985f7e3071957ae3d071e3a27481416c2d"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2778624,
+            "median_wall_p95_us": 1943.76865,
+            "median_device_us": 960.0639939308167,
+            "mean_accuracy_pct": 91.04666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2114560,
+            "median_wall_p95_us": 533.4052,
+            "median_device_us": 473.10400009155273,
+            "mean_accuracy_pct": 91.06
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.3,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": 0.013333333333333332,
+          "delta_sd_pp": 0.041633319989322654,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 16,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1980.8235,
+            "bf16": 1053.1154999999999
+          },
+          "lost": 5,
+          "gained": 7,
+          "max_logit_error": 0.2668619155883789,
+          "accuracy_delta_pp_by_seed": [
+            0.06,
+            0.0,
+            -0.02
+          ],
+          "p95_ratio_by_seed": [
+            0.6046859843133684,
+            0.6232246152645102,
+            0.6596949891067537
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "6a877b05bbd749434b64a0fe79bd92b6509ca224add335e4821f11f637b94d92",
+            "e618cfeb4287590bc13ca587e15ba37bb9e1730e8a4802a19532826e1192fd75",
+            "8328901f4ef22599730845c201d607985f7e3071957ae3d071e3a27481416c2d"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 11114496,
+            "median_wall_p95_us": 2428.6426,
+            "median_device_us": 1339.4079804420471,
+            "mean_accuracy_pct": 91.04666666666667
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 8457216,
+            "median_wall_p95_us": 1513.5898499999998,
+            "median_device_us": 640.8320069313049,
+            "mean_accuracy_pct": 91.06
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 1,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666668,
+          "delta_sd_pp": 0.08082903768654762,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 47,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 492.33000000000004,
+            "bf16": 495.84950000000003
+          },
+          "lost": 19,
+          "gained": 18,
+          "max_logit_error": 0.9373083114624023,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.04,
+            -0.1
+          ],
+          "p95_ratio_by_seed": [
+            1.0227070802499127,
+            1.0139894634913862,
+            1.0117651877108798
+          ],
+          "wins_by_seed": [
+            0,
+            0,
+            0
+          ],
+          "weights_sha256": [
+            "9e17e1d585d8cb2022a09c326da44faee4cbdaebfb55d9e80cab63f3ff3c1619",
+            "b458b4938bf274d6c042917f475c6512a612fa4412a92c6eacf85335afc7ad93",
+            "e9672d1ecab640b147d00ccaf2350cbcf7c8994e8391bf027d1a8b7d731a0f9a"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 28672,
+            "median_wall_p95_us": 504.68839999999994,
+            "median_device_us": 456.6720128059387,
+            "mean_accuracy_pct": 90.70666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 24576,
+            "median_wall_p95_us": 511.43559999999997,
+            "median_device_us": 461.5359902381897,
+            "mean_accuracy_pct": 90.7
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 32,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666668,
+          "delta_sd_pp": 0.08082903768654762,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 47,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 717.0509999999999,
+            "bf16": 507.858
+          },
+          "lost": 19,
+          "gained": 18,
+          "max_logit_error": 0.9373084306716919,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.04,
+            -0.1
+          ],
+          "p95_ratio_by_seed": [
+            0.4330894366744651,
+            0.4222638654196266,
+            0.42532933400759604
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "9e17e1d585d8cb2022a09c326da44faee4cbdaebfb55d9e80cab63f3ff3c1619",
+            "b458b4938bf274d6c042917f475c6512a612fa4412a92c6eacf85335afc7ad93",
+            "e9672d1ecab640b147d00ccaf2350cbcf7c8994e8391bf027d1a8b7d731a0f9a"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 668672,
+            "median_wall_p95_us": 1229.3857999999998,
+            "median_device_us": 544.4319844245911,
+            "mean_accuracy_pct": 90.70666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 517120,
+            "median_wall_p95_us": 521.4428,
+            "median_device_us": 473.31199049949646,
+            "mean_accuracy_pct": 90.7
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 128,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.006666666666666668,
+          "delta_sd_pp": 0.08082903768654762,
+          "within_mean_margin": true,
+          "latency_screen": true,
+          "changed_predictions": 47,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1453.6695,
+            "bf16": 511.346
+          },
+          "lost": 19,
+          "gained": 18,
+          "max_logit_error": 0.9373084306716919,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.04,
+            -0.1
+          ],
+          "p95_ratio_by_seed": [
+            0.272982973950696,
+            0.2714160000799644,
+            0.27201972559058585
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            8
+          ],
+          "weights_sha256": [
+            "9e17e1d585d8cb2022a09c326da44faee4cbdaebfb55d9e80cab63f3ff3c1619",
+            "b458b4938bf274d6c042917f475c6512a612fa4412a92c6eacf85335afc7ad93",
+            "e9672d1ecab640b147d00ccaf2350cbcf7c8994e8391bf027d1a8b7d731a0f9a"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 2673664,
+            "median_wall_p95_us": 1945.86465,
+            "median_device_us": 958.4160149097443,
+            "mean_accuracy_pct": 90.70666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 2061824,
+            "median_wall_p95_us": 528.2196,
+            "median_device_us": 473.5040068626404,
+            "mean_accuracy_pct": 90.7
+          }
+        },
+        {
+          "dataset": "fashion",
+          "sparsity": 0.1,
+          "batch": 512,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "delta_pp": -0.019999999999999997,
+          "delta_sd_pp": 0.08717797887081347,
+          "within_mean_margin": true,
+          "latency_screen": false,
+          "changed_predictions": 47,
+          "examples": 15000,
+          "wall_us": {
+            "fp32": 1889.711,
+            "bf16": 1021.78
+          },
+          "lost": 20,
+          "gained": 17,
+          "max_logit_error": 0.9373084306716919,
+          "accuracy_delta_pp_by_seed": [
+            0.04,
+            0.02,
+            -0.12
+          ],
+          "p95_ratio_by_seed": [
+            0.5947499054281785,
+            0.5901334612004913,
+            1.3079264863750093
+          ],
+          "wins_by_seed": [
+            8,
+            8,
+            7
+          ],
+          "weights_sha256": [
+            "9e17e1d585d8cb2022a09c326da44faee4cbdaebfb55d9e80cab63f3ff3c1619",
+            "b458b4938bf274d6c042917f475c6512a612fa4412a92c6eacf85335afc7ad93",
+            "e9672d1ecab640b147d00ccaf2350cbcf7c8994e8391bf027d1a8b7d731a0f9a"
+          ],
+          "fp32": {
+            "peak_extra_forward_bytes": 10694656,
+            "median_wall_p95_us": 2296.6672000000003,
+            "median_device_us": 1305.9840202331543,
+            "mean_accuracy_pct": 90.70666666666666
+          },
+          "bf16": {
+            "peak_extra_forward_bytes": 8247296,
+            "median_wall_p95_us": 1365.9425999999999,
+            "median_device_us": 626.5599727630615,
+            "mean_accuracy_pct": 90.68666666666667
+          }
+        }
+      ]
+    }
+  ]
+}

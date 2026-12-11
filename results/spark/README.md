@@ -180,3 +180,16 @@ The [90 matched validation benchmarks](cpu-architectures.json) include three see
 | 784 | 1024 | 10% | 411.50 → 121.13 | 399.88 → 166.54 |
 
 All 30 dataset/shape/activation combinations cleared the latency screen relative to their native dense controls. The lower modeled work of 640 retained pixels did not translate into lower skip-path latency on either dataset. Extracting columns has a cost and full-input skipping already avoids many low-variance pixels. The wide 10% networks were faster than same-width ReLU on the skip path but lost accuracy on Fashion-MNIST. Cross-architecture figures are descriptive because the paired order was within each model.
+
+### BF16 trade-off on the holdout
+
+The [precision sweep](precision.json) evaluated all 5,000 holdout images per seed and shape, including partial batches. It compared the unfused eager PyTorch network at two precisions, with the same FP32 checkpoint restored for each pair. The 216 paired cases used widths 256, 512 and 1024, ReLU, 30% and 10% kept, both datasets, four batch sizes and seeds 0–2. The timing protocol used 30 warmups and eight alternating blocks of 100 full batches, including FP32 host transfers and casts.
+
+| Batch | Dataset/width/activation groups passing latency | Mean BF16 accuracy change across groups (range, pp) | Changed predictions across 270,000 evaluations |
+|---:|---:|---:|---:|
+| 1 | 0 / 18 | −0.060 to +0.020 | 304 |
+| 32 | 18 / 18 | −0.060 to +0.020 | 304 |
+| 128 | 16 / 18 | −0.060 to +0.020 | 324 |
+| 512 | 17 / 18 | −0.060 to +0.033 | 317 |
+
+All 72 group means met the 0.20-point accuracy margin. Predictions changed in 68 of those groups. These counts reuse images across models and seeds. They do not represent independent examples. At width 1024 and batch 512, MNIST ReLU fell from 1,291.1 to 325.8 µs per batch. At batch 1 the same model moved from 273.3 to 275.6 µs. BF16 can help at larger batches when such prediction changes are acceptable. The exact FP32 path remains available.
