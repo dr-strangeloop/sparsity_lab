@@ -158,6 +158,12 @@ def run_blocks(names, sample, args, batch, gpu, after_warmup=None):
             )
         if name.startswith("native_") and "dense" in results:
             results[name]["vs_numpy_dense"] = comparison(results["dense"]["wall"], results[name]["wall"])
+        if name.endswith("_opt") and name[:-4] in results:
+            results[name]["vs_unoptimized"] = comparison(results[name[:-4]]["wall"], results[name]["wall"])
+        if name == "native_both_opt" and "native_dense_opt" in results:
+            results[name]["vs_optimized_dense"] = comparison(
+                results["native_dense_opt"]["wall"], results[name]["wall"]
+            )
     return results, readings
 
 
@@ -180,7 +186,7 @@ def cpu_benchmark(model, images, dataset, args):
     if args.native:
         from sparsity_lab.native import native_methods
 
-        native = native_methods(layers, f, background)
+        native = native_methods(layers, f, background, optimized=getattr(args, "native_optimized", False))
         for fn in native.values():
             fn.reference = torch_model
         methods.update(native)
@@ -341,11 +347,18 @@ def parser():
         "--direct", action="store_true", help="Compare unfolded Triton and direct compact CUDA paths"
     )
     ap.add_argument("--native", action="store_true", help="Benchmark the optional batch-one CPU extension")
+    ap.add_argument(
+        "--native-optimized", action="store_true", help="Add paired CPU timing of optimized row selection"
+    )
     return ap
 
 
 @torch.inference_mode()
 def run(args):
+    if args.native_optimized:
+        if "cpu" not in args.backend:
+            raise ValueError("--native-optimized requires the CPU backend")
+        args.native = True
     if args.out.exists():
         raise FileExistsError(f"Choose a new output path. {args.out} already exists")
     if min(args.images, args.warmup, args.samples, args.blocks, *args.batches) < 1:
@@ -406,6 +419,7 @@ def run(args):
             "backend": args.backend,
             "graphs": args.graphs,
             "native": args.native,
+            "native_optimized": args.native_optimized,
             "torch_threads": torch.get_num_threads(),
             "native_fallback": "batch-one PyTorch at close cutoffs" if args.native else None,
             "triton": triton.__version__ if args.triton else None,

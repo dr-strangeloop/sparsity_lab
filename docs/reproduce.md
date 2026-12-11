@@ -93,3 +93,7 @@ sparsity-training-report --baseline runs/sort.json --candidate runs/mask.json --
 ```
 
 For timing studies, warm each kernel configuration, use a separate process per seed, alternate order and pass each arm's list of JSON files to the report. The reported speedup is the median of paired baseline/candidate time ratios. The timer includes training, evaluation, graph capture and compilation that happens in the loop. It excludes loading data and writing checkpoints. Peak CUDA allocation is a whole-process high-water mark since the start of each case. The report checks any saved weights against their digests. Identical files prove byte equality. Different serialization can produce different hashes even for equal tensors.
+
+### Native CPU ablation
+
+Use `--native-optimized` in place of `--native` to include two more C++ variants. Rebuild `./native` after changing its source. The optimized dense path reuses identity indices. The optimized skip path collects positive indices directly from each hidden ReLU layer, removing a separate activation pass. Both preserve the original four-row accumulation order. The top-k guard remains active. Compare `native_both_opt` with `native_both` using `vs_unoptimized`, and with `native_dense_opt` using `vs_optimized_dense`. Use 20 blocks of 500 samples to time all 10,000 test images with the ten candidate paths.

@@ -47,7 +47,7 @@ def provenance():
     }
 
 
-def native_methods(layers, fraction, background):
+def native_methods(layers, fraction, background, *, optimized=False):
     try:
         from sparsity_lab_native import Network
     except ImportError as exc:
@@ -62,4 +62,7 @@ def native_methods(layers, fraction, background):
         "native_input": Network(params, counts, False, True, background),
         "native_both": Network(params, counts, True, True, background),
     }
+    if optimized:
+        variants["native_dense_opt"] = Network(params, counts, False, False, background, True)
+        variants["native_both_opt"] = Network(params, counts, True, True, background, True)
     return {name: GuardedForward(net, reference) for name, net in variants.items()}

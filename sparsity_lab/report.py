@@ -105,7 +105,15 @@ def aggregate_cell(cases, seeds, blocks):
         if "timed_fallbacks" in rows[0]:
             timing["timed_fallbacks"] = [r["timed_fallbacks"] for r in rows]
             timing["reference_fallbacks"] = [check["reference_fallbacks"] for check in checks]
-        for field in ("vs_matched", "vs_own_eager", "vs_unfused", "vs_native_dense", "vs_numpy_dense"):
+        for field in (
+            "vs_matched",
+            "vs_own_eager",
+            "vs_unfused",
+            "vs_native_dense",
+            "vs_numpy_dense",
+            "vs_unoptimized",
+            "vs_optimized_dense",
+        ):
             if not all(field in r for r in rows):
                 continue
             if field == "vs_matched":

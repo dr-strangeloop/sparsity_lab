@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <numeric>
 #include <stdexcept>
 #include <vector>
 
@@ -48,15 +49,15 @@ class Network {
     std::vector<Layer> layers;
     std::vector<Size> keep;
     std::vector<float> a, b, scratch;
-    std::vector<Size> active;
-    bool skip_hidden, skip_input;
+    std::vector<Size> active, identity;
+    bool skip_hidden, skip_input, optimized;
     float background;
 
 public:
     bool ambiguous = false;
     Network(const std::vector<std::pair<Array, Array>>& params, const std::vector<Size>& counts,
-            bool hidden, bool input, float offset)
-        : keep(counts), skip_hidden(hidden), skip_input(input), background(offset) {
+            bool hidden, bool input, float offset, bool fast)
+        : keep(counts), skip_hidden(hidden), skip_input(input), optimized(fast), background(offset) {
         if (params.empty() || counts.size() + 1 != params.size() || !std::isfinite(offset))
             throw std::invalid_argument("Expected one keep count per hidden layer and a finite offset");
         Size biggest = 0;
@@ -77,6 +78,10 @@ public:
         b.resize(biggest);
         scratch.resize(biggest);
         active.resize(biggest);
+        if (optimized && (!skip_input || !skip_hidden)) {
+            identity.resize(biggest);
+            std::iota(identity.begin(), identity.end(), Size{0});
+        }
         if (skip_input) {
             auto& first = layers.front();
             for (Size j = 0; j < first.outputs; ++j) {
@@ -100,15 +105,28 @@ public:
             const bool skip = index == 0 ? skip_input : skip_hidden;
             const float offset = (index == 0 && skip_input) ? background : 0;
             Size count = 0;
-            for (Size i = 0; i < layer.inputs; ++i) {
-                if (!skip || h[i] != offset) active[count++] = i;
+            const Size* indices = active.data();
+            if (optimized && !skip) {
+                count = layer.inputs;
+                indices = identity.data();
+            } else if (optimized) {
+                // Keep the original row order and four-row reduction groups.
+                // For hidden ReLU layers this scan also applies the activation.
+                for (Size i = 0; i < layer.inputs; ++i) {
+                    active[count] = i;
+                    count += index == 0 ? h[i] != offset : h[i] > 0;
+                }
+            } else {
+                for (Size i = 0; i < layer.inputs; ++i) {
+                    if (!skip || h[i] != offset) active[count++] = i;
+                }
             }
             const Size width = layer.outputs;
             const float* wt = layer.transposed.data();
             Size i = 0;
             // Reuse the output vector for four rows before writing it back.
             for (; i + 3 < count; i += 4) {
-                const Size p = active[i], q = active[i+1], r = active[i+2], s = active[i+3];
+                const Size p = indices[i], q = indices[i+1], r = indices[i+2], s = indices[i+3];
                 const float v0 = h[p] - offset, v1 = h[q] - offset;
                 const float v2 = h[r] - offset, v3 = h[s] - offset;
                 const float *w0 = wt + p * width, *w1 = wt + q * width;
@@ -118,11 +136,19 @@ public:
                 }
             }
             for (; i < count; ++i) {
-                const float value = h[active[i]] - offset;
-                const float* row = wt + active[i] * width;
+                const float value = h[indices[i]] - offset;
+                const float* row = wt + indices[i] * width;
                 for (Size j = 0; j < width; ++j) z[j] += value * row[j];
             }
-            if (index < keep.size()) ambiguous |= activate(z, width, keep[index], scratch.data());
+            if (index < keep.size()) {
+                if (optimized && keep[index] == width) {
+                    if (!skip_hidden) {
+                        for (Size j = 0; j < width; ++j) z[j] = z[j] > 0 ? z[j] : 0;
+                    }
+                } else {
+                    ambiguous |= activate(z, width, keep[index], scratch.data());
+                }
+            }
             h = z;
         }
         Array result(layers.back().outputs);
@@ -137,7 +163,9 @@ PYBIND11_MODULE(sparsity_lab_native, m) {
     m.attr("kernel_flags") = KERNEL_FLAGS;
     py::class_<Network>(m, "Network")
         .def(py::init<const std::vector<std::pair<Array, Array>>&, const std::vector<Size>&,
-                      bool, bool, float>())
+                      bool, bool, float, bool>(),
+             py::arg("params"), py::arg("counts"), py::arg("hidden"), py::arg("input"),
+             py::arg("offset"), py::arg("optimized") = false)
         .def("__call__", &Network::forward)
         .def_readonly("ambiguous", &Network::ambiguous);
     m.def("noop", []() {});
