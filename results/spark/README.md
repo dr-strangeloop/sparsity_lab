@@ -193,3 +193,18 @@ The [precision sweep](precision.json) evaluated all 5,000 holdout images per see
 | 512 | 17 / 18 | −0.060 to +0.033 | 317 |
 
 All 72 group means met the 0.20-point accuracy margin. Predictions changed in 68 of those groups. These counts reuse images across models and seeds. They do not represent independent examples. At width 1024 and batch 512, MNIST ReLU fell from 1,291.1 to 325.8 µs per batch. At batch 1 the same model moved from 273.3 to 275.6 µs. BF16 can help at larger batches when such prediction changes are acceptable. The exact FP32 path remains available.
+
+### Exact training-mask ablation
+
+We then held graph replay and fused Adam fixed, varying only the top-k mask used while training. The Triton path emits a Boolean mask and lets PyTorch differentiate the selected positive values. The portable selector runs during evaluation. At each width, seeds 0–3 used both modes in alternating order. The 96 runs at `f179a8c` used fresh processes per seed and mode, a separate one-epoch warmup per mode and width, 20 timed epochs, and the training holdout. The training timer includes any remaining in-process compilation.
+
+| Width | Keep | MNIST sort → mask (s) | MNIST paired speedup | Fashion sort → mask (s) | Fashion paired speedup |
+|---:|---:|---:|---:|---:|---:|
+| [256](training-mask-256.json) | 30% | 7.93 → 6.92 | 1.15× | 7.06 → 5.29 | 1.34× |
+| 256 | 10% | 7.08 → 5.26 | 1.35× | 7.09 → 5.28 | 1.34× |
+| [512](training-mask-512.json) | 30% | 9.30 → 8.06 | 1.16× | 8.40 → 7.22 | 1.18× |
+| 512 | 10% | 8.43 → 7.20 | 1.32× | 9.47 → 7.21 | 1.32× |
+| [1024](training-mask-1024.json) | 30% | 17.08 → 15.13 | 1.13× | 16.22 → 13.71 | 1.19× |
+| 1024 | 10% | 16.17 → 13.49 | 1.20× | 16.20 → 13.73 | 1.20× |
+
+Every one of the 48 pairs produced byte-identical saved checkpoints, matching accuracy curves and identical measured activity. The mask was faster in all 48 pairs, with no increase in peak allocated bytes. Times are medians. The speedup column takes the median of the paired ratios, which can differ from the ratio of the displayed times. Use `--train-graph --train-triton` on a compatible CUDA installation to run this combination.
