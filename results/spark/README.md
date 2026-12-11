@@ -20,3 +20,24 @@ On two repeats using the corrected stable sort, all four one-epoch study accurac
 ## Full control
 
 The unmodified study at `f158fe6` wrote [control-full.json](control-full.json) using `python baseline/study.py --out runs/control-full.json` with the same thread environment. All 36 cases completed in 3,006.73 seconds on a shared Spark. Other smoke checks overlapped this run. Use it to compare final accuracy, activity and modeled MACs. For speed comparisons, use the separate matched benchmark with identical weights, input ordering, thread affinity and timing boundaries.
+
+## Corrected reference
+
+[reference.json](reference.json) contains the corrected 36-case study at `5607923`. The GB10 trained each case for 20 epochs on all 60,000 training examples. Evaluation on the 10,000 test examples each epoch follows the original protocol. The final epoch is always reported. Architecture selection uses a separate training holdout.
+
+```sh
+taskset -c 19 python study-verified/study.py --device cuda --offline --checkpoints --out runs/reference.json --resume
+```
+
+The Spark's CPU core 19 was selected from the high-frequency cores. The interpreter ran with OMP, OpenBLAS and MKL thread counts set to 1. The data and code fingerprints in the file identify the exact run. Newer revisions can produce a fresh result with the same settings. Resume requires the original source fingerprint and saved weights.
+
+| Keep | MNIST accuracy ± SD | Fashion-MNIST accuracy ± SD | MNIST modeled MACs | Fashion modeled MACs |
+|---|---:|---:|---:|---:|
+| ReLU | 98.700 ± 0.010% | 90.390 ± 0.079% | 78.64% | 79.85% |
+| 50% | 98.670 ± 0.030% | 90.310 ± 0.036% | 78.69% | 79.71% |
+| 30% | 98.700 ± 0.108% | 90.240 ± 0.205% | 76.49% | 76.57% |
+| 20% | 98.623 ± 0.046% | 89.987 ± 0.108% | 73.42% | 73.44% |
+| 10% | 98.257 ± 0.078% | 89.153 ± 0.186% | 70.07% | 70.07% |
+| 5% | 97.710 ± 0.115% | 88.030 ± 0.203% | 68.39% | 68.39% |
+
+Means and sample standard deviations use seeds 0, 1 and 2. At 30% the paired mean change from ReLU was 0.00 percentage points on MNIST and −0.15 on Fashion-MNIST. Three seeds give limited precision. The MAC percentages assume hidden-activation skipping relative to a fully dense network with the same widths. ReLU already produces many zeros.
