@@ -1,0 +1,183 @@
+{
+ "meta": {
+  "epochs": 1,
+  "seeds": 1,
+  "sparsity": [
+   1.0,
+   0.1
+  ],
+  "datasets": [
+   "mnist",
+   "fashion"
+  ],
+  "out": "runs/control.json",
+  "device": "cuda",
+  "cpu": "aarch64",
+  "torch": "2.14.1+cu130",
+  "hidden_dims": [
+   256,
+   256,
+   128
+  ]
+ },
+ "summary": {
+  "mnist": {
+   "1.0": {
+    "acc_mean": 0.9669,
+    "acc_std": 0.0,
+    "curve_mean": [
+     0.9669
+    ],
+    "effective_mac_fraction": 0.8252574568414323,
+    "layer_active_mean": [
+     0.4741,
+     0.4707,
+     0.4816
+    ],
+    "latency_us": {
+     "dense": 47.1890396438539,
+     "sparse_aware": 89.19385960325599
+    },
+    "seeds": 1
+   },
+   "0.1": {
+    "acc_mean": 0.945,
+    "acc_std": 0.0,
+    "curve_mean": [
+     0.945
+    ],
+    "effective_mac_fraction": 0.7007406223358909,
+    "layer_active_mean": [
+     0.0977,
+     0.0977,
+     0.0938
+    ],
+    "latency_us": {
+     "dense": 72.99476698972285,
+     "sparse_aware": 83.25995248742402
+    },
+    "seeds": 1
+   }
+  },
+  "fashion": {
+   "1.0": {
+    "acc_mean": 0.8575,
+    "acc_std": 0.0,
+    "curve_mean": [
+     0.8575
+    ],
+    "effective_mac_fraction": 0.8275014852408354,
+    "layer_active_mean": [
+     0.4831,
+     0.4738,
+     0.4676
+    ],
+    "latency_us": {
+     "dense": 46.87528149224818,
+     "sparse_aware": 78.44395795837045
+    },
+    "seeds": 1
+   },
+   "0.1": {
+    "acc_mean": 0.8351,
+    "acc_std": 0.0,
+    "curve_mean": [
+     0.8351
+    ],
+    "effective_mac_fraction": 0.7007406223358909,
+    "layer_active_mean": [
+     0.0977,
+     0.0977,
+     0.0938
+    ],
+    "latency_us": {
+     "dense": 72.98464956693351,
+     "sparse_aware": 83.08443566784263
+    },
+    "seeds": 1
+   }
+  }
+ },
+ "runs": [
+  {
+   "dataset": "mnist",
+   "sparsity": 1.0,
+   "seed": 0,
+   "final_acc": 0.9669,
+   "curve": [
+    0.9669
+   ],
+   "layer_active": [
+    0.47410546875,
+    0.470687109375,
+    0.481609375
+   ],
+   "dense_macs": 300288,
+   "effective_macs": 247814.9112,
+   "latency_us": {
+    "dense": 47.1890396438539,
+    "sparse_aware": 89.19385960325599
+   }
+  },
+  {
+   "dataset": "mnist",
+   "sparsity": 0.1,
+   "seed": 0,
+   "final_acc": 0.945,
+   "curve": [
+    0.945
+   ],
+   "layer_active": [
+    0.09765625,
+    0.09765625,
+    0.09375
+   ],
+   "dense_macs": 300288,
+   "effective_macs": 210424.0,
+   "latency_us": {
+    "dense": 72.99476698972285,
+    "sparse_aware": 83.25995248742402
+   }
+  },
+  {
+   "dataset": "fashion",
+   "sparsity": 1.0,
+   "seed": 0,
+   "final_acc": 0.8575,
+   "curve": [
+    0.8575
+   ],
+   "layer_active": [
+    0.4831078125,
+    0.4737921875,
+    0.4676484375
+   ],
+   "dense_macs": 300288,
+   "effective_macs": 248488.766,
+   "latency_us": {
+    "dense": 46.87528149224818,
+    "sparse_aware": 78.44395795837045
+   }
+  },
+  {
+   "dataset": "fashion",
+   "sparsity": 0.1,
+   "seed": 0,
+   "final_acc": 0.8351,
+   "curve": [
+    0.8351
+   ],
+   "layer_active": [
+    0.09765625,
+    0.09765625,
+    0.09375
+   ],
+   "dense_macs": 300288,
+   "effective_macs": 210424.0,
+   "latency_us": {
+    "dense": 72.98464956693351,
+    "sparse_aware": 83.08443566784263
+   }
+  }
+ ]
+}
