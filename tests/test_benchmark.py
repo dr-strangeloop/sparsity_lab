@@ -11,7 +11,7 @@ from study import fold, numpy_inference
 
 
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
-SMOKE = Namespace(warmup=2, blocks=2, samples=3, graphs=True)
+SMOKE = Namespace(warmup=2, blocks=2, samples=3, graphs=True, triton=False)
 
 
 def test_units_and_paired_comparison():

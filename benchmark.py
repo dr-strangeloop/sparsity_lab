@@ -120,6 +120,10 @@ def run_blocks(names, sample, args, batch, gpu):
             results[name]["vs_matched"] = comparison(results[ref]["wall"], results[name]["wall"])
         if name.endswith("_graph") and name[:-6] in results:
             results[name]["vs_own_eager"] = comparison(results[name[:-6]]["wall"], results[name]["wall"])
+        if name.startswith("triton"):
+            unfused = name.replace("triton", "exact_threshold")
+            if unfused in results:
+                results[name]["vs_unfused"] = comparison(results[unfused]["wall"], results[name]["wall"])
     return results, readings
 
 
@@ -163,6 +167,8 @@ def cuda_benchmark(model, images, batch, args):
     eager = dense_forward(layers, f)
     methods = {"model": model, "folded": eager}
     if f != 1:
+        if args.triton:
+            methods["triton"] = dense_forward(layers, f, "triton")
         methods["legacy_model"] = legacy_model(model)
         methods["legacy_threshold"] = dense_forward(layers, f, "legacy")
         methods["exact_threshold"] = dense_forward(layers, f, "threshold")
@@ -170,7 +176,7 @@ def cuda_benchmark(model, images, batch, args):
     setup, persistent, reserved = {}, {}, {}
     if args.graphs:
         for name in list(methods):
-            if name in ("legacy_threshold", "exact_threshold"):
+            if name == "legacy_threshold":
                 continue
             start = time.perf_counter()
             allocated = torch.cuda.memory_allocated()
@@ -236,8 +242,9 @@ def parser():
     ap.add_argument("--images", type=int, default=1024)
     ap.add_argument("--warmup", type=int, default=30)
     ap.add_argument("--samples", type=int, default=100)
-    ap.add_argument("--blocks", type=int, default=5)
+    ap.add_argument("--blocks", type=int, default=13, help="13 completes a full order cycle for CUDA with Triton")
     ap.add_argument("--graphs", action=argparse.BooleanOptionalAction, default=True)
+    ap.add_argument("--triton", action="store_true", help="Benchmark the optional fused CUDA activation")
     return ap
 
 
@@ -249,6 +256,11 @@ def run(args):
         raise ValueError("Image, repetition and batch counts must be positive")
     if "cuda" in args.backend and not torch.cuda.is_available():
         raise ValueError("CUDA unavailable. Select --backend cpu explicitly for CPU only")
+    if args.triton:
+        try:
+            import triton
+        except ImportError as error:
+            raise ValueError("Install Triton in the CUDA environment or omit --triton") from error
     study = json.loads(args.study.read_text())
     meta = study["meta"]
     if not meta.get("checkpoints"):
@@ -275,6 +287,8 @@ def run(args):
         "hidden_dims": meta["hidden_dims"], "sparsity": fractions, "images": len(images),
         "warmup": args.warmup, "samples": args.samples, "blocks": args.blocks,
         "batches": args.batches, "backend": args.backend, "graphs": args.graphs,
+        "triton": triton.__version__ if args.triton else None,
+        "kernel_sha256": digest(Path(__file__).with_name("spark_kernels.py")) if args.triton else None,
         "cuda": torch.version.cuda, "torch": str(torch.__version__), "numpy": np.__version__,
         "cpu": platform.machine(), "gpu": torch.cuda.get_device_name() if "cuda" in args.backend else None,
         "precision": "float32", "transfer": "pinned host input to host logits for CUDA wall time",

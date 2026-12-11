@@ -62,10 +62,15 @@ def dense_forward(layers, fraction, method="sort"):
     counts = [keep_count(w.size(0), fraction) for w, _ in layers[:-1]]
     if method == "legacy":
         counts = [max(1, int(w.size(0) * fraction)) for w, _ in layers[:-1]]
+    if method == "triton":
+        from spark_kernels import positive_topk as activate
+    else:
+        def activate(h, count):
+            return select(h, count, method)
 
     def forward(x):
         for (w, b), count in zip(layers[:-1], counts, strict=True):
-            x = select(F.linear(x, w, b), count, method)
+            x = activate(F.linear(x, w, b), count)
         return F.linear(x, *layers[-1])
 
     return forward
